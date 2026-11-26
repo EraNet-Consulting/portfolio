@@ -120,15 +120,6 @@ def make_events(sites):
     return events
 
 
-if __name__ == "__main__":
-    sites = make_sites()
-    tasks = make_tasks(sites)
-    events = make_events(sites)
-    for name, data in (("sites", sites), ("tasks", tasks), ("events", events)):
-        (OUT / f"{name}.json").write_text(json.dumps(data, indent=1))
-    print(f"sites={len(sites)} tasks={len(tasks)} events={len(events)}")
-
-
 def write_xlsx():
     """Write the same synthetic data as Excel workbooks for the local demos."""
     from collections import defaultdict
@@ -166,4 +157,189 @@ def write_xlsx():
     print("wrote demo_tasks.xlsx, demo_monitoring_master.xlsx")
 
 
-write_xlsx()
+
+# ---------------------------------------------------------------- jobs (management dashboard)
+JOB_CATEGORIES = [("CCTV install", 4200, 1.0), ("Access control", 6800, 1.4), ("Alarm system", 3100, 0.8),
+                  ("Network / WiFi", 2600, 0.7), ("AV & intercom", 5200, 1.1), ("Service contract", 900, 0.3),
+                  ("Maintenance call-out", 450, 0.2)]
+STAGES = ["Lead", "Quoted", "Won", "In Delivery", "Invoiced", "Lost"]
+STAGE_W = [8, 14, 6, 10, 46, 16]
+
+
+def make_jobs(sites):
+    jobs = []
+    start = datetime(2026, 6, 1)
+    for n in range(1, 181):
+        site = random.choice(sites)
+        cat, base, spread = random.choice(JOB_CATEGORIES)
+        created = start + timedelta(days=random.randint(0, 175))
+        stage = random.choices(STAGES, STAGE_W)[0]
+        age = (NOW - created).days
+        if age < 14 and stage in ("Invoiced", "Lost"):
+            stage = random.choice(["Lead", "Quoted", "Won", "In Delivery"])
+        if age > 70 and stage in ("Lead", "Quoted") and random.random() < 1.0:
+            stage = random.choice(["Invoiced", "Lost"])
+        value = round(base * random.uniform(0.5, 1.0 + spread) / 10) * 10
+        margin = random.uniform(0.18, 0.46)
+        closed = None
+        if stage in ("Won", "In Delivery", "Invoiced", "Lost"):
+            closed = min(NOW, created + timedelta(days=random.randint(4, 35)))
+        jobs.append({
+            "id": f"J{2000 + n}", "client_code": site["code"], "client": site["name"],
+            "category": cat, "stage": stage, "value_ex_gst": value,
+            "cost_ex_gst": round(value * (1 - margin) / 10) * 10,
+            "created": created.date().isoformat(),
+            "closed": closed.date().isoformat() if closed else None,
+        })
+    return jobs
+
+
+# ---------------------------------------------------------------- week schedule (dispatch app)
+DISPATCH_TECHS = ["Sam Okafor", "Priya Lindqvist", "Mateo Fernandez"]
+WEEK_START = datetime(2026, 11, 23)  # Monday
+VISITS = ["Camera realignment", "NVR health check", "Keypad replacement", "Reader install", "WiFi survey",
+          "Annual service", "Intercom repair", "Panel battery swap", "Switch install", "Fault finding",
+          "Door controller swap", "Site walk for quote"]
+
+
+VISIT_SKILL = {"Camera realignment": "CCTV", "NVR health check": "CCTV", "Keypad replacement": "Alarm",
+               "Reader install": "Access control", "WiFi survey": "Network", "Annual service": "General",
+               "Intercom repair": "AV & intercom", "Panel battery swap": "Alarm", "Switch install": "Network",
+               "Fault finding": "General", "Door controller swap": "Access control", "Site walk for quote": "General"}
+SKILLS = ["CCTV", "Access control", "Alarm", "Network", "AV & intercom"]
+
+
+def fmt_time(h):
+    return f"{int(h):02d}:{int(round((h % 1) * 60)):02d}"
+
+
+def make_schedule(sites):
+    rows, n = [], 0
+
+    def job(client, tech, day, start, hours, prio):
+        nonlocal n
+        n += 1
+        s = random.choice(sites)
+        return {"id": f"V{3000 + n}", "client": s["name"], "suburb": s["address"].split(", ")[-1],
+                "title": (t := random.choice(VISITS)), "skill": VISIT_SKILL[t], "tech": tech, "day": (WEEK_START + timedelta(days=day)).date().isoformat() if day is not None else None,
+                "start": fmt_time(start) if start is not None else None, "hours": hours, "priority": prio}
+
+    for tech in DISPATCH_TECHS:
+        for day in range(5):
+            cursor = 7.5
+            for _ in range(random.choice([2, 3, 3, 4])):
+                hours = random.choice([0.5, 1, 1.5, 2, 2.5])
+                if cursor + hours > 16.5:
+                    break
+                rows.append(job(None, tech, day, cursor, hours, random.choice(["Normal", "Normal", "High"])))
+                cursor += hours + random.choice([0.0, 0.5, 0.5])
+    # deliberately messy so the app has something to flag
+    for k in range(5):
+        rows.append(job(None, "Sam Okafor", 2, [8, 10, 12, 14, 15][k], 2, "Normal"))   # overload Wednesday
+    clash = [r for r in rows if r["tech"] == "Priya Lindqvist" and r["day"] == (WEEK_START + timedelta(days=1)).date().isoformat()][0]
+    rows.append({**job(None, "Priya Lindqvist", 1, float(clash["start"][:2]) + 0.25, 1.5, "High")})  # overlap
+    for _ in range(8):
+        rows.append(job(None, None, None, None, random.choice([1, 1.5, 2, 3]), random.choice(["Normal", "Normal", "High", "Urgent"])))
+    return rows
+
+
+def _write_sheet(wb, title, rows, headers, first=False):
+    ws = wb.active if first else wb.create_sheet(title)
+    ws.title = title
+    ws.append(headers)
+    for r in rows:
+        ws.append([r.get(h) for h in headers])
+    for col in ws.columns:
+        ws.column_dimensions[col[0].column_letter].width = min(34, max(len(str(c.value or "")) for c in col) + 2)
+    ws.freeze_panes = "A2"
+
+
+def make_skills():
+    rows = []
+    for ti, tech in enumerate(DISPATCH_TECHS):
+        for si, skill in enumerate(SKILLS):
+            rows.append({"tech": tech, "skill": skill, "level": (ti * 2 + si * 3 + random.randint(0, 2)) % 4})
+    for si, skill in enumerate(SKILLS):  # make sure every skill is covered by someone
+        if not any(r["skill"] == skill and r["level"] >= 2 for r in rows):
+            next(r for r in rows if r["skill"] == skill)["level"] = 3
+    return rows
+
+
+SUPPLIERS = ["Alder Distribution", "Bramble Electronics Wholesale", "Cinder Cable Supply", "Dune Security Parts"]
+ITEMS = ["8-ch NVR", "4MP dome camera x4", "Cat6 cable box 305m", "12V 7Ah battery x6", "Door reader x2",
+         "PoE switch 24-port", "Wireless keypad", "Intercom handset x3", "Mounting brackets x10", "Power supply 12V 5A"]
+RETURN_REASONS = ["Faulty on arrival", "Wrong item supplied", "Ordered in error", "Warranty fault", "Damaged in transit"]
+DELIVERY_STATUSES = ["Ordered", "Shipped", "Out for delivery", "Delivered"]
+RETURN_STATUSES = ["Requested", "Approved", "Sent to supplier", "Credit received", "Rejected"]
+
+
+def make_deliveries(sites):
+    rows = []
+    for n in range(1, 41):
+        ordered = NOW - timedelta(days=random.randint(0, 24))
+        expected = ordered + timedelta(days=random.randint(2, 9))
+        status = random.choices(DELIVERY_STATUSES, [14, 26, 10, 50])[0]
+        if expected < NOW - timedelta(days=1) and status in ("Ordered", "Shipped") and random.random() < 0.4:
+            status = "Delivered"
+        rows.append({"id": f"D{4000 + n}", "supplier": random.choice(SUPPLIERS), "item": random.choice(ITEMS),
+                     "job_ref": f"J{2000 + random.randint(1, 180)}", "client": random.choice(sites)["name"],
+                     "ordered": ordered.date().isoformat(), "expected": expected.date().isoformat(),
+                     "status": status, "tracking": f"KB{random.randint(10**8, 10**9 - 1)}"})
+    return rows
+
+
+def make_returns(sites):
+    rows = []
+    for n in range(1, 19):
+        opened = NOW - timedelta(days=random.randint(1, 50))
+        status = random.choices(RETURN_STATUSES, [16, 18, 26, 34, 6])[0]
+        updated = min(NOW, opened + timedelta(days=random.randint(0, 25)))
+        rows.append({"id": f"R{5000 + n}", "item": random.choice(ITEMS), "client": random.choice(sites)["name"],
+                     "supplier": random.choice(SUPPLIERS), "reason": random.choice(RETURN_REASONS),
+                     "status": status, "opened": opened.date().isoformat(), "updated": updated.date().isoformat(),
+                     "value": random.choice([85, 140, 210, 320, 480, 640, 990])})
+    return rows
+
+
+def write_more_xlsx():
+    from openpyxl import Workbook
+    sites = make_sites_cached()
+    jobs = make_jobs(sites)
+    sched = make_schedule(sites)
+    wb = Workbook()
+    _write_sheet(wb, "Jobs", jobs, ["id", "client_code", "client", "category", "stage", "value_ex_gst", "cost_ex_gst", "created", "closed"], first=True)
+    wb.save(OUT / "demo_jobs.xlsx")
+
+    wb = Workbook()
+    _write_sheet(wb, "Schedule", sched, ["id", "client", "suburb", "title", "skill", "tech", "day", "start", "hours", "priority"], first=True)
+    _write_sheet(wb, "Skills", make_skills(), ["tech", "skill", "level"])
+    _write_sheet(wb, "Clients", [{"client": x["name"], "suburb": x["address"].split(", ")[-1]} for x in sites], ["client", "suburb"])
+    wb.save(OUT / "demo_schedule.xlsx")
+
+    wb = Workbook()
+    _write_sheet(wb, "Deliveries", make_deliveries(sites), ["id", "supplier", "item", "job_ref", "client", "ordered", "expected", "status", "tracking"], first=True)
+    _write_sheet(wb, "Returns", make_returns(sites), ["id", "item", "client", "supplier", "reason", "status", "opened", "updated", "value"])
+    wb.save(OUT / "demo_parcels.xlsx")
+    print("wrote demo_jobs.xlsx, demo_schedule.xlsx (+Skills, Clients), demo_parcels.xlsx")
+
+
+_SITES = None
+
+
+def make_sites_cached():
+    return json.loads((OUT / "sites.json").read_text())
+
+
+def main():
+    sites = make_sites()
+    tasks = make_tasks(sites)
+    events = make_events(sites)
+    for name, data in (("sites", sites), ("tasks", tasks), ("events", events)):
+        (OUT / f"{name}.json").write_text(json.dumps(data, indent=1))
+    print(f"sites={len(sites)} tasks={len(tasks)} events={len(events)}")
+    write_xlsx()
+    write_more_xlsx()
+
+
+if __name__ == "__main__":
+    main()

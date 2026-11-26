@@ -2,7 +2,7 @@
 
 Runs locally (`python scripts/check_no_real_data.py`) and in GitHub Actions.
 Edit FORBIDDEN to add names that must never appear (employer, vendors, clients).
-Also scans text inside .xlsx files.
+Also scans text inside .xlsx and .pdf files (PDFs need pdfplumber).
 """
 import re
 import sys
@@ -32,6 +32,14 @@ def texts():
             continue
         if p.suffix in TEXT_EXT:
             yield p, p.read_text(errors="ignore")
+        elif p.suffix == ".pdf":
+            try:
+                import pdfplumber
+            except ImportError:
+                print(f"note: pdfplumber not installed, skipping {p.name}")
+                continue
+            with pdfplumber.open(p) as pdf:
+                yield p, "\n".join(pg.extract_text() or "" for pg in pdf.pages)
         elif p.suffix == ".xlsx":
             from openpyxl import load_workbook
             wb = load_workbook(p, read_only=True, data_only=True)

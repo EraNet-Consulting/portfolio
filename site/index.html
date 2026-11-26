@@ -50,7 +50,7 @@
   </header>
 
   <h2 id="work">Selected work</h2>
-  <p class="lead">Both demos use a fictional company (&ldquo;Kestrel Bay Systems&rdquo;) and generated data. No client information is involved.</p>
+  <p class="lead">Every demo uses a fictional company (&ldquo;Kestrel Bay Systems&rdquo;) and generated data. No client information is involved.</p>
 
   <article class="project">
     <img src="img/task-dashboard.png" alt="Workflow Task Dashboard showing pipeline by status, technician workload, a status-versus-age heatmap and a list of stale tasks" loading="lazy">
@@ -82,16 +82,85 @@
     </div>
   </article>
 
+  <article class="project">
+    <img src="img/management-dashboard.png" alt="Management dashboard with pipeline value, won value by month, value by stage, top job types and clients, and a list of quotes gone quiet" loading="lazy">
+    <div class="body">
+      <h3>Management Reporting Dashboard</h3>
+      <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
+      <dl>
+        <dt>Problem</dt><dd>The same handful of weekly questions (what's in the pipeline, what did we win, where does the money come from) were answered by hand from exports.</dd>
+        <dt>What I built</dt><dd>One page with open pipeline, last-30-day wins, win rate, average job and margin, plus won value by month, stage, job type and client. A list of quotes with no decision after three weeks gives the manager someone to chase.</dd>
+        <dt>Design choices</dt><dd>Every figure sits next to its context (a count, a time window). One accent colour throughout, so the eye goes to the red warning markers.</dd>
+        <dt>Data</dt><dd>Reads a jobs spreadsheet. All the calculations live in one readable function, <code>summarise()</code>.</dd>
+      </dl>
+      <a class="btn" href="#">Source on GitHub</a><a class="btn ghost" href="#run">Run it locally</a>
+    </div>
+  </article>
+
+  <article class="project">
+    <img src="img/dispatch-desk.png" alt="Dispatch Desk Today tab showing each technician's runsheet with status buttons" loading="lazy">
+    <div class="body">
+      <h3>Dispatch Desk: field job scheduling</h3>
+      <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
+      <dl>
+        <dt>Problem</dt><dd>Booking jobs into a plain calendar hides overloaded days, double-bookings and who is actually qualified for the work, until it goes wrong on the day.</dd>
+        <dt>What I built</dt><dd>Four tabs. <b>New Job</b> suggests the best technician and slot from skills and free time. <b>Skills</b> is an editable matrix that flags thin cover. <b>Today</b> is a runsheet where each stop is advanced through scheduled, en route, on site and done. <b>Calendar</b> is a week view with overload and overlap flags and a queue of unscheduled work.</dd>
+        <dt>Design choices</dt><dd>Problems are flagged in place (outline plus text, not colour alone). Bookings can't be made in the past. A job is placed in the first free slot, so assigning never creates a clash by itself.</dd>
+        <dt>Data</dt><dd>Reads a schedule workbook with Schedule, Skills and Clients sheets. Changes stay in the browser, so the demo can't be broken.</dd>
+      </dl>
+      <a class="btn" href="#">Source on GitHub</a><a class="btn ghost" href="#run">Run it locally</a>
+    </div>
+  </article>
+
+  <article class="project">
+    <img src="img/parcel-desk.png" alt="Parcel Desk deliveries tab with overdue deliveries flagged" loading="lazy">
+    <div class="body">
+      <h3>Parcel Desk: deliveries, returns and labels</h3>
+      <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
+      <dl>
+        <dt>Problem</dt><dd>Orders arriving late and supplier returns stalling were only noticed when a job was already waiting on the part.</dd>
+        <dt>What I built</dt><dd><b>Deliveries</b> shows what's on the way and what's overdue, with search and one-click receive. <b>Returns</b> tracks each return from request to credit, and flags any that haven't moved in two weeks. <b>Postage Label</b> prints a shipping label, pre-filled from a return with one click.</dd>
+        <dt>Design choices</dt><dd>Overdue and stale items sort to the top with a count of days, not just a colour. The label uses a plain layout and says clearly that it is a demo, not any carrier's format.</dd>
+        <dt>Data</dt><dd>Reads a workbook with Deliveries and Returns sheets. All suppliers, items, tracking numbers and addresses are invented.</dd>
+      </dl>
+      <a class="btn" href="#">Source on GitHub</a><a class="btn ghost" href="#run">Run it locally</a>
+    </div>
+  </article>
+
+  <article class="project">
+    <img src="img/report-converter.png" alt="A report PDF on the left and the master spreadsheet rows extracted from it on the right" loading="lazy">
+    <div class="body">
+      <h3>Report Converter: PDFs to a master spreadsheet</h3>
+      <ul class="tags"><li>Python</li><li>pdfplumber</li><li>openpyxl</li><li>reportlab</li></ul>
+      <dl>
+        <dt>Problem</dt><dd>Daily reports arrive as one PDF per report type, and someone retyped or pasted them into a master workbook every morning.</dd>
+        <dt>What I built</dt><dd>A script that reads a folder of report PDFs, pulls the tables out, and appends them to a master workbook with a tab per report type. Its output is exactly what the Site Health dashboard reads, so the two chain together.</dd>
+        <dt>Design choices</dt><dd>Safe to re-run: rows already in the master are skipped, so it can run daily on the whole folder. Files it can't read are listed at the end, never silently dropped. Fault severity comes from a small editable table.</dd>
+        <dt>Data</dt><dd>Includes a generator for fake report PDFs, so the whole pipeline can be tried without any real reports.</dd>
+      </dl>
+      <a class="btn" href="#">Source on GitHub</a><a class="btn ghost" href="#run">Run it locally</a>
+    </div>
+  </article>
+
   <div class="note">More projects coming. Each one gets the same treatment: synthetic data, a one-click local demo, and a short write-up of the problem it solved.</div>
 
   <h2 id="run">Run a demo locally</h2>
   <p class="lead">Python 3.10+ on Windows, macOS or Linux.</p>
   <pre>git clone https://github.com/[YOUR-GITHUB]/[REPO].git
-cd [REPO]/task-dashboard
+cd [REPO]/task-dashboard      # or any project folder below
 pip install -r requirements.txt
-python app.py        # http://127.0.0.1:5001
+python app.py
 
-# or on Windows: double-click run.bat</pre>
+task-dashboard        http://127.0.0.1:5001
+site-health           http://127.0.0.1:5002
+management-dashboard  http://127.0.0.1:5003
+dispatch-desk         http://127.0.0.1:5004
+parcel-desk           http://127.0.0.1:5005
+
+report-converter:  pip install -r requirements.txt
+                   python make_sample_pdfs.py &amp;&amp; python convert.py
+
+On Windows you can double-click run.bat in a project folder instead.</pre>
   <p>To try your own data, set <code>DEMO_XLSX</code> to a spreadsheet with the same columns as the sample file in <code>data/</code>.</p>
 
   <h2 id="approach">How I work</h2>
