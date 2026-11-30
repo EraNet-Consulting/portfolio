@@ -38,12 +38,13 @@
   .ret select { width:100%; }
   .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:8px 14px; border-radius:8px; font-size:13px; z-index:80; }
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; overflow:auto; }
-  .modal .box { background:#fff; border-radius:12px; padding:18px 20px; max-width:760px; width:100%; max-height:96vh; overflow:auto; } .modal h3 { margin:0 0 8px; font-size:16px; }
+  .modal .box { background:#fff; border-radius:12px; padding:16px 18px; max-width:760px; width:100%; max-height:96vh; overflow:auto; } .modal h3 { margin:0 0 8px; font-size:16px; }
   .dlg { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; }
   .pset { display:grid; grid-template-columns:104px 1fr; gap:4px 10px; font-size:13px; margin:6px 0; } .pset dt { color:var(--text-secondary); font-size:12px; } .pset dd { margin:0; }
-  .prn { width:210px; margin:8px auto 0; } .prn .body { background:#3a3f47; color:#cfd4dc; border-radius:4px 4px 10px 10px; padding:9px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; }
+  .pdlg { display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px; align-items:center; } .pright { display:grid; gap:8px; } .pdet summary { cursor:pointer; font-size:12.5px; } @media (max-width:560px) { .pdlg { grid-template-columns:1fr; } .pright { justify-items:center; text-align:center; } }
+  .prn { width:190px; margin:8px auto 0; } .prn .body { background:#3a3f47; color:#cfd4dc; border-radius:4px 4px 10px 10px; padding:9px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; }
   .prn .led { width:9px; height:9px; border-radius:50%; background:#777; } .prn .led.on { background:#2fbf71; box-shadow:0 0 6px #2fbf71; } .prn .led.busy { background:#f0a020; box-shadow:0 0 6px #f0a020; }
-  .prn .slot { height:6px; background:#111; margin:0 10px; border-radius:3px 3px 0 0; } .prn .tray { height:200px; overflow:hidden; margin:0 18px; display:flex; align-items:flex-end; }
+  .prn .slot { height:6px; background:#111; margin:0 10px; border-radius:3px 3px 0 0; } .prn .tray { height:262px; overflow:hidden; margin:0 12px; padding-top:4px; display:flex; align-items:flex-end; }
   .prn .out { transform:translateY(100%); width:100%; border:1px solid #bbb; box-shadow:0 3px 8px rgba(0,0,0,.25); background:#fff; } .prn .out img { display:block; width:100%; }
   .prn .out.go { animation:feed 3.2s steps(48) forwards; } .prn .out.done { transform:translateY(0); } @keyframes feed { from { transform:translateY(100%); } to { transform:translateY(0); } }
   footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
@@ -2775,17 +2776,16 @@ $("l-print").onclick = () => showPrint(postageLabel(pget(), S.sender), "Postage 
 const PRINTER = "Aust-Label (demo)"; let pjob = 0;
 function showPrint(canvas, fileName) {
   const url = canvas.toDataURL("image/png");
-  $("mbox").innerHTML = `<h3>🖨️ Print label</h3><div class="dlg"><div><img class="pv" src="${url}" alt="Label preview" style="max-width:260px"><div class="muted" style="text-align:center;margin-top:6px">100 × 150 mm · ${esc(fileName)}</div></div>
-    <div><dl class="pset"><dt>Printer</dt><dd>${PRINTER}</dd><dt>Stock</dt><dd>Die-Cut Labels, 100 x 150 mm (3.9 x 5.9 in)</dd><dt>Orientation</dt><dd>Portrait</dd><dt>Scale</dt><dd>None (100%, actual size)</dd>
-      <dt>Paper source</dt><dd><label><input type="checkbox" disabled> Choose paper source by PDF page size</label></dd><dt>Printer settings</dt><dd><label><input type="checkbox" id="pcur"> Use current printer settings</label></dd>
-      <dt>Darkness</dt><dd><input id="pdark" type="range" min="0" max="30" value="15" style="width:120px;vertical-align:middle"> <span id="pdv">15</span> / 30</dd>
-      <dt>Print speed</dt><dd><select id="pspd"><option>25.4 mm/sec (1 ips)</option><option selected>50.8 mm/sec (2 ips)</option><option>101.6 mm/sec (4 ips)</option><option>177.8 mm/sec (7 ips)</option></select></dd>
-      <dt>Copies</dt><dd><input id="pcopies" type="number" min="1" max="5" value="1" style="width:60px"></dd></dl>
-      <div class="prn"><div class="tray"><div class="out" id="pout"><img src="${url}" alt=""></div></div><div class="slot"></div><div class="body"><span>${PRINTER}</span><span class="led on" id="pled"></span></div></div>
-      <div id="pstatus" class="muted" style="text-align:center;margin-top:6px;min-height:18px">Ready. Nothing is sent to a real printer.</div>
-      <div class="row" style="justify-content:center;margin-top:8px"><button class="go" id="pgo">Print</button><button class="alt" id="ppdf">Download PDF (100 × 150 mm)</button><button class="alt" id="pclose">Close</button></div></div></div>`;
+  $("mbox").innerHTML = `<div class="pdlg"><div class="prn"><div class="tray"><div class="out" id="pout"><img src="${url}" alt="Label"></div></div><div class="slot"></div><div class="body"><span>${PRINTER}</span><span class="led on" id="pled"></span></div></div>
+    <div class="pright"><div style="font-weight:600">🖨️ Print label</div><div class="muted" style="font-size:12px">Die-Cut Labels 100 × 150 mm · Portrait · Scale None</div>
+      <details class="pdet"><summary>Printer settings: darkness <span id="pdv">15</span>/30 · <span id="pspl">50.8 mm/s</span></summary><dl class="pset"><dt>Settings</dt><dd><label><input type="checkbox" id="pcur"> Use current printer settings</label></dd>
+        <dt>Darkness</dt><dd><input id="pdark" type="range" min="0" max="30" value="15" style="width:110px;vertical-align:middle"></dd>
+        <dt>Speed</dt><dd><select id="pspd"><option>25.4 mm/sec (1 ips)</option><option selected>50.8 mm/sec (2 ips)</option><option>101.6 mm/sec (4 ips)</option><option>177.8 mm/sec (7 ips)</option></select></dd></dl></details>
+      <div class="row" style="align-items:center"><label class="muted" style="font-size:12px">Copies <input id="pcopies" type="number" min="1" max="5" value="1" style="width:52px"></label></div>
+      <div id="pstatus" class="muted" style="font-size:12px;min-height:16px">Ready. Nothing is sent to a real printer.</div>
+      <div class="row"><button class="go" id="pgo">Print</button><button class="alt" id="ppdf" title="Download PDF 100 × 150 mm">PDF</button><button class="alt" id="pclose">Close</button></div></div></div>`;
   $("modal").classList.remove("hidden"); $("pclose").onclick = closeModal;
-  $("pdark").oninput = () => { $("pdv").textContent = $("pdark").value; };
+  $("pdark").oninput = () => { $("pdv").textContent = $("pdark").value; }; $("pspd").onchange = () => { $("pspl").textContent = $("pspd").value.split(" (")[0].replace("/sec", "/s"); };
   $("pcur").onchange = () => { const on = $("pcur").checked; $("pdark").disabled = on; $("pspd").disabled = on; };
   $("ppdf").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(labelPdf(canvas)); a.download = fileName; a.click(); };
   $("pgo").onclick = () => {
