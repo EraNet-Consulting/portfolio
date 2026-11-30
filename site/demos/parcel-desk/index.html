@@ -5,177 +5,123 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parcel Desk (demo)</title>
 <style>
-  :root {
-    color-scheme: light dark;
-    --surface-0:#f6f6f6; --surface-1:#ffffff; --line:#e4e4e4;
-    --text-primary:#191919; --text-secondary:#666666;
-    --blue:#257de0; --warn:#b86e00; --bad:#c62828; --ok:#008a17;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --surface-0:#111; --surface-1:#191919; --line:#2e2e2e; --text-primary:#efefef; --text-secondary:#9c9c9c;
-            --blue:#338ced; --warn:#f2a600; --bad:#eb6263; --ok:#0aac23; }
-  }
+  :root { color-scheme: light; --surface-0:#f6f6f6; --surface-1:#fff; --line:#e4e4e4; --text-primary:#191919; --text-secondary:#666; --blue:#257de0; --warn:#b86e00; --bad:#c62828; --ok:#008a17; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--surface-0); color:var(--text-primary); }
   header { display:flex; justify-content:space-between; align-items:baseline; padding:20px 28px 8px; flex-wrap:wrap; gap:8px; }
-  h1 { font-size:20px; margin:0; font-weight:600; }
-  .sub { color:var(--text-secondary); font-size:13px; }
+  h1 { font-size:20px; margin:0; font-weight:600; } .sub { color:var(--text-secondary); font-size:13px; }
   .badge { background:var(--surface-1); border:1px solid var(--line); border-radius:99px; padding:3px 10px; font-size:12px; color:var(--text-secondary); }
-  nav.tabs { display:flex; gap:4px; padding:8px 0 0; width:calc(100% - 56px); max-width:1144px; margin:auto; border-bottom:1px solid var(--line); }
+  nav.tabs { display:flex; gap:4px; padding:8px 0 0; width:calc(100% - 56px); max-width:1244px; margin:auto; border-bottom:1px solid var(--line); overflow-x:auto; white-space:nowrap; }
   nav.tabs button { font:inherit; font-size:14px; border:0; background:none; color:var(--text-secondary); padding:9px 14px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
   nav.tabs button[aria-selected="true"] { color:var(--text-primary); font-weight:600; border-bottom-color:var(--blue); }
-  main { padding:16px 28px 40px; display:grid; gap:16px; max-width:1200px; margin:auto; }
-  .strip { display:flex; gap:12px; flex-wrap:wrap; }
-  .stat { background:var(--surface-1); border:1px solid var(--line); border-radius:10px; padding:10px 16px; }
-  .stat b { font-size:20px; margin-right:6px; }
-  .stat.bad b::before { content:"\25B2 "; font-size:12px; color:var(--bad); }
-  .stat span { color:var(--text-secondary); font-size:12px; }
+  main { padding:16px 28px 40px; max-width:1300px; margin:auto; display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
   .card { background:var(--surface-1); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
-  .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
-  .chip { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:99px; padding:4px 12px; cursor:pointer; }
-  .chip[aria-pressed="true"] { background:var(--blue); border-color:var(--blue); color:#fff; }
-  input, select, button.go, button.alt { font:inherit; font-size:13px; padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); }
-  button.go { background:var(--blue); border-color:var(--blue); color:#fff; cursor:pointer; }
-  button.alt { cursor:pointer; }
-  button.sm { font-size:12px; padding:3px 9px; }
-  table.t { width:100%; border-collapse:collapse; }
-  table.t th, table.t td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top; }
-  table.t th { color:var(--text-secondary); font-weight:500; font-size:12px; }
-  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
-  .st { font-size:12px; font-weight:600; white-space:nowrap; }
-  .st.late, .st.chase { color:var(--bad); } .st.late::before, .st.chase::before { content:"\25B2 "; font-size:10px; }
-  .st.done { color:var(--ok); } .st.done::before { content:"\2713  "; }
-  .st.transit { color:var(--blue); }
-  .muted { color:var(--text-secondary); font-size:12px; }
-  .hidden { display:none; }
-  .twocol { display:grid; grid-template-columns:minmax(260px,360px) 1fr; gap:16px; align-items:start; }
-  .form { display:grid; gap:10px; }
-  .form label { display:grid; gap:3px; font-size:12px; color:var(--text-secondary); min-width:0; }
-  .form input, .form select { width:100%; min-width:0; }
-  .form .row { display:grid; grid-template-columns:1fr 70px 80px; gap:8px; }
-  /* label: generic demo layout */
-  #label { width:300px; min-height:450px; background:#fff; color:#111; border:2px solid #111; padding:14px; font-family:Arial,Helvetica,sans-serif; display:grid; gap:10px; align-content:start; margin:auto; }
-  :is(#label,.mini) .svc { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #111; padding-bottom:8px; }
-  :is(#label,.mini) .svc b { font-size:22px; }
-  :is(#label,.mini) .svc span { background:#111; color:#fff; padding:3px 8px; font-weight:700; font-size:13px; }
-  :is(#label,.mini) .from { font-size:11px; line-height:1.35; }
-  :is(#label,.mini) .to { font-size:16px; line-height:1.3; font-weight:700; border-top:1px dashed #555; border-bottom:1px dashed #555; padding:10px 0; }
-  :is(#label,.mini) .meta { display:flex; justify-content:space-between; font-size:11px; }
-  
-  :is(#label,.mini) .trk { text-align:center; font-family:monospace; font-size:14px; letter-spacing:2px; }
-  :is(#label,.mini) .demo { text-align:center; font-size:10px; color:#555; border-top:1px solid #aaa; padding-top:6px; }
-  footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
-  @media print { body * { visibility:hidden; } #label, #label * { visibility:visible; } #label { position:absolute; left:0; top:0; } }
-  main { grid-template-columns:minmax(0,1fr); }
-  .card { overflow-x:auto; }
-  nav.tabs { overflow-x:auto; white-space:nowrap; }
-  @media (max-width:700px) {
-    header { padding-left:14px; padding-right:14px; }
-    main { padding-left:14px; padding-right:14px; }
-    nav.tabs { width:calc(100% - 28px); }
-    table.stack tr:first-child { display:none; }
-    table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; min-width:0; }
-    table.stack tr { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; padding:4px 10px; }
-    table.stack td { display:flex; justify-content:space-between; gap:12px; border:0; padding:4px 0; text-align:right; white-space:normal; }
-    table.stack td::before { content:attr(data-label); color:var(--text-secondary); font-size:12px; text-align:left; flex:none; }
-    table.stack td:empty { display:none; }
-    table.heat th:first-child, table.heat td.label { width:92px; }
-    table.week { min-width:760px; }
-    table.week th.tech { width:84px; }
-    nav.tabs button { padding:9px 8px; font-size:13px; }
-    .stop { grid-template-columns:1fr auto; }
-    .stop .tm { grid-column:1 / -1; }
-    table.skills th, table.skills td { padding:8px 4px; }
-    .bar-row { grid-template-columns:96px 1fr 62px; }
-  }
-
-  .pill { font-size:11px; font-weight:700; border-radius:99px; padding:2px 9px; border:1px solid var(--line); white-space:nowrap; display:inline-block; }
-  .pill.prog { color:var(--blue); } .pill.late { color:var(--bad); } .pill.late::before { content:"\25B2 "; font-size:9px; } .pill.done { color:var(--ok); } .pill.done::before { content:"\2713 "; }
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
-  .modal.hidden { display:none; }
-  .modal .box { background:var(--surface-1); border-radius:12px; padding:18px 20px; max-width:460px; width:100%; }
-  .modal h3 { margin:0 0 8px; font-size:16px; }
-  div.cmt { background:var(--surface-0,#f3f3f3); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:13px/1.5 ui-monospace,Menlo,monospace; word-break:break-word; margin:10px 0; line-height:1.6; }
-  .qr { width:150px; margin:auto; } .qr svg { width:100%; height:auto; display:block; }
-  /* 100 x 150 mm thermal label */
-  #label { width:378px; height:567px; min-height:0; padding:16px; box-sizing:border-box; }
-  @page { size:100mm 150mm; margin:0; }
-  @media print { #label { width:100mm; height:150mm; border:0; padding:5mm; } }
-
-  .pset { display:grid; grid-template-columns:110px 1fr; gap:4px 10px; font-size:13px; margin:10px 0; }
-  .pset dt { color:var(--text-secondary); font-size:12px; } .pset dd { margin:0; }
-  .prn { width:210px; margin:12px auto 0; }
-  .prn .body { background:#3a3f47; color:#cfd4dc; border-radius:4px 4px 10px 10px; padding:10px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; }
+  .hidden { display:none !important; } .muted { color:var(--text-secondary); font-size:12px; }
+  input, select, textarea, button { font:inherit; font-size:13px; }
+  input, select, textarea { padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--text-primary); min-width:0; max-width:100%; }
+  button.go, button.alt { padding:6px 10px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--text-primary); cursor:pointer; }
+  button.go { background:var(--blue); border-color:var(--blue); color:#fff; } button.sm { font-size:12px; padding:3px 9px; }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px; }
+  .po { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fff; display:grid; gap:6px; align-content:start; }
+  .po .h { font-size:15px; } .po .it { font-size:12.5px; margin-top:2px; } .po .job { font-size:13px; line-height:1.45; }
+  .pill { font-weight:700; font-size:11.5px; padding:1px 8px; border-radius:999px; white-space:nowrap; display:inline-block; }
+  .views label { font-weight:700; font-size:13px; margin-right:12px; cursor:pointer; white-space:nowrap; }
+  .twocol { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:14px; align-items:start; }
+  .form { display:grid; gap:8px; } .form label { display:grid; gap:2px; font-size:12px; color:var(--text-secondary); min-width:0; } .form input, .form select, .form textarea { width:100%; }
+  .f2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .f3 { display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px; }
+  .jobpick { display:flex; flex-wrap:wrap; gap:6px; } .jobpick button { font-size:12px; padding:3px 8px; border:1px solid var(--line); background:#f3f6ff; border-radius:6px; cursor:pointer; }
+  .pv { display:block; width:100%; max-width:340px; margin:0 auto; border:1px solid #bbb; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; } .chip { border:1px solid var(--line); background:#fff; border-radius:99px; padding:3px 11px; font-size:13px; cursor:pointer; } .chip[aria-pressed="true"] { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .ret { display:grid; grid-template-columns:minmax(0,3.1fr) minmax(0,2.2fr); gap:10px; padding:10px 0; border-bottom:1px solid var(--line); } .ret.sel { background:#f4f8ff; }
+  .ret select { width:100%; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:8px 14px; border-radius:8px; font-size:13px; z-index:80; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; overflow:auto; }
+  .modal .box { background:#fff; border-radius:12px; padding:18px 20px; max-width:760px; width:100%; max-height:96vh; overflow:auto; } .modal h3 { margin:0 0 8px; font-size:16px; }
+  .dlg { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; }
+  .pset { display:grid; grid-template-columns:104px 1fr; gap:4px 10px; font-size:13px; margin:6px 0; } .pset dt { color:var(--text-secondary); font-size:12px; } .pset dd { margin:0; }
+  .prn { width:210px; margin:8px auto 0; } .prn .body { background:#3a3f47; color:#cfd4dc; border-radius:4px 4px 10px 10px; padding:9px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; }
   .prn .led { width:9px; height:9px; border-radius:50%; background:#777; } .prn .led.on { background:#2fbf71; box-shadow:0 0 6px #2fbf71; } .prn .led.busy { background:#f0a020; box-shadow:0 0 6px #f0a020; }
-  .prn .slot { height:6px; background:#111; margin:0 10px; border-radius:3px 3px 0 0; }
-  .prn .tray { height:250px; overflow:hidden; margin:0 18px; position:relative; }
-  .prn .out { transform:translateY(100%); width:174px; height:261px; margin:0 auto; background:#fff; border:1px solid #bbb; box-shadow:0 3px 8px rgba(0,0,0,.25); overflow:hidden; }
-  .prn .out.go { animation:feed 3.2s steps(48) forwards; } .prn .out.done { transform:translateY(0); }
-  @keyframes feed { from { transform:translateY(100%); } to { transform:translateY(0); } }
-  .prn .mini { box-sizing:border-box; padding:16px; display:grid; gap:10px; align-content:start; font-family:Arial,Helvetica,sans-serif; color:#111; width:378px; transform:scale(.46); transform-origin:top left; }
-  #pstatus { text-align:center; font-size:13px; margin-top:8px; min-height:18px; }
+  .prn .slot { height:6px; background:#111; margin:0 10px; border-radius:3px 3px 0 0; } .prn .tray { height:200px; overflow:hidden; margin:0 18px; display:flex; align-items:flex-end; }
+  .prn .out { transform:translateY(100%); width:100%; border:1px solid #bbb; box-shadow:0 3px 8px rgba(0,0,0,.25); background:#fff; } .prn .out img { display:block; width:100%; }
+  .prn .out.go { animation:feed 3.2s steps(48) forwards; } .prn .out.done { transform:translateY(0); } @keyframes feed { from { transform:translateY(100%); } to { transform:translateY(0); } }
+  footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
+  @media (max-width:760px) {
+    header { padding-left:14px; padding-right:14px; } main { padding-left:14px; padding-right:14px; } nav.tabs { width:calc(100% - 28px); }
+    nav.tabs button { padding:9px 8px; font-size:13px; } .twocol, .dlg, .ret { grid-template-columns:minmax(0,1fr); }
+  }
 </style>
 </head>
 <body>
 <div style="background:#1b64be;color:#fff;font:13px system-ui,sans-serif;padding:8px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Live demo &middot; runs in your browser on made-up sample data &middot; nothing is saved or sent</span><a style="color:#fff" href="../../">&larr; Back to portfolio</a></div>
-<header>
-  <div>
-    <h1>Parcel Desk</h1>
-    <div class="sub">Kestrel Bay Systems (fictional) &middot; synthetic demo data &middot; as of <span id="asof"></span></div>
-  </div>
-  <span class="badge">Demo build &mdash; changes stay in your browser</span>
-</header>
-<nav class="tabs" role="tablist" id="tabs">
+<header><div><h1>Parcel Desk</h1><div class="sub">Kestrel Bay Systems (fictional) &middot; synthetic demo data &middot; as of <span id="asof"></span></div></div>
+  <span class="badge">Demo build &mdash; changes stay in your browser</span></header>
+<nav class="tabs" id="tabs">
   <button role="tab" data-t="deliveries" aria-selected="true">&#128230; Deliveries</button>
   <button role="tab" data-t="returns" aria-selected="false">&#8617;&#65039; Returns</button>
   <button role="tab" data-t="label" aria-selected="false">&#128238; Postage Label</button>
 </nav>
 <main>
-  <section class="strip" id="strip"></section>
-
   <section id="p-deliveries">
-    <div class="card">
-      <div class="toolbar" id="dtools">
-        <button class="chip" data-f="all" aria-pressed="true">All</button>
-        <button class="chip" data-f="transit" aria-pressed="false">In transit</button>
-        <button class="chip" data-f="late" aria-pressed="false">Overdue</button>
-        <button class="chip" data-f="done" aria-pressed="false">Delivered</button>
-        <input id="dq" placeholder="Search supplier, item, client, tracking" style="margin-left:auto;min-width:260px">
+    <div class="card" style="margin-bottom:12px">
+      <div class="row">
+        <label class="muted">Supplier<br><select id="d-sup"></select></label>
+        <label class="muted">PO # or Job #<br><input id="d-num" placeholder="e.g. 7745" style="width:130px"></label>
+        <label class="muted">PM<br><select id="d-pm"></select></label>
+        <label class="muted">Status<br><select id="d-status"></select></label>
+        <span style="flex:1"></span>
+        <button class="alt" id="d-clear">&#10005; Clear</button><button class="alt" id="d-blank">&#127991;&#65039; Blank Label</button>
       </div>
-      <table class="t stack" id="dtable"></table>
+      <div class="row views" style="margin-top:10px">
+        <span class="muted">Delivery:</span>
+        <span id="d-views"></span>
+        <label style="color:#6b7280"><input type="checkbox" id="d-stock"> &#128230; Stock</label>
+        <span style="flex:1"></span><span class="muted" id="d-count"></span><button class="alt sm" id="d-report">&#128202; Report</button>
+      </div>
     </div>
+    <div class="grid3" id="d-cards"></div>
+    <div style="text-align:center;margin-top:12px"><button class="alt hidden" id="d-more">Show more</button></div>
   </section>
 
-  <section id="p-returns" class="hidden">
+  <section id="p-returns" class="hidden"><div class="twocol">
+    <div class="card form" id="r-form">
+      <b id="r-title">&#8617;&#65039; Log a returned item</b>
+      <div class="f3"><label>Job # <input id="r-jn" inputmode="numeric" placeholder="type a job number"></label><label>Returned by <select id="r-by"></select></label><label>Date returned <input id="r-date" type="date"></label></div>
+      <div class="jobpick" id="r-pick"></div>
+      <div class="f2"><label>Client <input id="r-client"></label><label>Address <input id="r-addr"></label></div>
+      <label>Item Returned <input id="r-item" placeholder="e.g. Brand, Model, Model Specifics"></label>
+      <div class="f2"><label>Working status <select id="r-working"></select></label><label id="r-tested-w" class="hidden">Tested on <input id="r-tested" type="date"></label></div>
+      <label>Notes <input id="r-note" placeholder="e.g. Existing login details / IP addresses / etc."></label>
+      <label>Condition of item <select id="r-cond"></select></label>
+      <label>Action to take <select id="r-action"></select></label>
+      <div class="row" id="r-btns"></div><div class="muted" id="r-msg">Updates as you type. The label preview shows the item as it will print.</div>
+      <img class="pv" id="r-prev" alt="Returned equipment label preview">
+    </div>
     <div class="card">
-      <div class="toolbar" id="rtools">
-        <button class="chip" data-f="open" aria-pressed="true">Open</button>
-        <button class="chip" data-f="chase" aria-pressed="false">Needs chasing</button>
-        <button class="chip" data-f="closed" aria-pressed="false">Closed</button>
-        <button class="chip" data-f="all" aria-pressed="false">All</button>
-      </div>
-      <table class="t stack" id="rtable"></table>
+      <div><b>&#128203; Already returned</b> <span class="muted" id="r-sum"></span></div>
+      <div class="chips" id="r-chips"></div>
+      <div class="row"><input id="r-find" placeholder="&#128270; Item, client, job # or address" style="flex:1;min-width:180px"><button class="alt sm" id="r-export">&#11015; Excel</button></div>
+      <div id="r-list"></div>
     </div>
-  </section>
+  </div></section>
 
-  <section id="p-label" class="hidden">
-    <div class="twocol">
-      <div class="card form">
-        <div class="muted">Fill in the details, or use &ldquo;Return label&rdquo; on a return or &ldquo;Label&rdquo; on a delivery to pre-fill.</div>
-        <label>Recipient <input id="l-name" value="Returns Dept, Alder Distribution"></label>
-        <label>Street <input id="l-street" value="Unit 4, 18 Sample Rd"></label>
-        <div class="row"><label>Suburb <input id="l-suburb" value="Eastvale"></label><label>State <input id="l-state" value="VIC"></label><label>Postcode <input id="l-pc" value="9999"></label></div>
-        <div class="row"><label>Weight (kg) <input id="l-kg" type="number" min="0.1" step="0.1" value="1.2"></label>
-          <label style="grid-column:span 2">Service <select id="l-svc"><option>Standard</option><option>Express</option></select></label></div>
-        <label>Reference <input id="l-ref" value="R5001"></label>
-        <button class="go" id="l-print">Print label</button>
-      </div>
-      <div class="card"><div id="label"></div></div>
+  <section id="p-label" class="hidden"><div class="twocol">
+    <div class="card form">
+      <b>To</b>
+      <label>Fill in from a client <select id="l-client"></select></label>
+      <div class="f2"><label>Name <input id="l-name"></label><label>Company <input id="l-company"></label></div>
+      <label>Street address <input id="l-address"></label>
+      <div class="f3"><label>Suburb <input id="l-suburb"></label><label>State <input id="l-state" value="VIC"></label><label>Postcode <input id="l-postcode"></label></div>
+      <div class="f2"><label>Phone <input id="l-phone"></label><label>RMA No <input id="l-rma"></label></div>
+      <b>From</b><div class="muted" id="l-from"></div>
+      <div class="row"><button class="go" id="l-print">&#128424;&#65039; Print label</button><button class="alt" id="l-clear">&#10005; Clear</button></div>
     </div>
-  </section>
+    <div class="card"><img class="pv" id="l-prev" alt="Postage label preview"></div>
+  </div></section>
 </main>
 <div class="modal hidden" id="modal"><div class="box" id="mbox"></div></div>
-<footer>Sample data is generated and entirely fictional. Not a real carrier label (100 x 150 mm thermal layout). Source: data/demo_parcels.xlsx</footer>
+<footer>Sample data is generated and entirely fictional. Labels are 100 x 150 mm, drawn at 300 dpi. Source: data/demo_parcels.xlsx</footer>
 <script>/* qrcode-generator, MIT licence, Kazuhiko Arase */
 //---------------------------------------------------------------------
 //
@@ -2474,202 +2420,402 @@ var qrcode = function() {
 }(function () {
     return qrcode;
 }));
-
 </script>
 <script>
-function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
+/* ===== Labels: 100 x 150 mm at 300 dpi, drawn on a canvas (a port of the real tool's layout logic) ===== */
+const MMPX = 300 / 25.4, PTPX = 300 / 72, CW = Math.round(100 * MMPX), CH = Math.round(150 * MMPX);
+const FONT = 'Carlito, Calibri, "Segoe UI", Arial, sans-serif';
+const M = Math.round(4 * MMPX), GAP = Math.round(3 * MMPX), LW = Math.max(2, Math.round(0.3 * MMPX));
+let cvs, g;
+const F = (b, size, s) => ({b, px: Math.max(8, Math.round(size * PTPX * (s || 1)))});
+const use = f => { g.font = (f.b ? "bold " : "") + f.px + "px " + FONT; };
+const tw = (t, f) => { use(f); return g.measureText(t).width; };
+const asc = f => { use(f); return g.measureText("H").fontBoundingBoxAscent; };
+const hg = f => { use(f); const m = g.measureText("Hg"); return m.fontBoundingBoxAscent + m.actualBoundingBoxDescent; };
+const hH = f => { use(f); const m = g.measureText("H"); return m.fontBoundingBoxAscent + m.actualBoundingBoxDescent; };
+const txt = (t, x, y, f, col) => { use(f); g.fillStyle = col || "#000"; g.textBaseline = "alphabetic"; g.fillText(t, x, y + asc(f)); };
+const ln = (x1, y1, x2, y2, w) => { g.strokeStyle = "#000"; g.lineWidth = w || LW; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+const rect = (x, y, w, h, lw) => { g.strokeStyle = "#000"; g.lineWidth = lw || LW; g.strokeRect(x + (lw || LW) / 2, y + (lw || LW) / 2, w - (lw || LW), h - (lw || LW)); };
+function fitOne(t, f, w, ratio) { let px = f.px; const min = Math.max(8, f.px * (ratio || 0.55)); while (t && tw(t, {b: f.b, px}) > w && px > min) px = Math.max(8, Math.floor(px * 0.95)); return {b: f.b, px}; }
+function wrap(t, f, w) {
+  const out = [];
+  String(t || "").split("\n").forEach(p => {
+    let line = "";
+    p.split(/\s+/).filter(Boolean).forEach(word => {
+      const c = (line + " " + word).trim();
+      if (tw(c, f) <= w) { line = c; return; }
+      if (line) out.push(line);
+      while (tw(word, f) > w && word.length > 1) { let k = word.length; while (k > 1 && tw(word.slice(0, k), f) > w) k--; out.push(word.slice(0, k)); word = word.slice(k); }
+      line = word;
+    });
+    out.push(line);
+  });
+  return out.length ? out : [""];
+}
+function qrCanvas(url, size) {                                       // a real QR code (demo links only)
+  const q = qrcode(0, "M"); q.addData(url); q.make();
+  const n = q.getModuleCount(), box = Math.max(1, Math.floor(size / (n + 2))), c = document.createElement("canvas");
+  c.width = c.height = (n + 2) * box; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + 1) * box, (r + 1) * box, box, box);
+  return c;
+}
+const LOGO_RATIO = 0.2;
+function drawLogo(x, y, w) {                                         // invented wordmark for the fictional company
+  const h = Math.round(w * LOGO_RATIO), ic = h;
+  g.fillStyle = "#0b2a4a"; g.beginPath(); g.roundRect(x, y, ic, ic, ic * 0.22); g.fill();
+  g.strokeStyle = "#fff"; g.lineWidth = ic * 0.09; g.lineCap = "round"; g.beginPath();
+  g.moveTo(x + ic * 0.2, y + ic * 0.62); g.lineTo(x + ic * 0.5, y + ic * 0.3); g.lineTo(x + ic * 0.8, y + ic * 0.62); g.stroke();
+  g.beginPath(); g.moveTo(x + ic * 0.32, y + ic * 0.78); g.lineTo(x + ic * 0.5, y + ic * 0.55); g.lineTo(x + ic * 0.68, y + ic * 0.78); g.stroke();
+  const f1 = {b: true, px: Math.round(h * 0.5)}, f2 = {b: false, px: Math.round(h * 0.26)};
+  txt("Kestrel Bay", x + ic + h * 0.22, y + h * 0.04, f1, "#0b2a4a"); txt("S Y S T E M S   (fictional)", x + ic + h * 0.24, y + h * 0.66, f2, "#444");
+  return h;
+}
+function newCanvas() { cvs = document.createElement("canvas"); cvs.width = CW; cvs.height = CH; g = cvs.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, CW, CH); }
+function fitScale(layout) { let s = 1.25; while (s > 0.5 && layout(s, false) > CH) s -= 0.05; newCanvas(); layout(s, true); return cvs; }
+
+/* ---- Delivery label: From / Goods, PO | JN, ADD / PM, QR codes, logo ---- */
+function deliveryLabel(fl) {
+  newCanvas();                                                       // (a canvas is needed to measure text)
+  const PAD = Math.round(1.6 * MMPX), inner = CW - 2 * M;
+  const qj = String(fl.jn || "").trim() ? qrCanvas("https://example.com/job/" + fl.jn, Math.round(24 * MMPX)) : null;
+  const qp = String(fl.po || "").trim() ? qrCanvas("https://example.com/po/" + fl.po, Math.round(24 * MMPX)) : null;
+  const layout = (s, draw) => {
+    const f = (b, sz) => F(b, sz, s); let y = M;
+    const box = (rows, labelW) => {
+      const top = y;
+      rows.forEach(([lab, lf, val, vf, ul, one]) => {
+        const vw = inner - labelW - 2 * PAD; if (one) vf = fitOne(val, vf, vw);
+        const lines = wrap(val, vf, vw), lhv = hg(vf) + Math.round(0.6 * MMPX), rh = Math.max(hg(lf), lhv * lines.length) + 2 * PAD;
+        if (draw) {
+          txt(lab, M + PAD, y + PAD, lf); let ty = y + PAD;
+          lines.forEach(l => { txt(l, M + labelW + PAD, ty, vf); if (ul && l) { const uy = ty + hH(vf) + Math.round(0.5 * MMPX); ln(M + labelW + PAD, uy, M + labelW + PAD + tw(l, vf), uy, Math.max(2, Math.round(vf.px / 18))); } ty += lhv; });
+          ln(M, y + rh, M + inner, y + rh);
+        }
+        y += rh;
+      });
+      if (draw) { rect(M, top, inner, y - top); ln(M + labelW, top, M + labelW, y); }
+      y += GAP;
+    };
+    const sl = f(true, 12), sv = f(true, 13);
+    box([["From:", sl, fl.from || "", sv, false], ["Goods:", sl, fl.goods || "", sv, false]], Math.round(19 * MMPX * Math.sqrt(s)));
+    let k = 1, bl, bv;                                               // PO | JN: shrink until "PO: 7713" fits its half
+    for (;;) { bl = F(false, 26 * k); bv = F(true, 28 * k); const widest = Math.max(...[["PO:", "po"], ["JN:", "jn"]].map(([lab, key]) => tw(lab + " ", bl) + tw(String(fl[key] || ""), bv))); if (widest <= Math.floor(inner / 2) - 3 * PAD || k <= 0.5) break; k -= 0.05; }
+    const rh = hg(bv) + 2 * PAD + Math.round(1.5 * MMPX), half = Math.floor(inner / 2);
+    if (draw) {
+      [["PO:", "po", true], ["JN:", "jn", false]].forEach(([lab, key, ul], i) => {
+        const x = M + i * half; txt(lab, x + PAD, y + PAD, bl); const vx = x + PAD + tw(lab + " ", bl), val = String(fl[key] || ""); txt(val, vx, y + PAD, bv);
+        if (ul && val) { const uy = y + PAD + hH(bv) + Math.round(0.6 * MMPX); ln(vx, uy, vx + tw(val, bv), uy, Math.max(2, Math.round(bv.px / 18))); }
+      });
+      rect(M, y, inner, rh); ln(M + half, y, M + half, y + rh);
+    }
+    y += rh + GAP;
+    box([["ADD:", f(false, 26), fl.add || "", f(true, 20), true, true], ["PM:", f(false, 28), fl.pm || "", f(true, 30), true]], Math.round(25 * MMPX * Math.sqrt(s)));
+    if (qj || qp) {
+      const cf = f(true, 9), qs = [qj, qp].filter(Boolean), qw = Math.max(...qs.map(q => q.width)) + 2 * PAD, qh = Math.max(...qs.map(q => q.height)) + 3 * PAD + hg(cf);
+      if (draw) [[qp, "PO " + (fl.po || ""), M], [qj, "Job " + (fl.jn || ""), M + inner - qw]].forEach(([q, cap, x]) => {
+        if (!q) return; rect(x, y, qw, qh); g.drawImage(q, x + Math.round((qw - q.width) / 2), y + PAD); txt(cap, x + (qw - tw(cap, cf)) / 2, y + 2 * PAD + q.height, cf);
+      });
+      y += qh + GAP;
+    }
+    const lw = Math.round(inner * 0.82), lh = Math.round(lw * LOGO_RATIO);
+    if (draw) drawLogo(M + Math.round((inner - lw) / 2), Math.max(y, CH - M - lh), lw);
+    return y + lh + M;
+  };
+  return fitScale(layout);
+}
+
+/* ---- Returned equipment label ---- */
+const compact = n => { const p = String(n || "").split(/\s+/).filter(Boolean); return p.length > 1 ? p[0] + " " + p[p.length - 1][0].toUpperCase() + "." : (p[0] || ""); };
+const dmy = s => { if (!s) return ""; const d = new Date(s + "T00:00"); return isNaN(d) ? s : d.toLocaleDateString("en-AU", {day: "2-digit", month: "short", year: "numeric"}).replace(",", ""); };
+const workingText = r => r.working === "Working - Tested" && r.tested ? r.working + " " + dmy(r.tested) : (r.working || "");
+function returnLabel(r) {
+  newCanvas();
+  const PAD = Math.round(1.6 * MMPX), inner = CW - 2 * M, qr = qrCanvas("https://example.com/job/" + (r.jn || "0"), Math.round(28 * MMPX));
+  const rows = [[["Job #:", r.jn || "", 22, 0.85], ["Returned by:", compact(r.by), 14, 1.25], ["Returned:", dmy(r.date), 14, 1.1]],
+    [["Client:", r.client || "", 14, 1], ["Address:", r.addr || "", 14, 1.4]], [["Item Returned:", r.item || "", 26]], [["Working status:", workingText(r), 16]],
+    [["Notes:", r.note || "", 14, 1, 2]], [["Condition of item:", r.condition || "", 13]],
+    [["Action to take:", (r.status || "") + (String(r.status || "").startsWith("Arrange RMA") ? " (Advise the office)" : ""), 16]]];
+  const FOOT = "Put the label in a location that can't be obscured";
+  const layout = (sc, draw) => {
+    const f = (b, sz) => F(b, sz, sc); let y = M;
+    const bf = fitOne("RETURNED EQUIPMENT", f(true, 22), inner - 4 * PAD, 0.4), bh = hg(bf) + 3 * PAD;
+    if (draw) { g.fillStyle = "#000"; g.fillRect(M, y, inner, bh); txt("RETURNED EQUIPMENT", M + 2 * PAD, y + PAD * 1.5, bf, "#fff"); }
+    y += bh + GAP; const top = y;
+    rows.forEach(cells => {
+      const wts = cells.map(c => c[3] || 1), tot = wts.reduce((a, b) => a + b, 0), cws = wts.map(w => Math.floor(inner * w / tot)), prep = [], hs = [];
+      cells.forEach(([lab, val, size, , minl], i) => {
+        const lf = f(false, 11), vf = f(true, size), lines = wrap(val, vf, cws[i] - 2 * PAD); while (lines.length < (minl || 1)) lines.push("");
+        const lh = hg(vf) + Math.round(0.6 * MMPX); prep.push([lab, lf, lines, vf, lh]); hs.push(hg(lf) + 3 * PAD + lh * lines.length);
+      });
+      const rh = Math.max(...hs);
+      if (draw) {
+        let x = M;
+        prep.forEach(([lab, lf, lines, vf, lh], k) => { txt(lab, x + PAD, y + PAD, lf); let ty = y + 2 * PAD + hg(lf); lines.forEach(l => { txt(l, x + PAD, ty, vf); ty += lh; }); if (k) ln(x, y, x, y + rh); x += cws[k]; });
+        ln(M, y + rh, M + inner, y + rh);
+      }
+      y += rh;
+    });
+    if (draw) rect(M, top, inner, y - top);
+    const cf = f(false, 8), ff = f(false, 9.5), fh = hg(ff), qw = qr.width + 2 * PAD, qh = qr.height + 3 * PAD + hg(cf), leftW = inner - qw - GAP;
+    const foot = wrap(FOOT, ff, leftW - 2 * PAD), lw = Math.min(Math.round(inner * 0.45), leftW), lh = Math.round(lw * LOGO_RATIO);
+    const leftH = lh + GAP + foot.length * (fh + Math.round(0.6 * MMPX)), band = Math.max(qh, GAP + leftH);
+    if (draw) {
+      let ly = y + GAP + Math.max(0, Math.floor((band - GAP - leftH) / 2)); drawLogo(M + Math.round((leftW - lw) / 2), ly, lw); ly += lh + GAP;
+      foot.forEach(l => { txt(l, M + (leftW - tw(l, ff)) / 2, ly, ff); ly += fh + Math.round(0.6 * MMPX); });
+      const qx = M + inner - qw; ln(qx, y, qx, y + band); ln(qx + qw, y, qx + qw, y + band); ln(qx, y + band, qx + qw, y + band);
+      const qy = y + Math.max(PAD, Math.floor((band - qr.height - PAD - hg(cf)) / 2)); g.drawImage(qr, qx + PAD, qy);
+      txt("Scan to open job", qx + (qw - tw("Scan to open job", cf)) / 2, qy + qr.height + PAD, cf);
+    }
+    return y + band + M;
+  };
+  return fitScale(layout);
+}
+
+/* ---- Postage label: big TO box, FROM box above the logo ---- */
+function postageLabel(to, frm) {
+  newCanvas();
+  const PAD = Math.round(2 * MMPX), inner = CW - 2 * M, SZ = 17;
+  const once = o => { const w = k => (String(o[k] || "").toLowerCase().match(/\w+/g) || []).sort().join(" "); return w("name") && w("name") === w("company") ? Object.assign({}, o, {name: "", company: o.name}) : o; };
+  to = once(to); frm = once(frm);
+  const street = o => [o.address, o.suburb].filter(Boolean).join(", "), st = o => [o.state, o.postcode].filter(Boolean).join(", ");
+  const toLines = [[to.name, false, SZ], [to.company, true, SZ], [street(to), false, SZ, 0, true], [st(to), false, SZ], [to.phone ? "Phone: " + to.phone : "", false, SZ], [to.rma ? "RMA No: " + to.rma : "", true, SZ - 4, 4]];
+  const fromLines = [[frm.name, false, SZ], [frm.company, true, SZ], [street(frm), false, SZ, 0, true], [st(frm), false, SZ], [frm.phone ? "Phone: " + frm.phone : "", false, SZ]];
+  const layout = (s, draw) => {
+    const f = (b, sz) => F(b, sz, s);
+    const box = (y, title, lines, paint) => {
+      lines = lines.filter(l => l[0]); if (!lines.length) return y;
+      const tf = f(true, SZ - 2); if (paint) txt(title, M, y, tf);
+      const top = y + hg(tf) + Math.round(1.2 * MMPX); let ty = top + PAD;
+      lines.forEach(([t, b, z, gap, one]) => {
+        ty += Math.round((gap || 0) * MMPX); let fnt = f(b, z); if (one) fnt = fitOne(t, fnt, inner - 2 * PAD);
+        wrap(t, fnt, inner - 2 * PAD).forEach(l => { if (paint) txt(l, M + PAD, ty, fnt); ty += hg(fnt) + Math.round(0.8 * MMPX); });
+      });
+      const end = ty + PAD; if (paint) rect(M, top, inner, end - top); return end;
+    };
+    const lw = Math.round(inner * 0.82), lh = Math.round(lw * LOGO_RATIO), toEnd = box(M, "TO:", toLines, !!draw), fromH = box(0, "FROM:", fromLines, false), logoTop = CH - M - lh;
+    if (draw) { box(logoTop - GAP - fromH, "FROM:", fromLines, true); drawLogo(M + Math.round((inner - lw) / 2), logoTop, lw); }
+    return toEnd + 2 * GAP + fromH + lh + M;
+  };
+  return fitScale(layout);
+}
+
+/* ---- PDF of exactly 100 x 150 mm from the label image ---- */
+function labelPdf(canvas) {
+  const b64 = canvas.toDataURL("image/jpeg", 0.95).split(",")[1], bin = atob(b64), jpg = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+  const W = 283.46, H = 425.2, enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = d => { const u = typeof d === "string" ? enc.encode(d) : d; parts.push(u); len += u.length; };
+  const content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  push("%PDF-1.4\n");
+  const obj = (n, body, stream) => { offs[n] = len; push(`${n} 0 obj\n${body}\n`); if (stream) { push("stream\n"); push(stream); push("\nendstream\n"); } push("endobj\n"); };
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>"); obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4, `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`, jpg);
+  obj(5, `<< /Length ${content.length} >>`, content);
+  const xr = len; push("xref\n0 6\n0000000000 65535 f \n"); for (let i = 1; i <= 5; i++) push(String(offs[i]).padStart(10, "0") + " 00000 n \n");
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts, {type: "application/pdf"});
+}
+</script>
+<script>
 const $ = id => document.getElementById(id);
-let S, tab = "deliveries", dFilter = "all", rFilter = "open";
-const dayNum = s => Math.floor(new Date(s + "T00:00") / 864e5);
-const age = (a, b) => dayNum(b) - dayNum(a);
-const fmtDate = s => new Date(s + "T00:00").toLocaleDateString("en-AU", {day:"numeric", month:"short"});
-const aud = n => "$" + Number(n).toLocaleString("en-AU");
-const RETURN_FLOW = ["Requested", "Approved", "Sent to supplier", "Credit received"];
-const isLate = d => d.status !== "Delivered" && d.expected < S.as_of;
-const closed = r => r.status === "Credit received" || r.status === "Rejected";
-const needsChase = r => !closed(r) && age(r.updated, S.as_of) > 14;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const dayNum = s => s ? Math.floor(new Date(s + "T00:00") / 864e5) : null;
+const dm = s => new Date(s + "T00:00").toLocaleDateString("en-AU", {day: "2-digit", month: "short"});
+let S, tab = "deliveries";
+const toast = t => { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); };
+const closeModal = () => { pjob++; $("modal").classList.add("hidden"); };
+$("modal").onclick = e => { if (e.target === $("modal")) closeModal(); };
 
-
-const addrOf = c => { const h = [...c].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 997, 7), subs = ["Northfield","Eastvale","Port Alder","Westmoor","Southbrook","Midhaven"];
-  return `${10 + h % 80} Sample St, ${subs[h % 6]} VIC 9999`; };
-const poOf = x => "PO" + x.id.slice(1);
-const commentLines = x => [
-  [["Delivery from", x.supplier]], [["Goods", x.item]],
-  [["For", x.client], ["PO", poOf(x)], ["JN", x.job_ref]],            // one line, comma separated
-  [["Address", addrOf(x.client)]]
-].map(l => l.filter(([, v]) => v)).filter(l => l.length);                // blank fields and their labels are dropped
-const commentOf = x => commentLines(x).map(l => l.map(([k, v]) => k + ": " + v).join(", ")).join("\n");
-const commentHtml = x => commentLines(x).map(l => l.map(([k, v]) => `<b>${k}:</b> ${esc(v)}`).join(", ")).join("<br>");
-function showComment(x) {
-  $("mbox").innerHTML = `<h3>Delivery comment</h3><div class="muted">Paste this into the job so the technician knows what is arriving and where.</div>
-    <div class="cmt" id="cmt">${commentHtml(x)}</div>
-    <button class="go" id="mcopy">Copy</button> <button class="alt" id="mlbl">Label</button> <button class="alt" id="mjn">Open ${x.job_ref}</button> <button class="alt" id="mclose">Close</button><div class="muted" id="mnote" style="margin-top:8px"></div>`;
-  $("modal").classList.remove("hidden");
-  $("mclose").onclick = () => $("modal").classList.add("hidden");
-  $("mcopy").onclick = () => { const html = commentHtml(x), txt = commentOf(x);
-    try { navigator.clipboard.write([new ClipboardItem({"text/html": new Blob([html], {type: "text/html"}), "text/plain": new Blob([txt], {type: "text/plain"})})]).catch(() => navigator.clipboard.writeText(txt)); }
-    catch (e) { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); }
-    $("mnote").textContent = "Copied (bold labels kept when pasted into a rich text field)."; };
-  $("mjn").onclick = () => { $("mnote").textContent = "Demo: this would open job " + x.job_ref + " in the job system."; };
-  $("mlbl").onclick = () => { const a = addrOf(x.client).match(/^(.*), (.*) (VIC) (\d+)$/);
-    $("l-name").value = x.client; $("l-street").value = a[1]; $("l-suburb").value = a[2]; $("l-state").value = a[3]; $("l-pc").value = a[4]; $("l-ref").value = x.job_ref;
-    $("modal").classList.add("hidden"); tab = "label"; history.replaceState(null, "", "#label"); render(); };
+/* ================= Deliveries (purchase orders) ================= */
+const PO_STATUS = {"in progress": ["#1d4ed8", "#dbeafe"], "pending approval": ["#b45309", "#fef3c7"], "approved": ["#6d28d9", "#ede9fe"], "processed": ["#15803d", "#dcfce7"]};
+const LATE_DAYS = 7;
+const D = {sup: "", num: "", pm: "", status: "", view: "waiting", stock: false, limit: 40};
+const VIEWS = {waiting: ["#b45309", "⏳ Waiting"], week: ["#6d28d9", "🆕 Waiting, ordered last 7 days"], late: ["#c62828", "⚠ Waiting more than a week"], invoiced: ["#0369a1", "📄 Invoiced, not booked in"], received: ["#15803d", "✅ Received"]};
+const pill = (fg, bg, t) => `<span class="pill" style="color:${fg};background:${bg}">${t}</span>`;
+const poState = p => p.status.toLowerCase() === "in progress" ? ["waiting", null] : p.received ? ["received", p.received] : p.invoiced ? ["invoiced", p.invoiced] : ["other", null];
+const poAge = p => dayNum(S.as_of) - dayNum(p.date);
+const partsOf = p => S.pos.filter(q => q.number === p.number);
+function splitHtml(p) {
+  const parts = partsOf(p).sort((a, b) => (a.received || "9999").localeCompare(b.received || "9999") || a.id.localeCompare(b.id)); if (parts.length < 2) return "";
+  const me = parts.findIndex(q => q.id === p.id), others = parts.map((q, i) => { if (i === me) return null; const [st, d] = poState(q); return d ? `part ${i + 1} ${st} ${dm(d)}` : st === "waiting" ? `part ${i + 1} still waiting` : `part ${i + 1} not waiting`; }).filter(Boolean);
+  return pill("#6d28d9", "#ede9fe", `✂ Part ${me + 1} of ${parts.length}`) + ` <span class="muted" style="font-size:12px"> — ${esc(others.join(", "))}</span>`;
 }
-$("modal").onclick = e => { if (e.target === $("modal")) $("modal").classList.add("hidden"); };
-
-function strip() {
-  $("strip").classList.toggle("hidden", tab === "label");
-  const d = S.deliveries, r = S.returns;
-  const items = tab === "returns" ? [
-    [r.filter(x => !closed(x)).length, "open returns", ""],
-    [aud(r.filter(x => x.status === "Sent to supplier").reduce((s,x) => s + x.value, 0)), "awaiting credit", ""],
-    [r.filter(needsChase).length, "need chasing", r.some(needsChase) ? "bad" : ""],
-    [r.filter(x => x.status === "Credit received").length, "credited", ""]
-  ] : [
-    [d.filter(x => x.status !== "Delivered").length, "on the way", ""],
-    [d.filter(x => x.expected === S.as_of && x.status !== "Delivered").length, "due today", ""],
-    [d.filter(isLate).length, "overdue", d.some(isLate) ? "bad" : ""],
-    [d.filter(x => x.status === "Delivered").length, "delivered", ""]
-  ];
-  $("strip").innerHTML = items.map(([v,l,c]) => `<div class="stat ${c}"><b>${v}</b><span>${l}</span></div>`).join("");
+function datesHtml(p) {
+  const a = poAge(p), ago = a <= 0 ? "today" : a === 1 ? "yesterday" : a + " days ago", [st, d] = poState(p), [fg, bg] = PO_STATUS[p.status.toLowerCase()] || ["#374151", "#e5e7eb"];
+  const out = [`<span class="muted" style="font-size:12px">📅 Ordered ${dm(p.date)} · ${ago}</span>`, pill(fg, bg, esc(p.status)),
+    st === "received" ? pill("#15803d", "#dcfce7", "✅ Received " + dm(d)) : st === "invoiced" ? pill("#0369a1", "#e0f2fe", "📄 Invoiced " + dm(d) + " — not booked in") : st === "waiting" ? pill("#b45309", "#fef3c7", "⏳ Waiting") : "", splitHtml(p)];
+  return out.filter(Boolean).join(" &nbsp;");
 }
-
+function itemsSummary(items, limit) {
+  limit = limit || 3; const out = items.slice(0, limit).map(i => `${i.qty} × ${i.part ? i.part + " — " : ""}${i.item}`);
+  if (items.length > limit) out.push(`+${items.length - limit} more item(s)`); return out;
+}
+function poFiltered() {
+  const num = D.num.replace(/\D/g, ""); let lst = S.pos.filter(p => (!D.sup || p.supplier === D.sup)); const base = lst;
+  const apply = (l, useView) => {
+    if (num) return l.filter(p => p.number.startsWith(num) || (p.job && p.job.jn.startsWith(num)));
+    if (useView) { if (["waiting", "invoiced", "received"].includes(D.view)) l = l.filter(p => poState(p)[0] === D.view); else if (D.view === "late") l = l.filter(p => poState(p)[0] === "waiting" && poAge(p) > LATE_DAYS); else if (D.view === "week") l = l.filter(p => poState(p)[0] === "waiting" && poAge(p) <= LATE_DAYS); }
+    if (D.status) l = l.filter(p => p.status === D.status); if (D.stock) l = l.filter(p => !p.job); if (D.pm) l = l.filter(p => p.job && compact(p.job.pm) === D.pm); return l;
+  };
+  let show = apply(base, true), all = false;
+  if (!show.length && D.sup && !num && ["waiting", "week", "late"].includes(D.view)) { show = apply(base, false); all = !!show.length; }
+  return {show: show.sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number)), all};
+}
+function poFields(p) { const j = p.job; return {from: p.supplier, goods: itemsSummary(p.items).join("\n"), po: p.number, jn: j ? j.jn : "", add: j ? j.where : "", pm: j ? compact(j.pm) : ""}; }
 function renderDeliveries() {
-  const q = $("dq").value.toLowerCase();
-  const rows = S.deliveries.filter(x => (dFilter === "all" || (dFilter === "late" ? isLate(x) : dFilter === "done" ? x.status === "Delivered" : x.status !== "Delivered"))
-      && (!q || [x.supplier, x.item, x.client, x.tracking, x.job_ref].join(" ").toLowerCase().includes(q)))
-    .sort((a,b) => (a.status === "Delivered") - (b.status === "Delivered") || a.expected.localeCompare(b.expected));
-  $("dtable").innerHTML = "<tr><th>Ref</th><th>Item</th><th>Supplier</th><th>For</th><th>Status</th><th>Tracking</th><th></th></tr>" +
-    (rows.length ? rows.map(x => { const late = isLate(x), done = x.status === "Delivered";
-      return `<tr><td>${x.id}</td><td>${x.item}</td><td>${x.supplier}</td><td>${x.client}<div class="muted">${x.job_ref}</div></td>
-        <td><div class="muted">Ordered ${fmtDate(x.ordered)} &middot; ${age(x.ordered, S.as_of)} days ago</div>
-          <span class="pill ${done ? "done" : late ? "late" : "prog"}">${done ? "Delivered" : late ? age(x.expected, S.as_of) + "d late" : "In progress"}</span></td>
-        <td class="muted">${x.tracking}</td><td style="white-space:nowrap"><button class="alt sm" data-cm="${x.id}">Comment</button> <button class="alt sm" data-lb="${x.id}">Label</button> <button class="alt sm" data-jn="${x.job_ref}">Open JN</button>
-          ${done ? "" : `<button class="alt sm" data-id="${x.id}">Mark received</button>`}</td></tr>`; }).join("")
-      : '<tr><td colspan="7" class="muted">Nothing matches.</td></tr>');
-  label($("dtable"));
-  $("dtable").querySelectorAll("[data-cm]").forEach(b => b.onclick = () => showComment(S.deliveries.find(x => x.id === b.dataset.cm)));
-  $("dtable").querySelectorAll("[data-lb]").forEach(b => b.onclick = () => { showComment(S.deliveries.find(x => x.id === b.dataset.lb)); $("mlbl").click(); });
-  $("dtable").querySelectorAll("[data-jn]").forEach(b => b.onclick = () => { showComment(S.deliveries.find(x => x.job_ref === b.dataset.jn)); $("mjn").click(); });
-  $("dtable").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => { S.deliveries.find(x => x.id === b.dataset.id).status = "Delivered"; render(); });
+  const sups = [...new Set(S.pos.map(p => p.supplier))].sort(), waiting = s => S.pos.filter(p => p.supplier === s && poState(p)[0] === "waiting").length;
+  sups.sort((a, b) => (waiting(b) > 0) - (waiting(a) > 0) || a.localeCompare(b));
+  $("d-sup").innerHTML = '<option value="">All suppliers</option>' + sups.map(s => `<option value="${esc(s)}" ${s === D.sup ? "selected" : ""}>${esc(s)}${waiting(s) ? " (" + waiting(s) + " waiting)" : ""}</option>`).join("");
+  $("d-pm").innerHTML = '<option value="">All PMs</option>' + S.pms.map(c => compact(c)).map(c => `<option ${c === D.pm ? "selected" : ""}>${c}</option>`).join("");
+  $("d-status").innerHTML = '<option value="">All statuses</option>' + ["In progress", "Pending approval", "Approved", "Processed"].map(c => `<option ${c === D.status ? "selected" : ""}>${c}</option>`).join("");
+  $("d-views").innerHTML = Object.entries(VIEWS).map(([k, [c, t]]) => `<label style="color:${c}"><input type="radio" name="dv" value="${k}" ${D.view === k ? "checked" : ""}> ${t}</label>`).join("");
+  $("d-views").querySelectorAll("input").forEach(i => i.onchange = () => { D.view = i.value; D.limit = 40; renderDeliveries(); });
+  $("d-stock").checked = D.stock; $("d-num").value = D.num;
+  const {show, all} = poFiltered(), page = show.slice(0, D.limit);
+  $("d-count").textContent = `${show.length} of ${S.pos.length} POs`;
+  $("d-cards").innerHTML = (all ? `<div class="muted" style="grid-column:1/-1">No waiting purchase orders from ${esc(D.sup)}, so here are all of theirs (newest first).</div>` : "") +
+    (show.length ? page.map(p => {
+      const j = p.job, head = `<div class="h">🚚 Delivery from: <b>${esc(p.supplier)}</b> &nbsp;·&nbsp; <b>PO #${esc(p.number)}</b></div>` + itemsSummary(p.items).map(x => `<div class="it">📦 ${esc(x)}</div>`).join("");
+      const body = j ? `<div class="job">🔧 <b>JN ${esc(j.jn)}</b> · 📍 ${esc(j.where)}<br>👤 Client: <b>${esc(j.client)}</b> &nbsp;·&nbsp; 🧑🏻‍💼 PM: <b>${esc(compact(j.pm))}</b><br>${datesHtml(p)}</div>` : `<div style="font-size:13px">${datesHtml(p)}</div>`;
+      return `<div class="po"><div>${head}</div>${body}<div class="row">${j ? `<button class="go sm" data-jn="${esc(j.jn)}">Open JN</button>` : ""}<button class="alt sm" data-lbl="${p.id}">🏷️ Label</button></div></div>`;
+    }).join("") : '<div class="muted" style="grid-column:1/-1">No purchase orders match the filters — pick another view, or clear Stock, the PM or the Status.</div>');
+  $("d-more").classList.toggle("hidden", show.length <= D.limit);
+  $("d-cards").querySelectorAll("[data-lbl]").forEach(b => b.onclick = () => { const p = S.pos.find(x => x.id === b.dataset.lbl); showPrint(deliveryLabel(poFields(p)), `Label PO${p.number}${p.job ? " JN" + p.job.jn : ""}.pdf`); });
+  $("d-cards").querySelectorAll("[data-jn]").forEach(b => b.onclick = () => toast("Demo: this would open job " + b.dataset.jn + " in the job system."));
 }
+["d-sup", "d-pm", "d-status"].forEach(id => $(id).onchange = e => { D[{"d-sup": "sup", "d-pm": "pm", "d-status": "status"}[id]] = e.target.value; D.limit = 40; renderDeliveries(); });
+$("d-num").oninput = e => { D.num = e.target.value; D.limit = 40; renderDeliveries(); $("d-num").focus(); };
+$("d-stock").onchange = e => { D.stock = e.target.checked; renderDeliveries(); };
+$("d-clear").onclick = () => { Object.assign(D, {sup: "", num: "", pm: "", status: "", view: "waiting", stock: false, limit: 40}); renderDeliveries(); };
+$("d-more").onclick = () => { D.limit += 40; renderDeliveries(); };
+$("d-report").onclick = () => { const rows = poFiltered().show.map(p => [p.number, p.job ? p.job.jn : "", p.supplier, p.date, poAge(p), poState(p)[0], p.status, p.invoiced, p.received, p.job ? p.job.where : "", p.job ? p.job.client : "", p.job ? compact(p.job.pm) : "", itemsSummary(p.items, 99).join("; ")]);
+  const csv = [["PO", "JN", "Supplier", "Ordered", "Days ago", "Delivery", "Status", "Invoiced", "Received", "Where", "Client", "PM", "Items"], ...rows].map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = "Deliveries report.csv"; a.click(); };
+$("d-blank").onclick = () => {
+  $("mbox").innerHTML = `<h3>🏷️ Blank Label</h3><div class="dlg"><div class="form"><div class="muted">Fill in by hand: the same boxes as the purchase order labels, no PO needed.</div>
+    <label>From <input id="b-from"></label><label>Goods <textarea id="b-goods" rows="3"></textarea></label><div class="f2"><label>PO <input id="b-po"></label><label>JN <input id="b-jn"></label></div>
+    <label>Add (address) <input id="b-add"></label><label>PM <input id="b-pm"></label><div class="row"><button class="go" id="b-print">🖨️ Print label</button><button class="alt" id="b-clear">✕ Clear</button><button class="alt" id="b-close">Close</button></div></div>
+    <div><img class="pv" id="b-prev" alt="Label preview"></div></div>`;
+  $("modal").classList.remove("hidden");
+  const ids = ["from", "goods", "po", "jn", "add", "pm"], get = () => Object.fromEntries(ids.map(k => [k, $("b-" + k).value])), upd = () => { $("b-prev").src = deliveryLabel(get()).toDataURL(); };
+  ids.forEach(k => $("b-" + k).oninput = upd); $("b-clear").onclick = () => { ids.forEach(k => $("b-" + k).value = ""); upd(); }; $("b-close").onclick = closeModal;
+  $("b-print").onclick = () => showPrint(deliveryLabel(get()), "Label PO - " + (get().from || "blank") + ".pdf"); upd();
+};
 
+/* ================= Returned equipment ================= */
+const SECTIONS = [["To be tested", [3]], ["Available", [1, 2]], ["RMA / repair", [5, 6]], ["Parts", [7]], ["Customer's", [0, 4]], ["Dispose", [8]]];
+const sectionOf = st => { const i = S.actions.indexOf(st); const s = SECTIONS.find(([, a]) => a.includes(i)); return s ? s[0] : SECTIONS[0][0]; };
+const R = {edit: null, section: "All", find: "", nextId: 200};
+const RF = ["jn", "by", "date", "client", "addr", "item", "working", "tested", "note", "cond", "action"];
+const rget = () => ({jn: $("r-jn").value.trim(), by: $("r-by").value, date: $("r-date").value, client: $("r-client").value, addr: $("r-addr").value, item: $("r-item").value, working: $("r-working").value,
+  tested: $("r-tested").value, note: $("r-note").value, condition: $("r-cond").value, status: $("r-action").value});
+function rPreview() { $("r-tested-w").classList.toggle("hidden", $("r-working").value !== "Working - Tested"); $("r-prev").src = returnLabel(Object.assign({qty: 1}, rget())).toDataURL(); }
+function rPick() {
+  const q = $("r-jn").value.trim(); const hits = q.length >= 2 ? S.jobs.filter(j => j.jn.startsWith(q)).slice(0, 5) : [];
+  $("r-pick").innerHTML = hits.map(j => `<button data-jn="${j.jn}">#${j.jn} · ${esc(j.client.slice(0, 24))} · ${esc(j.addr.split(", ").pop())}</button>`).join("");
+  $("r-pick").querySelectorAll("button").forEach(b => b.onclick = () => { const j = S.jobs.find(x => x.jn === b.dataset.jn); $("r-jn").value = j.jn; $("r-client").value = j.client; $("r-addr").value = j.addr; rPick(); rPreview(); });
+}
+function rReset() {
+  R.edit = null; $("r-jn").value = $("r-client").value = $("r-addr").value = $("r-item").value = $("r-note").value = ""; $("r-working").value = ""; $("r-cond").value = ""; $("r-action").value = ""; $("r-by").value = S.by_default;
+  $("r-date").value = S.as_of; $("r-tested").value = S.as_of; $("r-title").innerHTML = "↩️ Log a returned item"; rButtons(); rPick(); rPreview();
+}
+function rButtons() {
+  $("r-btns").innerHTML = R.edit ? '<button class="go" id="b1">💾 Update</button><button class="alt" id="b2">🏷️ Update &amp; print</button><button class="alt" id="b3">✕ Cancel</button><button class="alt" id="b4">🗑 Delete</button><button class="alt" id="b5">🔔 RMA</button>'
+    : '<button class="go" id="b1">🏷️ Save &amp; print label</button><button class="alt" id="b2">💾 Save</button><button class="alt" id="b3">✕ Clear</button><button class="alt" id="b5">🔔 RMA</button>';
+  const save = print => { const v = rget(); if (!v.item.trim()) { $("r-msg").textContent = "Enter the item returned first."; return; }
+    if (!v.status) v.status = S.actions[3];
+    let rec; if (R.edit) { rec = S.returns.find(x => x.id === R.edit); Object.assign(rec, v); } else { rec = Object.assign({id: R.nextId++, qty: 1, history: []}, v); S.returns.push(rec); }
+    $("r-msg").textContent = (R.edit ? "Updated." : "Saved.") + " Changes stay in this browser."; const p = Object.assign({}, rec); rReset(); renderReturns(); if (print) showPrint(returnLabel(p), `Returned label - ${p.item}.pdf`); };
+  $("b1").onclick = () => save(!R.edit); $("b2").onclick = () => R.edit ? save(true) : save(false); $("b3").onclick = rReset;
+  if ($("b4")) $("b4").onclick = () => confirmDelete(R.edit); $("b5").onclick = () => { $("r-action").value = S.actions[5]; rPreview(); toast("Action set to Arrange RMA — the office is told (demo)."); };
+}
+function confirmDelete(id) {
+  $("mbox").innerHTML = `<h3>Delete this item?</h3><p>${esc(S.returns.find(x => x.id === id).item)} will be removed from the list.</p><div class="row"><button class="go" id="y">Delete</button><button class="alt" id="n">Cancel</button></div>`;
+  $("modal").classList.remove("hidden"); $("n").onclick = closeModal; $("y").onclick = () => { S.returns = S.returns.filter(x => x.id !== id); closeModal(); if (R.edit === id) rReset(); renderReturns(); };
+}
+const condCol = c => /unsellable/.test(c) ? "#b45309" : /^(Brand new|Refurbished)/.test(c) ? "#15803d" : "#6b7280";
 function renderReturns() {
-  const rows = S.returns.filter(x => rFilter === "all" || (rFilter === "open" ? !closed(x) : rFilter === "closed" ? closed(x) : needsChase(x)))
-    .sort((a,b) => a.updated.localeCompare(b.updated));
-  $("rtable").innerHTML = "<tr><th>Ref</th><th>Item</th><th>Client</th><th>Supplier</th><th>Reason</th><th>Status</th><th class='num'>Value</th><th class='num'>Days open</th><th></th></tr>" +
-    (rows.length ? rows.map(x => { const chase = needsChase(x);
-      const cls = x.status === "Credit received" ? "done" : chase ? "chase" : "";
-      const i = RETURN_FLOW.indexOf(x.status);
-      return `<tr><td>${x.id}</td><td>${x.item}</td><td>${x.client}</td><td>${x.supplier}</td><td>${x.reason}</td>
-        <td><div class="muted">Updated ${fmtDate(x.updated)} &middot; ${age(x.updated, S.as_of)} days ago</div><span class="pill ${x.status === "Credit received" ? "done" : chase ? "late" : "prog"}">${chase ? "Chase &middot; " : ""}${x.status}</span></td>
-        <td class="num">${aud(x.value)}</td><td class="num">${age(x.opened, S.as_of)}</td>
-        <td style="white-space:nowrap">${i >= 0 && i < 3 ? `<button class="alt sm" data-adv="${x.id}">Advance</button> ` : ""}${!closed(x) ? `<button class="alt sm" data-lbl="${x.id}">Return label</button> <button class="alt sm" data-prn="${x.id}">Print</button>` : ""}</td></tr>`; }).join("")
-      : '<tr><td colspan="9" class="muted">Nothing here.</td></tr>');
-  label($("rtable"));
-  $("rtable").querySelectorAll("[data-adv]").forEach(b => b.onclick = () => {
-    const r = S.returns.find(x => x.id === b.dataset.adv); r.status = RETURN_FLOW[RETURN_FLOW.indexOf(r.status) + 1]; r.updated = S.as_of; render(); });
-  const fill = id => { const r = S.returns.find(x => x.id === id), a = S.suppliers[r.supplier];
-    $("l-name").value = a.attn + ", " + r.supplier; $("l-street").value = a.street; $("l-suburb").value = a.suburb;
-    $("l-state").value = a.state; $("l-pc").value = a.postcode; $("l-ref").value = r.id; };
-  $("rtable").querySelectorAll("[data-lbl]").forEach(b => b.onclick = () => { fill(b.dataset.lbl); tab = "label"; history.replaceState(null, "", "#label"); render(); });
-  $("rtable").querySelectorAll("[data-prn]").forEach(b => b.onclick = () => { fill(b.dataset.prn); renderLabel(); openPrint(); });
+  const items = S.returns, reuse = items.filter(x => [S.actions[1], S.actions[2]].includes(x.status)).length;
+  $("r-sum").textContent = `${items.length} items · ${reuse} available to reuse`;
+  const counts = Object.fromEntries(SECTIONS.map(([n]) => [n, items.filter(x => sectionOf(x.status) === n).length]));
+  $("r-chips").innerHTML = ["All", ...SECTIONS.map(s => s[0])].map(n => `<button class="chip" data-s="${esc(n)}" aria-pressed="${R.section === n}">${esc(n)} ${n === "All" ? items.length : counts[n]}</button>`).join("");
+  $("r-chips").querySelectorAll("button").forEach(b => b.onclick = () => { R.section = b.dataset.s; renderReturns(); });
+  const f = R.find.toLowerCase(), shown = items.slice().reverse().filter(x => (R.section === "All" || sectionOf(x.status) === R.section) && (!f || [x.item, x.client, x.jn, x.addr, x.note, x.by].join(" ").toLowerCase().includes(f)));
+  $("r-list").innerHTML = shown.length ? shown.slice(0, 60).map(x => {
+    const wk = workingText(x), [wc, wb] = wk.startsWith("Faulty") ? ["#b91c1c", "#fee2e2"] : wk.startsWith("Working") ? ["#15803d", "#dcfce7"] : ["#4b5563", "#f3f4f6"];
+    const from = [esc(x.client), x.jn ? "#" + esc(x.jn) : "", esc(x.addr)].filter(Boolean).join(" · ");
+    return `<div class="ret ${R.edit === x.id ? "sel" : ""}"><div><b style="font-size:14px">${esc(x.item)}</b>${wk ? ` <span class="pill" style="color:${wc};background:${wb}">${esc(wk)}</span>` : ""}
+      ${x.condition ? `<div style="font-size:12px;font-weight:600;color:${condCol(x.condition)}">${esc(x.condition)}</div>` : ""}${from ? `<div style="font-size:12px;color:#4b5563">${from}</div>` : ""}
+      ${x.note ? `<div style="font-size:12px;color:#6b7280;font-style:italic">📝 ${esc(x.note)}</div>` : ""}<div style="font-size:11.5px;color:#9ca3af">${new Date(x.date + "T00:00").toLocaleDateString("en-AU", {weekday: "short", day: "2-digit", month: "short"})}${x.by ? " · " + esc(compact(x.by)) : ""}</div></div>
+      <div><select data-st="${x.id}">${S.actions.map(a => `<option ${a === x.status ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
+      <div class="row" style="margin-top:6px"><button class="alt sm" data-ed="${x.id}">✏️ Edit</button><button class="alt sm" data-pr="${x.id}" title="Print this label again">🖨️</button><button class="alt sm" data-dl="${x.id}" title="Delete this item">🗑️</button></div></div></div>`;
+  }).join("") : '<div class="muted" style="padding:10px 0">Nothing matches.</div>';
+  $("r-list").querySelectorAll("[data-st]").forEach(s => s.onchange = () => { const r = S.returns.find(x => x.id == s.dataset.st); r.history.push({status: r.status, date: S.as_of}); r.status = s.value; renderReturns(); });
+  $("r-list").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { const r = S.returns.find(x => x.id == b.dataset.ed); R.edit = r.id;
+    $("r-jn").value = r.jn; $("r-by").value = r.by; $("r-date").value = r.date; $("r-client").value = r.client; $("r-addr").value = r.addr; $("r-item").value = r.item; $("r-working").value = r.working; $("r-tested").value = r.tested || S.as_of;
+    $("r-note").value = r.note; $("r-cond").value = r.condition; $("r-action").value = r.status; $("r-title").innerHTML = "✏️ Edit returned item"; $("r-msg").textContent = "Change anything, then Update. The label preview shows the item as it will print."; rButtons(); rPick(); rPreview(); renderReturns(); $("r-form").scrollIntoView({behavior: "smooth", block: "start"}); });
+  $("r-list").querySelectorAll("[data-pr]").forEach(b => b.onclick = () => { const r = S.returns.find(x => x.id == b.dataset.pr); showPrint(returnLabel(r), `Returned label - ${r.item}.pdf`); });
+  $("r-list").querySelectorAll("[data-dl]").forEach(b => b.onclick = () => confirmDelete(+b.dataset.dl));
 }
+$("r-find").oninput = e => { R.find = e.target.value; renderReturns(); $("r-find").focus(); };
+$("r-export").onclick = () => { const csv = [["Date", "Item", "Job #", "Client", "Address", "Returned by", "Working status", "Condition", "Action", "Notes"], ...S.returns.map(x => [x.date, x.item, x.jn, x.client, x.addr, x.by, workingText(x), x.condition, x.status, x.note])].map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = "Returned stock.csv"; a.click(); };
+["r-jn", "r-by", "r-date", "r-client", "r-addr", "r-item", "r-working", "r-tested", "r-note", "r-cond", "r-action"].forEach(id => { $(id).oninput = $(id).onchange = () => { if (id === "r-jn") rPick(); rPreview(); }; });
 
-function qr(text) {                       // real, scannable QR code (encodes demo text only)
-  const q = qrcode(0, "M"); q.addData(text); q.make();
-  return `<div class="qr">${q.createSvgTag({cellSize: 4, margin: 0, scalable: true})}</div>`;
-}
-function renderLabel() {
-  const ref = $("l-ref").value || "REF", trk = "KB" + String([...ref].reduce((a,c) => (a * 31 + c.charCodeAt(0)) % 1e9, 7)).padStart(9, "0");
-  $("label").innerHTML = `<div class="svc"><b>${$("l-svc").value.toUpperCase()}</b><span>${$("l-kg").value} kg</span></div>
-    <div class="from"><b>FROM</b><br>Kestrel Bay Systems (fictional)<br>12 Placeholder Ave, Northfield VIC 9999</div>
-    <div class="to" style="font-size:20px">TO<br>${esc($("l-name").value)}<br>${esc($("l-street").value)}<br>${esc($("l-suburb").value)} ${esc($("l-state").value)} ${esc($("l-pc").value)}</div>
-    <div class="meta"><span>Ref: ${esc(ref)}</span><span>${new Date(S.as_of + "T00:00").toLocaleDateString("en-AU")}</span></div>
-    ${qr('DEMO ' + trk + ' ' + ref)}<div class="trk">${trk}</div><div class="demo">DEMO ONLY &mdash; NOT A VALID POSTAGE LABEL</div>`;
-}
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ================= Postage label ================= */
+const PF = ["name", "company", "address", "suburb", "state", "postcode", "phone", "rma"];
+const pget = () => Object.fromEntries(PF.map(k => [k, $("l-" + k).value.trim()]));
+const lPreview = () => { $("l-prev").src = postageLabel(pget(), S.sender).toDataURL(); };
+PF.forEach(k => $("l-" + k).oninput = lPreview);
+$("l-client").onchange = e => { const j = S.jobs.find(x => x.client === e.target.value); if (!j) return; const [street, sub] = j.addr.split(", ");
+  $("l-company").value = j.client; $("l-address").value = street; $("l-suburb").value = sub; $("l-state").value = "VIC"; $("l-postcode").value = "9999"; lPreview(); };
+$("l-clear").onclick = () => { PF.forEach(k => $("l-" + k).value = ""); $("l-state").value = "VIC"; $("l-client").value = ""; lPreview(); };
+$("l-print").onclick = () => showPrint(postageLabel(pget(), S.sender), "Postage Label" + (pget().company ? " - " + pget().company : "") + ".pdf");
 
-
-/* ---- Aust-Label printer demo: settings dialog, feed animation, true-size PDF ---- */
-const PRINTER = "Aust-Label (demo)";
-let pjob = 0;
-function labelData() {
-  const ref = $("l-ref").value || "REF", trk = "KB" + String([...ref].reduce((a,c) => (a * 31 + c.charCodeAt(0)) % 1e9, 7)).padStart(9, "0");
-  return {ref, trk, svc: $("l-svc").value.toUpperCase(), kg: $("l-kg").value, name: $("l-name").value, street: $("l-street").value,
-    sub: $("l-suburb").value + " " + $("l-state").value + " " + $("l-pc").value, date: new Date(S.as_of + "T00:00").toLocaleDateString("en-AU")};
-}
-function labelPdf() {                           // hand-built PDF, page = exactly 100 x 150 mm (283.46 x 425.20 pt)
-  const d = labelData(), W = 283.46, H = 425.2, M = 14, A = t => String(t).replace(/[^\x20-\x7e]/g, "-").replace(/([()\\])/g, "\\$1");
-  const ops = [], T = (f, sz, x, y, t, col = "0 g") => ops.push(`${col} BT /${f} ${sz} Tf ${x.toFixed(2)} ${(H - y).toFixed(2)} Td (${A(t)}) Tj ET`);
-  T("F2", 20, M, 38, d.svc);
-  const kw = d.kg + " kg", bw = 70; ops.push(`0 g ${(W - M - bw).toFixed(2)} ${(H - 46).toFixed(2)} ${bw} 24 re f`); T("F2", 12, W - M - bw + 12, 38, kw, "1 g");
-  ops.push(`0 g 1.5 w ${M} ${(H - 54).toFixed(2)} m ${W - M} ${(H - 54).toFixed(2)} l S`);
-  T("F2", 8, M, 70, "FROM"); T("F1", 8, M, 81, "Kestrel Bay Systems (fictional)"); T("F1", 8, M, 92, "12 Placeholder Ave, Northfield VIC 9999");
-  ops.push(`0.5 w [3 3] 0 d ${M} ${(H - 102).toFixed(2)} m ${W - M} ${(H - 102).toFixed(2)} l S [] 0 d`);
-  T("F2", 11, M, 120, "TO"); T("F2", 15, M, 138, d.name); T("F2", 15, M, 156, d.street); T("F2", 15, M, 174, d.sub);
-  ops.push(`0.5 w [3 3] 0 d ${M} ${(H - 186).toFixed(2)} m ${W - M} ${(H - 186).toFixed(2)} l S [] 0 d`);
-  T("F1", 8, M, 200, "Ref: " + d.ref); T("F1", 8, W - M - 50, 200, d.date);
-  const q = qrcode(0, "M"); q.addData("DEMO " + d.trk + " " + d.ref); q.make();
-  const n = q.getModuleCount(), cs = 112 / n, x0 = (W - 112) / 2, y0 = 214;
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ops.push(`0 g ${(x0 + c * cs).toFixed(2)} ${(H - y0 - (r + 1) * cs).toFixed(2)} ${(cs + .02).toFixed(2)} ${(cs + .02).toFixed(2)} re f`);
-  T("F3", 11, (W - d.trk.length * 6.6) / 2, 342, d.trk);
-  ops.push(`0.6 g 0.5 w ${M} ${(H - 362).toFixed(2)} m ${W - M} ${(H - 362).toFixed(2)} l S`);
-  T("F1", 7, (W - 150) / 2, 374, "DEMO ONLY - NOT A VALID POSTAGE LABEL", "0.3 g");
-  const stream = ops.join("\n"), objs = [
-    "<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R >>`,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
-    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`];
-  let out = "%PDF-1.4\n", off = [];
-  objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
-  const xr = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") +
-    `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
-  return new Blob([out], {type: "application/pdf"});
-}
-function downloadPdf() { const a = document.createElement("a"); a.href = URL.createObjectURL(labelPdf()); a.download = "label-" + labelData().ref + "-100x150mm.pdf"; a.click(); }
-function openPrint() {
-  $("mbox").innerHTML = `<h3>Print label</h3>
-    <dl class="pset"><dt>Printer</dt><dd>${PRINTER}</dd><dt>Stock</dt><dd>Die-Cut Labels, 100 x 150 mm (3.9 x 5.9 in)</dd><dt>Orientation</dt><dd>Portrait</dd>
-      <dt>Scale</dt><dd>None (100%, actual size)</dd><dt>Paper source</dt><dd><label><input type="checkbox" disabled> Choose paper source by PDF page size</label></dd>
-      <dt>Printer settings</dt><dd><label><input type="checkbox" id="pcur"> Use current printer settings</label></dd>
-      <dt>Darkness</dt><dd><input id="pdark" type="range" min="0" max="30" value="15" style="vertical-align:middle;width:140px"> <span id="pdv">15</span> / 30</dd>
+/* ================= Print dialog: label printer driver settings + fake print ================= */
+const PRINTER = "Aust-Label (demo)"; let pjob = 0;
+function showPrint(canvas, fileName) {
+  const url = canvas.toDataURL("image/png");
+  $("mbox").innerHTML = `<h3>🖨️ Print label</h3><div class="dlg"><div><img class="pv" src="${url}" alt="Label preview" style="max-width:260px"><div class="muted" style="text-align:center;margin-top:6px">100 × 150 mm · ${esc(fileName)}</div></div>
+    <div><dl class="pset"><dt>Printer</dt><dd>${PRINTER}</dd><dt>Stock</dt><dd>Die-Cut Labels, 100 x 150 mm (3.9 x 5.9 in)</dd><dt>Orientation</dt><dd>Portrait</dd><dt>Scale</dt><dd>None (100%, actual size)</dd>
+      <dt>Paper source</dt><dd><label><input type="checkbox" disabled> Choose paper source by PDF page size</label></dd><dt>Printer settings</dt><dd><label><input type="checkbox" id="pcur"> Use current printer settings</label></dd>
+      <dt>Darkness</dt><dd><input id="pdark" type="range" min="0" max="30" value="15" style="width:120px;vertical-align:middle"> <span id="pdv">15</span> / 30</dd>
       <dt>Print speed</dt><dd><select id="pspd"><option>25.4 mm/sec (1 ips)</option><option selected>50.8 mm/sec (2 ips)</option><option>101.6 mm/sec (4 ips)</option><option>177.8 mm/sec (7 ips)</option></select></dd>
       <dt>Copies</dt><dd><input id="pcopies" type="number" min="1" max="5" value="1" style="width:60px"></dd></dl>
-    <div class="prn"><div class="tray"><div class="out" id="pout"><div class="mini" id="pmini"></div></div></div><div class="slot"></div><div class="body"><span>${PRINTER}</span><span class="led on" id="pled"></span></div></div>
-    <div id="pstatus" class="muted">Ready. Nothing is sent to a real printer.</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button class="go" id="pgo">Print</button><button class="alt" id="ppdf">Download PDF (100 x 150 mm)</button><button class="alt" id="mclose">Close</button></div>`;
-  $("pmini").innerHTML = $("label").innerHTML;
+      <div class="prn"><div class="tray"><div class="out" id="pout"><img src="${url}" alt=""></div></div><div class="slot"></div><div class="body"><span>${PRINTER}</span><span class="led on" id="pled"></span></div></div>
+      <div id="pstatus" class="muted" style="text-align:center;margin-top:6px;min-height:18px">Ready. Nothing is sent to a real printer.</div>
+      <div class="row" style="justify-content:center;margin-top:8px"><button class="go" id="pgo">Print</button><button class="alt" id="ppdf">Download PDF (100 × 150 mm)</button><button class="alt" id="pclose">Close</button></div></div></div>`;
+  $("modal").classList.remove("hidden"); $("pclose").onclick = closeModal;
   $("pdark").oninput = () => { $("pdv").textContent = $("pdark").value; };
-  $("pcur").onchange = () => { const on = $("pcur").checked; $("pdark").disabled = on; $("pspd").disabled = on; }; $("modal").classList.remove("hidden");
-  $("mclose").onclick = () => { pjob++; $("modal").classList.add("hidden"); };
-  $("ppdf").onclick = downloadPdf;
+  $("pcur").onchange = () => { const on = $("pcur").checked; $("pdark").disabled = on; $("pspd").disabled = on; };
+  $("ppdf").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(labelPdf(canvas)); a.download = fileName; a.click(); };
   $("pgo").onclick = () => {
-    const my = ++pjob, n = Math.max(1, Math.min(5, +$("pcopies").value || 1)), out = $("pout"), st = $("pstatus"), led = $("pled");
-    $("pgo").disabled = true; out.classList.remove("go", "done"); void out.offsetWidth; led.className = "led busy";
-    st.textContent = `Sending ${n} label${n > 1 ? "s" : ""} to ${PRINTER}...`;
-    setTimeout(() => { if (my !== pjob) return; st.textContent = "Printing... (label 1 of " + n + ", darkness " + ($("pcur").checked ? "printer default" : $("pdark").value) + ", " + ($("pcur").checked ? "printer default" : $("pspd").value.split(" (")[0]) + ")"; out.classList.add("go"); }, 700);
-    setTimeout(() => { if (my !== pjob) return; out.classList.remove("go"); out.classList.add("done"); led.className = "led on"; st.textContent = `Done. ${n} label${n > 1 ? "s" : ""} printed (100 x 150 mm).`; $("pgo").disabled = false; $("pgo").textContent = "Print again"; }, 700 + 3300);
+    const my = ++pjob, n = Math.max(1, Math.min(5, +$("pcopies").value || 1)), out = $("pout"), st = $("pstatus"), led = $("pled"), cur = $("pcur").checked;
+    $("pgo").disabled = true; out.classList.remove("go", "done"); void out.offsetWidth; led.className = "led busy"; st.textContent = `Sending ${n} label${n > 1 ? "s" : ""} to ${PRINTER}...`;
+    setTimeout(() => { if (my !== pjob) return; st.textContent = `Printing... (label 1 of ${n}, darkness ${cur ? "printer default" : $("pdark").value}, ${cur ? "printer default" : $("pspd").value.split(" (")[0]})`; out.classList.add("go"); }, 700);
+    setTimeout(() => { if (my !== pjob) return; out.classList.remove("go"); out.classList.add("done"); led.className = "led on"; st.textContent = `Done. ${n} label${n > 1 ? "s" : ""} printed (100 x 150 mm).`; $("pgo").disabled = false; $("pgo").textContent = "Print again"; }, 4000);
   };
 }
 
+/* ================= Tabs & start ================= */
 function render() {
-  strip();
-  ["deliveries","returns","label"].forEach(t => $("p-" + t).classList.toggle("hidden", t !== tab));
+  ["deliveries", "returns", "label"].forEach(t => $("p-" + t).classList.toggle("hidden", t !== tab));
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
-  if (tab === "deliveries") renderDeliveries();
-  if (tab === "returns") renderReturns();
-  if (tab === "label") renderLabel();
+  if (tab === "deliveries") renderDeliveries(); if (tab === "returns") { renderReturns(); rPreview(); } if (tab === "label") lPreview();
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, "", "#" + tab); render(); });
-document.querySelectorAll("#dtools .chip").forEach(b => b.onclick = () => { dFilter = b.dataset.f;
-  document.querySelectorAll("#dtools .chip").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
-document.querySelectorAll("#rtools .chip").forEach(b => b.onclick = () => { rFilter = b.dataset.f;
-  document.querySelectorAll("#rtools .chip").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
-$("dq").oninput = render;
-["l-name","l-street","l-suburb","l-state","l-pc","l-kg","l-svc","l-ref"].forEach(id => $(id).oninput = renderLabel);
-$("l-print").onclick = openPrint;
-fetch("data.json").then(r => r.json()).then(d => { S = d; { const h = location.hash.slice(1); if (['deliveries', 'returns', 'label'].includes(h)) tab = h; } $("asof").textContent = fmtDate(S.as_of) + " " + S.as_of.slice(0,4); render(); });
+fetch("data.json").then(r => r.json()).then(d => {
+  S = d; S.by_default = "Mateo Fernandez"; { const h = location.hash.slice(1); if (["deliveries", "returns", "label"].includes(h)) tab = h; }
+  $("asof").textContent = new Date(S.as_of + "T00:00").toLocaleDateString("en-AU", {day: "numeric", month: "short", year: "numeric"});
+  const techs = ["Mateo Fernandez", "Priya Lindqvist", "Sam Okafor"];
+  $("r-by").innerHTML = techs.map(t => `<option>${t}</option>`).join("");
+  $("r-working").innerHTML = '<option value="">Choose…</option>' + S.working.map(x => `<option>${esc(x)}</option>`).join("");
+  $("r-cond").innerHTML = '<option value="">Choose…</option>' + S.conditions.map(x => `<option>${esc(x)}</option>`).join("");
+  $("r-action").innerHTML = '<option value="">Choose…</option>' + S.actions.map(x => `<option>${esc(x)}</option>`).join("");
+  $("l-client").innerHTML = '<option value="">Start typing / choose a client…</option>' + [...new Set(S.jobs.map(j => j.client))].sort().map(c => `<option>${esc(c)}</option>`).join("");
+  $("l-from").textContent = [S.sender.company, S.sender.address + ", " + S.sender.suburb, S.sender.state + ", " + S.sender.postcode].join(" · ");
+  rReset(); render();
+});
 </script>
 </body>
 </html>

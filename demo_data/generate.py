@@ -310,6 +310,63 @@ def make_returns(sites):
     return rows
 
 
+PO_SUPPLIERS = SUPPLIERS + ["Ember Audio Visual", "Fathom Network Supply"]
+PO_CATALOGUE = [("HN-808", "8-channel NVR 2TB"), ("HD-4MP", "4MP dome camera"), ("CB-6305", "Cat6 cable box 305m"), ("PB-7A", "12V 7Ah battery"),
+                ("RD-20", "Door reader"), ("SW-24P", "PoE switch 24-port"), ("KP-W1", "Wireless keypad"), ("IC-H3", "Intercom handset"),
+                ("MB-10", "Mounting brackets (pack of 10)"), ("PS-125", "Power supply 12V 5A"), ("AP-AC6", "WiFi access point"), ("SP-C4", "Ceiling speaker pair")]
+PM_NAMES = ["Dana Whitfield", "Marcus Hale", "Imogen Reyes"]
+RET_ITEMS = ["Halden HN-808 8-channel NVR", "Ostrava HD-4MP dome camera", "Lumen KP-W1 wireless keypad", "Corvid SW-24P PoE switch", "Brightwater AP-AC6 access point",
+             "Tern RD-20 door reader", "Pennant IC-H3 intercom handset", "Marlin PS-125 power supply", "Tern PB-7A 12V battery x4", "Halden HN-416 4-channel NVR"]
+RET_CONDITIONS = ["Brand new - unopened, original", "Brand new - opened with original box, all accessories", "Brand new - unit only and/or non-original box, no accessories",
+                  "Refurbished sellable (max value) - Demo stock / Good condition", "Refurbished sellable (discount allowed) - Working, cosmetic marks",
+                  "Refurbished unsellable - Working, usable, testing/last resort replacement only"]
+RET_ACTIONS = ["None - Customer's property", "Data wipe / Reset & return to stock", "Return to stock as new", "To be tested", "Tested & return to client",
+               "Arrange RMA / return to supplier for credit/replacement", "Send to supplier/repairer for repair", "Keep for parts", "Dispose / e-waste"]
+
+
+def make_pos(sites):
+    r = random.Random(SEED + 9)
+    rows, num = [], 7600
+    for n in range(46):
+        num += r.randint(1, 4)
+        ordered = NOW - timedelta(days=r.randint(0, 44))
+        state = r.choices(["waiting", "received", "invoiced", "pending"], [52, 28, 8, 12])[0]
+        status = {"waiting": "In progress", "received": "Processed", "invoiced": "Processed", "pending": r.choice(["Pending approval", "Approved"])}[state]
+        received = (ordered + timedelta(days=r.randint(2, 9))) if state == "received" else None
+        invoiced = (ordered + timedelta(days=r.randint(3, 11))) if state in ("received", "invoiced") else None
+        lines = r.sample(PO_CATALOGUE, r.choice([1, 1, 2, 3, 4]))
+        items = [{"qty": r.choice([1, 1, 2, 4, 6]), "part": c[0], "item": c[1]} for c in lines]
+        stock = r.random() < 0.2
+        site = r.choice(sites)
+        job = None if stock else {"jn": str(2000 + r.randint(1, 180)), "where": site["address"], "client": site["name"], "pm": r.choice(PM_NAMES)}
+        rows.append({"number": str(num), "supplier": r.choice(PO_SUPPLIERS), "status": status, "date": ordered.date().isoformat(),
+                     "received": received.date().isoformat() if received else "", "invoiced": invoiced.date().isoformat() if invoiced else "",
+                     "items": json.dumps(items), "job": json.dumps(job) if job else "", "part": ""})
+    for k in (6, 17, 29):                      # three orders split in two: part 1 received, part 2 still waiting
+        a = rows[k]; b = dict(a)
+        a.update(status="Processed", received=(datetime.fromisoformat(a["date"]) + timedelta(days=4)).date().isoformat(), part="1/2")
+        b.update(status="In progress", received="", invoiced="", part="2/2")
+        rows.append(b)
+    return rows
+
+
+def make_returned(sites):
+    r = random.Random(SEED + 10)
+    rows = []
+    for n in range(14):
+        site = r.choice(sites)
+        item = r.choice(RET_ITEMS)
+        action = r.choice(RET_ACTIONS)
+        faulty = action in (RET_ACTIONS[5], RET_ACTIONS[6], RET_ACTIONS[7], RET_ACTIONS[8])
+        working = "Faulty" if faulty and r.random() < .8 else r.choice(["Working - new", "Working - Tested", "Unknown", "Faulty - intermittent / suspected fault"])
+        d = NOW - timedelta(days=r.randint(0, 40))
+        rows.append({"id": 101 + n, "date": d.date().isoformat(), "item": item, "qty": 1, "jn": str(2000 + r.randint(1, 180)), "client": site["name"],
+                     "addr": site["address"], "by": r.choice(DISPATCH_TECHS), "condition": r.choice(RET_CONDITIONS), "status": action,
+                     "note": r.choice(["", "", "Login admin / see job notes", "Keep original box", "Customer wants it back by Friday", "IP 192.0.2.40 on site"]),
+                     "working": working, "tested": (d + timedelta(days=2)).date().isoformat() if working == "Working - Tested" else ""})
+    return rows
+
+
 def write_more_xlsx():
     from openpyxl import Workbook
     sites = make_sites_cached()
@@ -332,8 +389,9 @@ def write_more_xlsx():
     wb.save(OUT / "demo_schedule.xlsx")
 
     wb = Workbook()
-    _write_sheet(wb, "Deliveries", make_deliveries(sites), ["id", "supplier", "item", "job_ref", "client", "ordered", "expected", "status", "tracking"], first=True)
-    _write_sheet(wb, "Returns", make_returns(sites), ["id", "item", "client", "supplier", "reason", "status", "opened", "updated", "value"])
+    _write_sheet(wb, "PurchaseOrders", make_pos(sites), ["number", "supplier", "status", "date", "received", "invoiced", "items", "job", "part"], first=True)
+    _write_sheet(wb, "ReturnedStock", make_returned(sites), ["id", "date", "item", "qty", "jn", "client", "addr", "by", "condition", "status", "note", "working", "tested"])
+    _write_sheet(wb, "Jobs", [{"jn": str(2000 + i), "client": x["name"], "addr": x["address"]} for i, x in enumerate((sites * 7)[:180], 1)], ["jn", "client", "addr"])
     wb.save(OUT / "demo_parcels.xlsx")
     clients = make_campaign_clients(sites)
     wb = Workbook()
