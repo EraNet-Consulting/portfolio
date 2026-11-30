@@ -34,9 +34,10 @@
   dt { font-weight:600; font-size:14px; color:var(--muted); }
   dd { margin:0; }
   pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow:auto; font-size:13px; }
+  .project img { display:block; }
   .note { background:var(--surface); border:1px dashed var(--line); border-radius:12px; padding:18px 22px; color:var(--muted); font-size:14px; }
   footer { padding:48px 0 56px; color:var(--muted); font-size:13px; }
-  @media (max-width:560px) { dl { grid-template-columns:1fr; } dt { margin-top:6px; } }
+  @media (max-width:560px) { dl { grid-template-columns:1fr; } dt { margin-top:6px; } .body { padding:18px 16px 22px; } .btn { margin-bottom:8px; } nav a { margin-left:12px; } }
 </style>
 </head>
 <body>
@@ -45,30 +46,31 @@
 
   <header class="hero" id="top">
     <h1>I turn messy operational data into clear daily actions.</h1>
-    <p>Internal dashboards and automation for service and operations teams: less spreadsheet shuffling, fewer things falling through the cracks. Everything below runs on sample data and can be tried locally.</p>
+    <p>Internal dashboards and automation for service and operations teams: less spreadsheet shuffling, fewer things falling through the cracks. Every project below has a live demo that opens right in your browser, on a phone or a computer, using made-up sample data.</p>
     <a class="btn" href="#work">See the work</a><a class="btn ghost" href="#contact">Get in touch</a>
   </header>
 
   <h2 id="work">Selected work</h2>
-  <p class="lead">Every demo uses a fictional company (&ldquo;Kestrel Bay Systems&rdquo;) and generated data. No client information is involved.</p>
+  <p class="lead">Tap <b>Open live demo</b> on any project and click around. Each one runs in your browser on generated data for a fictional company (&ldquo;Kestrel Bay Systems&rdquo;). Nothing is saved or sent anywhere, and no real client information is involved.</p>
 
   <article class="project">
-    <img src="img/task-dashboard.png" alt="Workflow Task Dashboard showing pipeline by status, technician workload, a status-versus-age heatmap and a list of stale tasks" loading="lazy">
+    <a href="demos/task-dashboard/"><img src="img/task-dashboard.png" alt="Workflow Task Dashboard showing pipeline by status, technician workload, a status-versus-age heatmap and a list of stale tasks" loading="lazy"></a>
     <div class="body">
       <h3>Workflow Task Dashboard</h3>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
       <dl>
         <dt>Problem</dt><dd>Open jobs in a field-service system were spread across status views, so stalled work and uneven technician loads only showed up when someone complained.</dd>
         <dt>What I built</dt><dd>A single-page dashboard showing the pipeline by status, open work per technician, and a status-versus-time-since-update heatmap. A short list of tasks untouched for over a week tells the coordinator who to chase.</dd>
-        <dt>Design choices</dt><dd>One accent colour for magnitude, a warning marker only where action is needed, and hover details on every bar and cell. It follows the system light/dark theme.</dd>
+        <dt>Design choices</dt><dd>One accent colour for magnitude, a warning marker only where action is needed, and hover (or tap) details on every bar and cell. It follows the system light/dark theme.</dd>
         <dt>Data</dt><dd>Reads a spreadsheet export (the original also had a live API source). The demo ships with generated sample data.</dd>
+        <dt>Try this</dt><dd>Tap a bar or a heatmap cell for the exact number. The red list at the bottom is the work that has gone quiet.</dd>
       </dl>
-      <a class="btn" href="#">Source on GitHub</a><a class="btn ghost" href="#run">Run it locally</a>
+      <a class="btn" href="demos/task-dashboard/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
     </div>
   </article>
 
   <article class="project">
-    <img src="img/site-health.png" alt="Site Health queue of flagged sites with a 14-day activity strip, recommended action and a Raise task button" loading="lazy">
+    <a href="demos/site-health/"><img src="img/site-health.png" alt="Site Health queue of flagged sites with a 14-day activity strip, recommended action and a Raise task button" loading="lazy"></a>
     <div class="body">
       <h3>Site Health</h3>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
@@ -77,13 +79,14 @@
         <dt>What I built</dt><dd>A ranked queue of sites that need attention. Each card shows how many of the last 14 days a site was flagged, what keeps recurring, and a plain recommendation: tech visit, keep watching, or nothing.</dd>
         <dt>Design choices</dt><dd>A card queue replaced a dense table: one site at a time, with a clear next step and a visible &ldquo;reviewed&rdquo; count so the daily pass has an end.</dd>
         <dt>Data</dt><dd>Reads a master workbook with one tab per report type. Recurrence rules (days flagged, severity) are plain constants at the top of <code>app.py</code>.</dd>
+        <dt>Try this</dt><dd>Tap <b>Raise task</b> or <b>Dismiss</b> on a card and watch the reviewed count change. Use the chips at the top to filter.</dd>
       </dl>
-      <a class="btn" href="#">Source on GitHub</a><a class="btn ghost" href="#run">Run it locally</a>
+      <a class="btn" href="demos/site-health/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
     </div>
   </article>
 
   <article class="project">
-    <img src="img/management-dashboard.png" alt="Management dashboard with pipeline value, won value by month, value by stage, top job types and clients, and a list of quotes gone quiet" loading="lazy">
+    <a href="demos/management-dashboard/"><img src="img/management-dashboard.png" alt="Management dashboard with pipeline value, won value by month, value by stage, top job types and clients, and a list of quotes gone quiet" loading="lazy"></a>
     <div class="body">
       <h3>Management Reporting Dashboard</h3>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
@@ -92,13 +95,14 @@
         <dt>What I built</dt><dd>One page with open pipeline, last-30-day wins, win rate, average job and margin, plus won value by month, stage, job type and client. A list of quotes with no decision after three weeks gives the manager someone to chase.</dd>
         <dt>Design choices</dt><dd>Every figure sits next to its context (a count, a time window). One accent colour throughout, so the eye goes to the red warning markers.</dd>
         <dt>Data</dt><dd>Reads a jobs spreadsheet. All the calculations live in one readable function, <code>summarise()</code>.</dd>
+        <dt>Try this</dt><dd>Tap any bar to see its value. The red list at the bottom is quotes that have had no decision for weeks.</dd>
       </dl>
-      <a class="btn" href="#">Source on GitHub</a><a class="btn ghost" href="#run">Run it locally</a>
+      <a class="btn" href="demos/management-dashboard/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
     </div>
   </article>
 
   <article class="project">
-    <img src="img/dispatch-desk.png" alt="Dispatch Desk Today tab showing each technician's runsheet with status buttons" loading="lazy">
+    <a href="demos/dispatch-desk/"><img src="img/dispatch-desk.png" alt="Dispatch Desk Today tab showing each technician's runsheet with status buttons" loading="lazy"></a>
     <div class="body">
       <h3>Dispatch Desk: field job scheduling</h3>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
@@ -107,13 +111,14 @@
         <dt>What I built</dt><dd>Four tabs. <b>New Job</b> suggests the best technician and slot from skills and free time. <b>Skills</b> is an editable matrix that flags thin cover. <b>Today</b> is a runsheet where each stop is advanced through scheduled, en route, on site and done. <b>Calendar</b> is a week view with overload and overlap flags and a queue of unscheduled work.</dd>
         <dt>Design choices</dt><dd>Problems are flagged in place (outline plus text, not colour alone). Bookings can't be made in the past. A job is placed in the first free slot, so assigning never creates a clash by itself.</dd>
         <dt>Data</dt><dd>Reads a schedule workbook with Schedule, Skills and Clients sheets. Changes stay in the browser, so the demo can't be broken.</dd>
+        <dt>Try this</dt><dd>Open <b>New Job</b>, pick CCTV, tap <b>Find best technician</b>, then <b>Book</b>. Then look at <b>Today</b> and <b>Calendar</b>. On <b>Skills</b>, tap a cell to change a level.</dd>
       </dl>
-      <a class="btn" href="#">Source on GitHub</a><a class="btn ghost" href="#run">Run it locally</a>
+      <a class="btn" href="demos/dispatch-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
     </div>
   </article>
 
   <article class="project">
-    <img src="img/parcel-desk.png" alt="Parcel Desk deliveries tab with overdue deliveries flagged" loading="lazy">
+    <a href="demos/parcel-desk/"><img src="img/parcel-desk.png" alt="Parcel Desk deliveries tab with overdue deliveries flagged" loading="lazy"></a>
     <div class="body">
       <h3>Parcel Desk: deliveries, returns and labels</h3>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
@@ -122,13 +127,14 @@
         <dt>What I built</dt><dd><b>Deliveries</b> shows what's on the way and what's overdue, with search and one-click receive. <b>Returns</b> tracks each return from request to credit, and flags any that haven't moved in two weeks. <b>Postage Label</b> prints a shipping label, pre-filled from a return with one click.</dd>
         <dt>Design choices</dt><dd>Overdue and stale items sort to the top with a count of days, not just a colour. The label uses a plain layout and says clearly that it is a demo, not any carrier's format.</dd>
         <dt>Data</dt><dd>Reads a workbook with Deliveries and Returns sheets. All suppliers, items, tracking numbers and addresses are invented.</dd>
+        <dt>Try this</dt><dd>On <b>Returns</b>, tap <b>Create label</b> and the <b>Postage Label</b> tab opens pre-filled. Try <b>Advance</b> on a return, or <b>Mark received</b> on a delivery.</dd>
       </dl>
-      <a class="btn" href="#">Source on GitHub</a><a class="btn ghost" href="#run">Run it locally</a>
+      <a class="btn" href="demos/parcel-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
     </div>
   </article>
 
   <article class="project">
-    <img src="img/report-converter.png" alt="A report PDF on the left and the master spreadsheet rows extracted from it on the right" loading="lazy">
+    <a href="demos/report-converter/"><img src="img/report-converter.png" alt="A report PDF on the left and the master spreadsheet rows extracted from it on the right" loading="lazy"></a>
     <div class="body">
       <h3>Report Converter: PDFs to a master spreadsheet</h3>
       <ul class="tags"><li>Python</li><li>pdfplumber</li><li>openpyxl</li><li>reportlab</li></ul>
@@ -137,15 +143,16 @@
         <dt>What I built</dt><dd>A script that reads a folder of report PDFs, pulls the tables out, and appends them to a master workbook with a tab per report type. Its output is exactly what the Site Health dashboard reads, so the two chain together.</dd>
         <dt>Design choices</dt><dd>Safe to re-run: rows already in the master are skipped, so it can run daily on the whole folder. Files it can't read are listed at the end, never silently dropped. Fault severity comes from a small editable table.</dd>
         <dt>Data</dt><dd>Includes a generator for fake report PDFs, so the whole pipeline can be tried without any real reports.</dd>
+        <dt>Try this</dt><dd>Open one of the sample PDFs, then browse the output tabs to see the same rows as a spreadsheet.</dd>
       </dl>
-      <a class="btn" href="#">Source on GitHub</a><a class="btn ghost" href="#run">Run it locally</a>
+      <a class="btn" href="demos/report-converter/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
     </div>
   </article>
 
   <div class="note">More projects coming. Each one gets the same treatment: synthetic data, a one-click local demo, and a short write-up of the problem it solved.</div>
 
-  <h2 id="run">Run a demo locally</h2>
-  <p class="lead">Python 3.10+ on Windows, macOS or Linux.</p>
+  <h2 id="run">Run them on your own computer</h2>
+  <p class="lead">Optional. The live demos above need nothing installed. To run the real Flask apps yourself you need Python 3.10+ on Windows, macOS or Linux.</p>
   <pre>git clone https://github.com/[YOUR-GITHUB]/[REPO].git
 cd [REPO]/task-dashboard      # or any project folder below
 pip install -r requirements.txt

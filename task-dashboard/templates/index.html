@@ -50,6 +50,24 @@
   .age-hot::before { content:"\25B2 "; font-size:10px; }
   #tip { position:fixed; pointer-events:none; background:var(--surface-1); border:1px solid var(--line); border-radius:6px; padding:6px 9px; font-size:12px; box-shadow:0 2px 8px rgba(0,0,0,.18); display:none; z-index:5; }
   footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
+  main { grid-template-columns:minmax(0,1fr); }
+  .card { overflow-x:auto; }
+  nav.tabs { overflow-x:auto; white-space:nowrap; }
+  @media (max-width:700px) {
+    header { padding-left:14px; padding-right:14px; }
+    main { padding-left:14px; padding-right:14px; }
+    nav.tabs { width:calc(100% - 28px); }
+    table.stack tr:first-child { display:none; }
+    table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; min-width:0; }
+    table.stack tr { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; padding:4px 10px; }
+    table.stack td { display:flex; justify-content:space-between; gap:12px; border:0; padding:4px 0; text-align:right; white-space:normal; }
+    table.stack td::before { content:attr(data-label); color:var(--text-secondary); font-size:12px; text-align:left; flex:none; }
+    table.stack td:empty { display:none; }
+    table.heat th:first-child, table.heat td.label { width:92px; }
+    table.week { min-width:760px; }
+    table.skills th, table.skills td { padding:8px 4px; }
+    .bar-row { grid-template-columns:96px 1fr 62px; }
+  }
 </style>
 </head>
 <body>
@@ -72,12 +90,13 @@
   </section>
   <section class="card">
     <h2>Needs a nudge &mdash; open and untouched for more than <span id="sd"></span> days</h2>
-    <table id="stale"></table>
+    <table id="stale" class="stack"></table>
   </section>
 </main>
 <footer>Sample data is generated and entirely fictional. Source: data/demo_tasks.xlsx</footer>
 <div id="tip"></div>
 <script>
+function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
 const $ = id => document.getElementById(id);
 const tip = $("tip");
 function tipOn(el, html) {
@@ -122,6 +141,7 @@ fetch("/api/summary").then(r => r.json()).then(s => {
 
   $("stale").innerHTML = "<tr><th>Task</th><th>Client</th><th>Job</th><th>Status</th><th>Tech</th><th class='num'>Days idle</th></tr>" +
     s.stale.map(t => `<tr><td>${t.id}</td><td>${t.client}</td><td>${t.title}</td><td>${t.status}</td><td>${t.tech}</td><td class="num age-hot">${t.age}</td></tr>`).join("");
+  label($("stale"));
 });
 </script>
 </body>

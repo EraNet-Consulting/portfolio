@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Management Reporting Dashboard (demo)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface-0:#f6f6f6; --surface-1:#ffffff; --line:#e4e4e4;
+    --text-primary:#191919; --text-secondary:#666666;
+    --blue:#257de0; --warn:#b86e00; --bad:#c62828;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --surface-0:#111; --surface-1:#191919; --line:#2e2e2e; --text-primary:#efefef; --text-secondary:#9c9c9c;
+            --blue:#338ced; --warn:#f2a600; --bad:#eb6263; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--surface-0); color:var(--text-primary); }
+  header { display:flex; justify-content:space-between; align-items:baseline; padding:20px 28px 8px; flex-wrap:wrap; gap:8px; }
+  h1 { font-size:20px; margin:0; font-weight:600; }
+  .sub { color:var(--text-secondary); font-size:13px; }
+  .badge { background:var(--surface-1); border:1px solid var(--line); border-radius:99px; padding:3px 10px; font-size:12px; color:var(--text-secondary); }
+  main { padding:8px 28px 40px; display:grid; gap:16px; max-width:1200px; margin:auto; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .card { background:var(--surface-1); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .kpi .v { font-size:28px; font-weight:600; line-height:1.1; }
+  .kpi .l { color:var(--text-secondary); font-size:12px; margin-top:4px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; }
+  h2 { font-size:14px; margin:0 0 12px; font-weight:600; }
+  .bar-row { display:grid; grid-template-columns:150px 1fr 74px; align-items:center; gap:10px; margin:6px 0; }
+  .bar-row .name { color:var(--text-secondary); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar-track { height:14px; }
+  .bar { height:100%; background:var(--blue); border-radius:0 4px 4px 0; min-width:2px; }
+  .bar-row:hover .bar { filter:brightness(1.15); }
+  .bar-row .n { text-align:right; font-variant-numeric:tabular-nums; }
+  .cols { display:flex; align-items:flex-end; gap:12px; height:200px; padding-top:20px; border-bottom:1px solid var(--line); }
+  .col { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; }
+  .col .bar-v { width:100%; max-width:64px; background:var(--blue); border-radius:4px 4px 0 0; min-height:2px; }
+  .col:hover .bar-v { filter:brightness(1.15); }
+  .col .val { font-size:12px; color:var(--text-secondary); margin-bottom:4px; font-variant-numeric:tabular-nums; }
+  .axis { display:flex; gap:12px; margin-top:6px; }
+  .axis span { flex:1; text-align:center; color:var(--text-secondary); font-size:12px; }
+  table { width:100%; border-collapse:collapse; }
+  th,td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); font-size:13px; }
+  th { color:var(--text-secondary); font-weight:500; font-size:12px; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .age-hot { color:var(--bad); font-weight:600; }
+  .age-hot::before { content:"\25B2 "; font-size:10px; }
+  #tip { position:fixed; pointer-events:none; background:var(--surface-1); border:1px solid var(--line); border-radius:6px; padding:6px 9px; font-size:12px; box-shadow:0 2px 8px rgba(0,0,0,.18); display:none; z-index:5; }
+  footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
+  main { grid-template-columns:minmax(0,1fr); }
+  .card { overflow-x:auto; }
+  nav.tabs { overflow-x:auto; white-space:nowrap; }
+  @media (max-width:700px) {
+    header { padding-left:14px; padding-right:14px; }
+    main { padding-left:14px; padding-right:14px; }
+    nav.tabs { width:calc(100% - 28px); }
+    table.stack tr:first-child { display:none; }
+    table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; min-width:0; }
+    table.stack tr { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; padding:4px 10px; }
+    table.stack td { display:flex; justify-content:space-between; gap:12px; border:0; padding:4px 0; text-align:right; white-space:normal; }
+    table.stack td::before { content:attr(data-label); color:var(--text-secondary); font-size:12px; text-align:left; flex:none; }
+    table.stack td:empty { display:none; }
+    table.heat th:first-child, table.heat td.label { width:92px; }
+    table.week { min-width:760px; }
+    table.skills th, table.skills td { padding:8px 4px; }
+    .bar-row { grid-template-columns:96px 1fr 62px; }
+  }
+</style>
+</head>
+<body>
+<div style="background:#1b64be;color:#fff;font:13px system-ui,sans-serif;padding:8px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Live demo &middot; runs in your browser on made-up sample data &middot; nothing is saved or sent</span><a style="color:#fff" href="../../">&larr; Back to portfolio</a></div>
+<header>
+  <div>
+    <h1>Management Reporting Dashboard</h1>
+    <div class="sub">Kestrel Bay Systems (fictional) &middot; synthetic demo data &middot; values ex GST &middot; as of <span id="asof"></span></div>
+  </div>
+  <span class="badge">Demo build &mdash; no live connection</span>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="grid2">
+    <div class="card"><h2>Won value by month</h2><div class="cols" id="months"></div><div class="axis" id="maxis"></div></div>
+    <div class="card"><h2>Value by stage</h2><div id="stages"></div></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h2>Won value by job type</h2><div id="cats"></div></div>
+    <div class="card"><h2>Top clients by won value</h2><div id="clients"></div></div>
+  </section>
+  <section class="card">
+    <h2>Quotes gone quiet &mdash; sent more than <span id="qd"></span> days ago with no decision</h2>
+    <table id="quiet" class="stack"></table>
+  </section>
+</main>
+<footer>Sample data is generated and entirely fictional. Source: data/demo_jobs.xlsx</footer>
+<div id="tip"></div>
+<script>
+function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
+const $ = id => document.getElementById(id);
+const aud = n => "$" + Math.round(n).toLocaleString("en-AU");
+const short = n => n >= 1000 ? "$" + (n/1000).toFixed(n >= 100000 ? 0 : 1) + "k" : "$" + n;
+const tip = $("tip");
+function tipOn(el, html) {
+  el.addEventListener("mousemove", e => { tip.style.display="block"; tip.innerHTML=html;
+    tip.style.left=(e.clientX+14)+"px"; tip.style.top=(e.clientY+14)+"px"; });
+  el.addEventListener("mouseleave", () => tip.style.display="none");
+}
+function hbars(target, rows, nameKey, extra) {
+  const max = Math.max(...rows.map(r => r.value), 1);
+  rows.forEach(r => {
+    const d = document.createElement("div"); d.className = "bar-row";
+    d.innerHTML = `<span class="name" title="${r[nameKey]}">${r[nameKey]}</span><div class="bar-track"><div class="bar" style="width:${r.value/max*100}%"></div></div><span class="n">${aud(r.value)}</span>`;
+    tipOn(d, `<b>${r[nameKey]}</b><br>${aud(r.value)}${extra ? "<br>" + extra(r) : ""}`);
+    target.appendChild(d);
+  });
+}
+fetch("data.json").then(r => r.json()).then(s => {
+  $("asof").textContent = s.as_of; $("qd").textContent = s.quiet_days;
+  const k = s.kpi;
+  $("kpis").innerHTML = [
+    ["Open pipeline", aud(k.open_value), k.open_count + " leads and quotes"],
+    ["Won, last 30 days", aud(k.won_30), k.won_30_count + " jobs"],
+    ["Win rate", k.win_rate + "%", "won vs. lost, all decided jobs"],
+    ["Average won job", aud(k.avg_won), ""],
+    ["Gross margin", k.margin + "%", "on won work"]
+  ].map(([l,v,sub]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}${sub ? " &middot; " + sub : ""}</div></div>`).join("");
+
+  const mmax = Math.max(...s.months.map(m => m.value), 1);
+  s.months.forEach(m => {
+    const c = document.createElement("div"); c.className = "col";
+    c.innerHTML = `<div class="val">${short(m.value)}</div><div class="bar-v" style="height:${m.value/mmax*80}%"></div>`;
+    tipOn(c, `<b>${m.label}</b><br>${aud(m.value)} won`);
+    $("months").appendChild(c);
+  });
+  $("maxis").innerHTML = s.months.map(m => `<span>${m.label}</span>`).join("");
+
+  hbars($("stages"), s.stages.map(x => ({...x, name:x.stage})), "name", r => r.count + " jobs");
+  hbars($("cats"), s.categories, "name");
+  hbars($("clients"), s.clients, "name");
+  $("quiet").innerHTML = "<tr><th>Job</th><th>Client</th><th>Type</th><th class='num'>Value</th><th class='num'>Days quoted</th></tr>" +
+    s.quiet.map(q => `<tr><td>${q.id}</td><td>${q.client}</td><td>${q.category}</td><td class="num">${aud(q.value)}</td><td class="num age-hot">${q.age}</td></tr>`).join("");
+  label($("quiet"));
+});
+</script>
+</body>
+</html>

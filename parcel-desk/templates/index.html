@@ -66,6 +66,28 @@
   #label .demo { text-align:center; font-size:10px; color:#555; border-top:1px solid #aaa; padding-top:6px; }
   footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
   @media print { body * { visibility:hidden; } #label, #label * { visibility:visible; } #label { position:absolute; left:0; top:0; } }
+  main { grid-template-columns:minmax(0,1fr); }
+  .card { overflow-x:auto; }
+  nav.tabs { overflow-x:auto; white-space:nowrap; }
+  @media (max-width:700px) {
+    header { padding-left:14px; padding-right:14px; }
+    main { padding-left:14px; padding-right:14px; }
+    nav.tabs { width:calc(100% - 28px); }
+    table.stack tr:first-child { display:none; }
+    table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; min-width:0; }
+    table.stack tr { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; padding:4px 10px; }
+    table.stack td { display:flex; justify-content:space-between; gap:12px; border:0; padding:4px 0; text-align:right; white-space:normal; }
+    table.stack td::before { content:attr(data-label); color:var(--text-secondary); font-size:12px; text-align:left; flex:none; }
+    table.stack td:empty { display:none; }
+    table.heat th:first-child, table.heat td.label { width:92px; }
+    table.week { min-width:760px; }
+    table.week th.tech { width:84px; }
+    nav.tabs button { padding:9px 8px; font-size:13px; }
+    .stop { grid-template-columns:1fr auto; }
+    .stop .tm { grid-column:1 / -1; }
+    table.skills th, table.skills td { padding:8px 4px; }
+    .bar-row { grid-template-columns:96px 1fr 62px; }
+  }
 </style>
 </head>
 <body>
@@ -93,7 +115,7 @@
         <button class="chip" data-f="done" aria-pressed="false">Delivered</button>
         <input id="dq" placeholder="Search supplier, item, client, tracking" style="margin-left:auto;min-width:260px">
       </div>
-      <table class="t" id="dtable"></table>
+      <table class="t stack" id="dtable"></table>
     </div>
   </section>
 
@@ -105,7 +127,7 @@
         <button class="chip" data-f="closed" aria-pressed="false">Closed</button>
         <button class="chip" data-f="all" aria-pressed="false">All</button>
       </div>
-      <table class="t" id="rtable"></table>
+      <table class="t stack" id="rtable"></table>
     </div>
   </section>
 
@@ -127,6 +149,7 @@
 </main>
 <footer>Sample data is generated and entirely fictional. Not a real carrier label. Source: data/demo_parcels.xlsx</footer>
 <script>
+function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
 const $ = id => document.getElementById(id);
 let S, tab = "deliveries", dFilter = "all", rFilter = "open";
 const dayNum = s => Math.floor(new Date(s + "T00:00") / 864e5);
@@ -167,6 +190,7 @@ function renderDeliveries() {
         <td>${fmtDate(x.expected)}</td><td><span class="st ${cls}">${late ? age(x.expected, S.as_of) + "d late &middot; " : ""}${x.status}</span></td>
         <td class="muted">${x.tracking}</td><td>${x.status !== "Delivered" ? `<button class="alt sm" data-id="${x.id}">Mark received</button>` : ""}</td></tr>`; }).join("")
       : '<tr><td colspan="8" class="muted">Nothing matches.</td></tr>');
+  label($("dtable"));
   $("dtable").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => { S.deliveries.find(x => x.id === b.dataset.id).status = "Delivered"; render(); });
 }
 
@@ -182,6 +206,7 @@ function renderReturns() {
         <td class="num">${aud(x.value)}</td><td class="num">${age(x.opened, S.as_of)}</td>
         <td style="white-space:nowrap">${i >= 0 && i < 3 ? `<button class="alt sm" data-adv="${x.id}">Advance</button> ` : ""}${!closed(x) ? `<button class="alt sm" data-lbl="${x.id}">Create label</button>` : ""}</td></tr>`; }).join("")
       : '<tr><td colspan="9" class="muted">Nothing here.</td></tr>');
+  label($("rtable"));
   $("rtable").querySelectorAll("[data-adv]").forEach(b => b.onclick = () => {
     const r = S.returns.find(x => x.id === b.dataset.adv); r.status = RETURN_FLOW[RETURN_FLOW.indexOf(r.status) + 1]; r.updated = S.as_of; render(); });
   $("rtable").querySelectorAll("[data-lbl]").forEach(b => b.onclick = () => {

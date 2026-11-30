@@ -90,6 +90,28 @@
   .empty { color:var(--text-secondary); padding:10px 0; }
   .hidden { display:none; }
   footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
+  main { grid-template-columns:minmax(0,1fr); }
+  .card { overflow-x:auto; }
+  nav.tabs { overflow-x:auto; white-space:nowrap; }
+  @media (max-width:700px) {
+    header { padding-left:14px; padding-right:14px; }
+    main { padding-left:14px; padding-right:14px; }
+    nav.tabs { width:calc(100% - 28px); }
+    table.stack tr:first-child { display:none; }
+    table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; min-width:0; }
+    table.stack tr { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; padding:4px 10px; }
+    table.stack td { display:flex; justify-content:space-between; gap:12px; border:0; padding:4px 0; text-align:right; white-space:normal; }
+    table.stack td::before { content:attr(data-label); color:var(--text-secondary); font-size:12px; text-align:left; flex:none; }
+    table.stack td:empty { display:none; }
+    table.heat th:first-child, table.heat td.label { width:92px; }
+    table.week { min-width:760px; }
+    table.week th.tech { width:84px; }
+    nav.tabs button { padding:9px 8px; font-size:13px; }
+    .stop { grid-template-columns:1fr auto; }
+    .stop .tm { grid-column:1 / -1; }
+    table.skills th, table.skills td { padding:8px 4px; }
+    .bar-row { grid-template-columns:96px 1fr 62px; }
+  }
 </style>
 </head>
 <body>
@@ -140,6 +162,7 @@
 </main>
 <footer>Sample data is generated and entirely fictional. Source: data/demo_schedule.xlsx</footer>
 <script>
+function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
 const $ = id => document.getElementById(id);
 const DAY_START = 7.5, DAY_END = 17, DAY_LIMIT = 8, LEVELS = ["–", "●", "●●", "●●●"];
 let S, tab = "today", nextId = 9000;

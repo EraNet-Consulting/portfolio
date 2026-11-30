@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch Desk (demo)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface-0:#f6f6f6; --surface-1:#ffffff; --line:#e4e4e4;
+    --text-primary:#191919; --text-secondary:#666666;
+    --blue:#257de0; --warn:#b86e00; --bad:#c62828; --ok:#008a17;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --surface-0:#111; --surface-1:#191919; --line:#2e2e2e; --text-primary:#efefef; --text-secondary:#9c9c9c;
+            --blue:#338ced; --warn:#f2a600; --bad:#eb6263; --ok:#0aac23; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--surface-0); color:var(--text-primary); }
+  header { display:flex; justify-content:space-between; align-items:baseline; padding:20px 28px 8px; flex-wrap:wrap; gap:8px; }
+  h1 { font-size:20px; margin:0; font-weight:600; }
+  .sub { color:var(--text-secondary); font-size:13px; }
+  .badge { background:var(--surface-1); border:1px solid var(--line); border-radius:99px; padding:3px 10px; font-size:12px; color:var(--text-secondary); }
+  nav.tabs { display:flex; gap:4px; padding:8px 0 0; width:calc(100% - 56px); max-width:1224px; margin:auto; border-bottom:1px solid var(--line); }
+  nav.tabs button { font:inherit; font-size:14px; border:0; background:none; color:var(--text-secondary); padding:9px 14px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  nav.tabs button[aria-selected="true"] { color:var(--text-primary); font-weight:600; border-bottom-color:var(--blue); }
+  main { padding:16px 28px 40px; display:grid; gap:16px; max-width:1280px; margin:auto; }
+  .strip { display:flex; gap:12px; flex-wrap:wrap; }
+  .stat { background:var(--surface-1); border:1px solid var(--line); border-radius:10px; padding:10px 16px; }
+  .stat b { font-size:20px; margin-right:6px; }
+  .stat.bad b::before { content:"\25B2 "; font-size:12px; color:var(--bad); }
+  .stat span { color:var(--text-secondary); font-size:12px; }
+  .card { background:var(--surface-1); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  h2 { font-size:14px; margin:0 0 12px; font-weight:600; }
+  .muted { color:var(--text-secondary); font-size:12px; }
+  table.week { width:100%; border-collapse:separate; border-spacing:6px; table-layout:fixed; }
+  table.week th { font-weight:500; font-size:12px; color:var(--text-secondary); text-align:left; padding:0 4px; }
+  table.week th.tech { width:130px; }
+  td.tech { font-weight:600; vertical-align:top; padding:6px 4px; }
+  td.cell { vertical-align:top; background:var(--surface-0); border-radius:8px; padding:6px; }
+  .load { height:5px; border-radius:3px; background:var(--line); overflow:hidden; margin-bottom:6px; }
+  .load i { display:block; height:100%; background:var(--blue); }
+  .load.over i { background:var(--bad); }
+  .hrs { font-size:11px; color:var(--text-secondary); display:flex; justify-content:space-between; margin-bottom:4px; }
+  .hrs .flag { color:var(--bad); font-weight:600; }
+  .job { background:var(--surface-1); border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:6px; padding:4px 6px; margin-bottom:5px; font-size:12px; position:relative; }
+  .job.high { border-left-color:var(--warn); }
+  .job.clash { border-color:var(--bad); border-left-color:var(--bad); }
+  .job .t { color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+  .job .c { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .job .x { position:absolute; right:4px; top:3px; border:0; background:none; color:var(--text-secondary); cursor:pointer; font-size:13px; }
+  .job .x:hover { color:var(--bad); }
+  .queue { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px; }
+  .q { border:1px solid var(--line); border-radius:8px; padding:10px 12px; display:grid; gap:6px; background:var(--surface-1); }
+  .q .top { display:flex; justify-content:space-between; gap:8px; }
+  .q .name { font-weight:600; }
+  .pill { font-size:11px; font-weight:600; border-radius:99px; padding:1px 8px; border:1px solid var(--line); white-space:nowrap; }
+  .pill.Urgent { color:var(--bad); } .pill.Urgent::before { content:"\25B2 "; }
+  .pill.High { color:var(--warn); }
+  .assign { display:flex; gap:6px; flex-wrap:wrap; }
+  .warnline { color:var(--bad); font-size:12px; min-height:16px; }
+  select, input, button.go, button.alt { font:inherit; font-size:13px; padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); }
+  button.go { background:var(--blue); border-color:var(--blue); color:#fff; cursor:pointer; }
+  button.alt { cursor:pointer; }
+  .run { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+  .runcol h3 { margin:0 0 8px; font-size:14px; display:flex; justify-content:space-between; }
+  .stop { display:grid; grid-template-columns:104px 1fr auto; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); }
+  .stop .tm { white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--text-secondary); font-size:13px; }
+  .stop.next { background:color-mix(in srgb, var(--blue) 9%, transparent); margin:0 -8px; padding:9px 8px; border-radius:6px; }
+  .stop.done .nm, .stop.done .tm { text-decoration:line-through; color:var(--text-secondary); }
+  .stop .nm { font-weight:600; }
+  .chip { font:inherit; font-size:12px; border:1px solid var(--line); border-radius:99px; padding:3px 10px; background:var(--surface-1); color:var(--text-primary); cursor:pointer; min-width:92px; }
+  .chip[data-s="En route"] { border-color:var(--blue); color:var(--blue); }
+  .chip[data-s="On site"] { border-color:var(--warn); color:var(--warn); }
+  .chip[data-s="Done"] { border-color:var(--ok); color:var(--ok); }
+  .chip[data-s="Done"]::before { content:"\2713  "; }
+  table.skills { border-collapse:collapse; width:100%; }
+  table.skills th, table.skills td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:center; }
+  table.skills th:first-child, table.skills td:first-child { text-align:left; font-weight:600; }
+  table.skills th { font-weight:500; font-size:12px; color:var(--text-secondary); }
+  .lvl { cursor:pointer; letter-spacing:2px; font-size:15px; user-select:none; border:0; background:none; color:var(--blue); }
+  .lvl.zero { color:var(--text-secondary); }
+  tr.cov td { font-size:12px; color:var(--text-secondary); font-weight:400; }
+  tr.cov td.thin { color:var(--bad); font-weight:600; }
+  tr.cov td.thin::before { content:"\25B2 "; }
+  .form { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; align-items:end; }
+  .form label { display:grid; gap:4px; font-size:12px; color:var(--text-secondary); }
+  .sug { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .sug .why { color:var(--text-secondary); font-size:12px; }
+  .empty { color:var(--text-secondary); padding:10px 0; }
+  .hidden { display:none; }
+  footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
+  main { grid-template-columns:minmax(0,1fr); }
+  .card { overflow-x:auto; }
+  nav.tabs { overflow-x:auto; white-space:nowrap; }
+  @media (max-width:700px) {
+    header { padding-left:14px; padding-right:14px; }
+    main { padding-left:14px; padding-right:14px; }
+    nav.tabs { width:calc(100% - 28px); }
+    table.stack tr:first-child { display:none; }
+    table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; min-width:0; }
+    table.stack tr { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; padding:4px 10px; }
+    table.stack td { display:flex; justify-content:space-between; gap:12px; border:0; padding:4px 0; text-align:right; white-space:normal; }
+    table.stack td::before { content:attr(data-label); color:var(--text-secondary); font-size:12px; text-align:left; flex:none; }
+    table.stack td:empty { display:none; }
+    table.heat th:first-child, table.heat td.label { width:92px; }
+    table.week { min-width:760px; }
+    table.week th.tech { width:84px; }
+    nav.tabs button { padding:9px 8px; font-size:13px; }
+    .stop { grid-template-columns:1fr auto; }
+    .stop .tm { grid-column:1 / -1; }
+    table.skills th, table.skills td { padding:8px 4px; }
+    .bar-row { grid-template-columns:96px 1fr 62px; }
+  }
+</style>
+</head>
+<body>
+<div style="background:#1b64be;color:#fff;font:13px system-ui,sans-serif;padding:8px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Live demo &middot; runs in your browser on made-up sample data &middot; nothing is saved or sent</span><a style="color:#fff" href="../../">&larr; Back to portfolio</a></div>
+<header>
+  <div>
+    <h1>Dispatch Desk</h1>
+    <div class="sub">Kestrel Bay Systems (fictional) &middot; synthetic demo data &middot; <span id="todaylbl"></span></div>
+  </div>
+  <span class="badge">Demo build &mdash; changes stay in your browser</span>
+</header>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-t="newjob" aria-selected="false">&#129517; New Job</button>
+  <button role="tab" data-t="skills" aria-selected="false">&#127919; Skills</button>
+  <button role="tab" data-t="today" aria-selected="true">&#9728;&#65039; Today</button>
+  <button role="tab" data-t="calendar" aria-selected="false">&#128197; Calendar</button>
+</nav>
+<main>
+  <section class="strip" id="strip"></section>
+
+  <section id="p-newjob" class="hidden">
+    <div class="card">
+      <h2>New job</h2>
+      <div class="form">
+        <label>Client <select id="nj-client"></select></label>
+        <label>What&rsquo;s needed <input id="nj-title" value="Fault finding" maxlength="60"></label>
+        <label>Skill required <select id="nj-skill"></select></label>
+        <label>Estimated hours <select id="nj-hours"><option>1</option><option>1.5</option><option selected>2</option><option>3</option><option>4</option></select></label>
+        <label>Priority <select id="nj-prio"><option>Normal</option><option>High</option><option>Urgent</option></select></label>
+        <label>Day <select id="nj-day"></select></label>
+        <button class="go" id="nj-find">Find best technician</button>
+      </div>
+    </div>
+    <div class="card" id="nj-results" style="margin-top:16px"></div>
+  </section>
+
+  <section id="p-skills" class="hidden">
+    <div class="card"><h2>Technician skills</h2>
+      <div class="muted" style="margin:-6px 0 10px">Click a cell to change the level. &#9679;&#9679;&#9679; lead &middot; &#9679;&#9679; competent &middot; &#9679; basic &middot; &ndash; none. Suggestions on New Job use these.</div>
+      <table class="skills" id="skilltable"></table></div>
+  </section>
+
+  <section id="p-today"><div class="run" id="run"></div></section>
+
+  <section id="p-calendar" class="hidden">
+    <div class="card"><h2>Week schedule</h2><table class="week" id="week"></table></div>
+    <div class="card" style="margin-top:16px"><h2>Unscheduled jobs <span class="muted" id="qn"></span></h2><div class="queue" id="queue"></div></div>
+  </section>
+</main>
+<footer>Sample data is generated and entirely fictional. Source: data/demo_schedule.xlsx</footer>
+<script>
+function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
+const $ = id => document.getElementById(id);
+const DAY_START = 7.5, DAY_END = 17, DAY_LIMIT = 8, LEVELS = ["–", "●", "●●", "●●●"];
+let S, tab = "today", nextId = 9000;
+const status = {};
+const h = t => { const [a,b] = t.split(":").map(Number); return a + b/60; };
+const fmt = x => String(Math.floor(x)).padStart(2,"0") + ":" + String(Math.round((x%1)*60)).padStart(2,"0");
+const dayLabel = d => new Date(d + "T00:00").toLocaleDateString("en-AU", {weekday:"short", day:"numeric", month:"short"});
+const cellJobs = (t, d) => S.jobs.filter(j => j.tech === t && j.day === d).sort((a,b) => h(a.start) - h(b.start));
+const openDays = () => S.days.filter(d => d >= S.today);   // no booking into the past
+const skillLevel = (t, sk) => sk === "General" ? 2 : (S.skills[t][sk] ?? 0);
+
+function clashes(list) {
+  const ids = new Set(); ids.pairs = 0;
+  for (let i = 0; i < list.length; i++) for (let k = i+1; k < list.length; k++) {
+    const a = list[i], b = list[k];
+    if (h(a.start) < h(b.start) + b.hours && h(b.start) < h(a.start) + a.hours) { ids.add(a.id); ids.add(b.id); ids.pairs++; }
+  }
+  return ids;
+}
+function freeSlot(t, d, hours) {
+  let cursor = DAY_START;
+  for (const j of cellJobs(t, d)) { if (h(j.start) - cursor >= hours) break; cursor = Math.max(cursor, h(j.start) + j.hours); }
+  return cursor;
+}
+function place(j, t, d) {                       // compute the slot first so the job never counts itself
+  const start = fmt(freeSlot(t, d, j.hours)); j.tech = t; j.day = d; j.start = start;
+}
+function initialStatus(j) {
+  if (j.day !== S.today) return "Scheduled";
+  const end = h(j.start) + j.hours;
+  return end <= S.now ? "Done" : (h(j.start) <= S.now ? "On site" : "Scheduled");
+}
+const st = j => status[j.id] ?? (status[j.id] = initialStatus(j));
+
+function strip() {
+  let over = 0, clash = 0, booked = 0;
+  S.techs.forEach(t => S.days.forEach(d => { const l = cellJobs(t, d); const hrs = l.reduce((s,j) => s + j.hours, 0);
+    booked += hrs; if (hrs > DAY_LIMIT) over++; clash += clashes(l).pairs; }));
+  const un = S.jobs.filter(j => !j.tech).length;
+  const todays = S.jobs.filter(j => j.day === S.today), done = todays.filter(j => st(j) === "Done").length;
+  $("strip").innerHTML = [
+    [done + " / " + todays.length, "today done", ""], [booked + "h", "booked this week", ""], [un, "unscheduled", ""],
+    [over, "overloaded days", over ? "bad" : ""], [clash, "overlapping visits", clash ? "bad" : ""]
+  ].map(([v,l,c]) => `<div class="stat ${c}"><b>${v}</b><span>${l}</span></div>`).join("");
+}
+
+function renderToday() {
+  $("run").innerHTML = "";
+  S.techs.forEach(t => {
+    const list = cellJobs(t, S.today), hrs = list.reduce((s,j) => s + j.hours, 0);
+    const nextJob = list.find(j => st(j) !== "Done");
+    const col = document.createElement("div"); col.className = "card runcol";
+    col.innerHTML = `<h3><span>${t}</span><span class="muted">${hrs}h &middot; ${list.filter(j => st(j) === "Done").length}/${list.length} done</span></h3>` +
+      (list.length ? list.map(j => `<div class="stop ${st(j) === "Done" ? "done" : ""} ${j === nextJob ? "next" : ""}">
+        <span class="tm">${j.start}&ndash;${fmt(h(j.start) + j.hours)}</span>
+        <span><span class="nm">${j.client}</span><br><span class="muted">${j.title} &middot; ${j.suburb}${j.priority !== "Normal" ? " &middot; " + j.priority : ""}</span></span>
+        <button class="chip" data-id="${j.id}" data-s="${st(j)}" title="Click to advance">${st(j)}</button></div>`).join("")
+        : '<div class="empty">Nothing booked today.</div>');
+    col.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+      const order = ["Scheduled", "En route", "On site", "Done"]; status[b.dataset.id] = order[(order.indexOf(b.dataset.s) + 1) % 4]; render();
+    });
+    $("run").appendChild(col);
+  });
+}
+
+function renderCalendar() {
+  const wk = $("week");
+  wk.innerHTML = "<tr><th class='tech'></th>" + S.days.map(d => `<th>${dayLabel(d)}</th>`).join("") + "</tr>";
+  S.techs.forEach(t => {
+    const tr = document.createElement("tr"); tr.innerHTML = `<td class="tech">${t}</td>`;
+    S.days.forEach(d => {
+      const list = cellJobs(t, d), c = clashes(list), hrs = list.reduce((s,j) => s + j.hours, 0), isOver = hrs > DAY_LIMIT;
+      const td = document.createElement("td"); td.className = "cell";
+      td.innerHTML = `<div class="load ${isOver ? "over" : ""}"><i style="width:${Math.min(100, hrs/DAY_LIMIT*100)}%"></i></div>
+        <div class="hrs"><span>${hrs}h booked</span>${isOver ? '<span class="flag">&#9650; over ' + DAY_LIMIT + 'h</span>' : ""}</div>` +
+        list.map(j => `<div class="job ${j.priority !== "Normal" ? "high" : ""} ${c.has(j.id) ? "clash" : ""}">
+          <button class="x" title="Move back to unscheduled" data-id="${j.id}">&times;</button>
+          <div class="t">${j.start}&ndash;${fmt(h(j.start) + j.hours)}${c.has(j.id) ? " &middot; overlap" : ""}</div>
+          <div class="c">${j.client}</div><div>${j.title}</div></div>`).join("");
+      tr.appendChild(td);
+    });
+    wk.appendChild(tr);
+  });
+  wk.querySelectorAll("button.x").forEach(b => b.onclick = () => {
+    const j = S.jobs.find(x => x.id === b.dataset.id); j.tech = j.day = j.start = null; delete status[j.id]; render();
+  });
+  const un = S.jobs.filter(j => !j.tech).sort((a,b) => ["Urgent","High","Normal"].indexOf(a.priority) - ["Urgent","High","Normal"].indexOf(b.priority));
+  $("qn").textContent = "(" + un.length + ")";
+  $("queue").innerHTML = un.length ? "" : '<div class="empty">Everything is scheduled.</div>';
+  un.forEach(j => {
+    const el = document.createElement("div"); el.className = "q";
+    el.innerHTML = `<div class="top"><span class="name">${j.client}</span><span class="pill ${j.priority}">${j.priority}</span></div>
+      <div class="muted">${j.title} &middot; ${j.suburb} &middot; ${j.hours}h &middot; needs ${j.skill}</div>
+      <div class="assign"><select class="st">${S.techs.map(t => `<option>${t}</option>`).join("")}</select>
+      <select class="sd">${openDays().map(d => `<option value="${d}">${dayLabel(d)}</option>`).join("")}</select>
+      <button class="go">Assign</button></div><div class="warnline"></div>`;
+    const warn = () => { const t = el.querySelector(".st").value, lv = skillLevel(t, j.skill);
+      el.querySelector(".warnline").textContent = lv === 0 ? "▲ " + t + " has no " + j.skill + " skill" : ""; };
+    el.querySelector(".st").onchange = warn; warn();
+    el.querySelector(".go").onclick = () => { place(j, el.querySelector(".st").value, el.querySelector(".sd").value); render(); };
+    $("queue").appendChild(el);
+  });
+}
+
+function renderSkills() {
+  const t = $("skilltable");
+  t.innerHTML = "<tr><th></th>" + S.skill_list.map(s => `<th>${s}</th>`).join("") + "</tr>";
+  S.techs.forEach(tech => {
+    const tr = document.createElement("tr"); tr.innerHTML = `<td>${tech}</td>`;
+    S.skill_list.forEach(s => {
+      const lv = S.skills[tech][s] ?? 0, td = document.createElement("td");
+      td.innerHTML = `<button class="lvl ${lv ? "" : "zero"}" title="${tech}: ${s}" aria-label="${tech} ${s} level ${lv}">${LEVELS[lv]}</button>`;
+      td.firstChild.onclick = () => { S.skills[tech][s] = (lv + 1) % 4; render(); };
+      tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  });
+  const cov = document.createElement("tr"); cov.className = "cov"; cov.innerHTML = "<td>Technicians at competent or above</td>";
+  S.skill_list.forEach(s => { const n = S.techs.filter(x => (S.skills[x][s] ?? 0) >= 2).length;
+    cov.innerHTML += `<td class="${n <= 1 ? "thin" : ""}">${n}${n <= 1 ? " &mdash; thin cover" : ""}</td>`; });
+  t.appendChild(cov);
+}
+
+function suggest() {
+  const skill = $("nj-skill").value, hours = +$("nj-hours").value, dayPick = $("nj-day").value;
+  const days = dayPick === "any" ? openDays() : [dayPick], out = [];
+  S.techs.forEach(t => days.forEach(d => {
+    const booked = cellJobs(t, d).reduce((s,j) => s + j.hours, 0), lv = skillLevel(t, skill);
+    if (lv === 0 || booked + hours > DAY_LIMIT) return;
+    const start = freeSlot(t, d, hours);
+    if (start + hours > DAY_END) return;
+    out.push({t, d, lv, start, free: DAY_LIMIT - booked, score: lv * 10 + (DAY_LIMIT - booked) - openDays().indexOf(d) * 2});
+  }));
+  out.sort((a,b) => b.score - a.score);
+  const res = $("nj-results");
+  res.innerHTML = "<h2>Suggestions</h2>" + (out.length ? "" : '<div class="empty">No technician with this skill has room. Add it to the queue and decide on the Calendar tab.</div>');
+  out.slice(0, 4).forEach((o, i) => {
+    const el = document.createElement("div"); el.className = "sug";
+    el.innerHTML = `<div><b>${o.t}</b> &middot; ${dayLabel(o.d)} at ${fmt(o.start)}${i === 0 ? ' <span class="pill">best fit</span>' : ""}
+      <div class="why">${skill === "General" ? "No special skill needed" : skill + " " + ["", "basic", "competent", "lead"][o.lv]} &middot; ${o.free}h free that day</div></div>
+      <button class="go">Book</button>`;
+    el.querySelector(".go").onclick = () => book(o.t, o.d);
+    res.appendChild(el);
+  });
+  const q = document.createElement("div"); q.style.paddingTop = "10px";
+  q.innerHTML = '<button class="alt">Add to unscheduled queue instead</button>'; q.firstChild.onclick = () => book(null, null);
+  res.appendChild(q);
+}
+function book(t, d) {
+  const j = {id: "N" + (nextId++), client: $("nj-client").value, suburb: S.clients.find(c => c.name === $("nj-client").value).suburb,
+    title: $("nj-title").value || "Job", skill: $("nj-skill").value, tech: null, day: null, start: null, hours: +$("nj-hours").value, priority: $("nj-prio").value};
+  S.jobs.push(j); if (t) place(j, t, d);
+  render();
+  $("nj-results").innerHTML = `<h2>Created</h2><div class="empty">${j.client} &mdash; ${j.title}: ${t ? "booked with " + t + ", " + dayLabel(d) + " at " + j.start : "added to the unscheduled queue"}.</div>`;
+}
+
+function render() {
+  $("todaylbl").textContent = dayLabel(S.today) + ", demo clock " + fmt(S.now);
+  strip();
+  ["newjob","skills","today","calendar"].forEach(t => $("p-" + t).classList.toggle("hidden", t !== tab));
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
+  if (tab === "today") renderToday();
+  if (tab === "calendar") renderCalendar();
+  if (tab === "skills") renderSkills();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+fetch("data.json").then(r => r.json()).then(d => {
+  S = d;
+  $("nj-client").innerHTML = S.clients.map(c => `<option>${c.name}</option>`).join("");
+  $("nj-skill").innerHTML = ["General", ...S.skill_list].map(s => `<option>${s}</option>`).join("");
+  $("nj-day").innerHTML = '<option value="any">Any day from today</option>' + openDays().map(x => `<option value="${x}">${dayLabel(x)}</option>`).join("");
+  $("nj-find").onclick = suggest;
+  render();
+});
+</script>
+</body>
+</html>
