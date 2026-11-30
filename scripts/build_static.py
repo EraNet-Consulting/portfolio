@@ -31,6 +31,21 @@ BANNER = ('<div style="background:#1b64be;color:#fff;font:13px system-ui,sans-se
           'justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Live demo &middot; runs in your browser on made-up '
           'sample data &middot; nothing is saved or sent</span><a style="color:#fff" href="../../">&larr; Back to portfolio</a></div>')
 
+# Slides every date in the sample data so the demo's "today" is the visitor's real today.
+# The data was generated as of 2026-11-26; all gaps (ages, overdue days) stay the same.
+SHIFT_JS = """<script>
+(() => {
+  const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], n = new Date();
+  const delta = Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(2026, 10, 26)) / 864e5);
+  const p2 = x => String(x).padStart(2, "0"), mv = (y, m, d) => new Date(Date.UTC(y, m, d + delta));
+  const shift = s => s
+    .replace(/(\\d{4})-(\\d{2})-(\\d{2})/g, (_, y, m, d) => { const x = mv(+y, m - 1, +d); return x.getUTCFullYear() + "-" + p2(x.getUTCMonth() + 1) + "-" + p2(x.getUTCDate()); })
+    .replace(/\\b(\\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)( \\d{4})?/g, (_, d, mo, y) => { const x = mv(y ? +y : 2026, M.indexOf(mo), +d); return (d.length > 1 ? p2(x.getUTCDate()) : x.getUTCDate()) + " " + M[x.getUTCMonth()] + (y ? " " + x.getUTCFullYear() : ""); });
+  const f = window.fetch.bind(window);
+  window.fetch = (u, o) => /data\\.json$/.test(String(u)) && delta ? f(u, o).then(r => r.text()).then(t => new Response(shift(t), {headers: {"Content-Type": "application/json"}})) : f(u, o);
+})();
+</script>"""
+
 
 def load_app(folder):
     spec = importlib.util.spec_from_file_location(f"app_{folder.replace('-', '_')}", ROOT / folder / "app.py")
@@ -45,7 +60,7 @@ def build_app(folder, func):
     html = (ROOT / folder / "templates" / "index.html").read_text()
     html, n = re.subn(r'fetch\("/api/[a-z]+"\)', 'fetch("data.json")', html)
     assert n == 1, f"{folder}: expected one fetch() call, found {n}"
-    html = html.replace("<body>", "<body>\n" + BANNER, 1)
+    html = html.replace("<body>", "<body>\n" + SHIFT_JS + BANNER, 1)
     dest = OUT / folder
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "index.html").write_text(html)
