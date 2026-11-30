@@ -1,13 +1,14 @@
 """Workflow Task Dashboard (demo build).
 
-Reads a tasks spreadsheet and shows the pipeline by status, technician
-workload, and how stale each open status is. Ships with synthetic sample
-data; point DEMO_XLSX at another file with the same columns to use your own.
+A copy of the real dashboard's layout running on made-up tasks: Pipeline by
+status, Tech workload, Status vs last updated (staleness) and All tasks.
+In the real tool the rows come from a task export or a live API pull; here they
+come from a spreadsheet. Point DEMO_XLSX at another file with the same columns
+to use your own.
 
     python app.py   ->  http://127.0.0.1:5001
 """
 import os
-from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -15,9 +16,9 @@ from flask import Flask, jsonify, render_template
 from openpyxl import load_workbook
 
 DATA = Path(os.environ.get("DEMO_XLSX", Path(__file__).parent / "data" / "demo_tasks.xlsx"))
-STATUS_ORDER = ["New", "Quoted", "Scheduled", "In Progress", "Awaiting Parts", "Awaiting Client", "Completed"]
-BUCKETS = [("0-1d", 0, 1), ("2-3d", 2, 3), ("4-7d", 4, 7), ("8-14d", 8, 14), ("15d+", 15, 10**6)]
-STALE_DAYS = 7
+STATUS_ORDER = ["New", "Quoted", "Scheduled", "In Progress", "Awaiting Parts", "Awaiting Client"]
+STALE_DEFAULT_DAYS = 7
+STALE_OVERRIDES = {"Quoted": 14, "Awaiting Parts": 10}
 
 app = Flask(__name__)
 
@@ -29,44 +30,22 @@ def load_tasks():
     return [dict(zip(head, r)) for r in rows[1:] if any(r)]
 
 
-def summarise():
-    tasks = load_tasks()
-    for t in tasks:
-        t["updated_dt"] = datetime.fromisoformat(str(t["updated"]))
-    as_of = max(t["updated_dt"] for t in tasks)  # keeps the demo stable over time
-    for t in tasks:
-        t["age"] = (as_of - t["updated_dt"]).days
-    open_tasks = [t for t in tasks if t["status"] != "Completed"]
-
-    pipeline = Counter(t["status"] for t in tasks)
-    workload = Counter(t["tech"] or "Unassigned" for t in open_tasks)
-
-    open_statuses = [s for s in STATUS_ORDER if s != "Completed"]
-    grid = {s: [0] * len(BUCKETS) for s in open_statuses}
-    for t in open_tasks:
-        for i, (_, lo, hi) in enumerate(BUCKETS):
-            if lo <= t["age"] <= hi:
-                grid[t["status"]][i] += 1
-
-    stale = sorted((t for t in open_tasks if t["age"] > STALE_DAYS), key=lambda t: -t["age"])
-    return {
-        "as_of": as_of.strftime("%d %b %Y"),
-        "kpi": {
-            "open": len(open_tasks),
-            "stale": len(stale),
-            "awaiting": sum(1 for t in open_tasks if t["status"].startswith("Awaiting")),
-            "completed": pipeline.get("Completed", 0),
-        },
-        "pipeline": [{"status": s, "count": pipeline.get(s, 0)} for s in STATUS_ORDER],
-        "workload": [{"tech": k, "count": v} for k, v in sorted(workload.items(), key=lambda kv: -kv[1])],
-        "heatmap": {"buckets": [b[0] for b in BUCKETS], "rows": [{"status": s, "cells": grid[s]} for s in open_statuses]},
-        "stale": [
-            {"id": t["id"], "client": t["client"], "title": t["title"], "status": t["status"],
-             "tech": t["tech"] or "Unassigned", "age": t["age"]}
-            for t in stale[:15]
-        ],
-        "stale_days": STALE_DAYS,
-    }
+def build():
+    raw = [t for t in load_tasks() if t["status"] in STATUS_ORDER]  # workflow tasks = not completed
+    as_of = max(datetime.fromisoformat(str(t["updated"])) for t in raw)  # keeps the demo stable over time
+    tasks = []
+    for t in raw:
+        since = (as_of - datetime.fromisoformat(str(t["updated"]))).days
+        limit = STALE_OVERRIDES.get(t["status"], STALE_DEFAULT_DAYS)
+        tasks.append({
+            "number": t["number"], "name": t["title"], "client": t["client"], "location": t["location"] or "",
+            "status": t["status"], "tech": t["tech"] or "Unassigned",
+            "created": str(t["created"])[:10], "updated": str(t["updated"])[:10],
+            "scheduled": str(t["scheduled"])[:10] if t["scheduled"] else "",
+            "days_since_update": since, "threshold": limit, "stale": since > limit,
+        })
+    return {"mode": "demo", "loaded": as_of.strftime("%Y-%m-%d %H:%M"), "status_order": STATUS_ORDER,
+            "techs": sorted({t["tech"] for t in tasks}), "tasks": tasks}
 
 
 @app.route("/")
@@ -74,9 +53,9 @@ def index():
     return render_template("index.html")
 
 
-@app.route("/api/summary")
-def api_summary():
-    return jsonify(summarise())
+@app.route("/api/data")
+def api_data():
+    return jsonify(build())
 
 
 if __name__ == "__main__":

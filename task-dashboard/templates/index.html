@@ -1,148 +1,115 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Workflow Task Dashboard (demo)</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task Workflow Dashboard (demo)</title>
 <style>
-  :root {
-    color-scheme: light dark;
-    --surface-0:#f6f6f6; --surface-1:#ffffff; --line:#e4e4e4;
-    --text-primary:#191919; --text-secondary:#666666;
-    --blue:#257de0; --blue-100:#cce3fd; --blue-250:#84b9f3; --blue-400:#338ced; --blue-550:#1b64be; --blue-700:#0e3d7e;
-    --warn:#b86e00; --bad:#c62828;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --surface-0:#111; --surface-1:#191919; --line:#2e2e2e; --text-primary:#efefef; --text-secondary:#9c9c9c;
-            --blue:#338ced; --warn:#f2a600; --bad:#eb6263; }
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--surface-0); color:var(--text-primary); }
-  header { display:flex; justify-content:space-between; align-items:baseline; padding:20px 28px 8px; flex-wrap:wrap; gap:8px; }
-  h1 { font-size:20px; margin:0; font-weight:600; }
-  .sub { color:var(--text-secondary); font-size:13px; }
-  .badge { background:var(--surface-1); border:1px solid var(--line); border-radius:99px; padding:3px 10px; font-size:12px; color:var(--text-secondary); }
-  main { padding:8px 28px 40px; display:grid; gap:16px; max-width:1200px; margin:auto; }
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
-  .card { background:var(--surface-1); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
-  .kpi .v { font-size:30px; font-weight:600; line-height:1.1; }
-  .kpi .l { color:var(--text-secondary); font-size:12px; margin-top:4px; }
-  .kpi.alert .v::before { content:"\25B2  "; font-size:14px; color:var(--warn); vertical-align:middle; }
-  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; }
-  h2 { font-size:14px; margin:0 0 12px; font-weight:600; }
-  .bar-row { display:grid; grid-template-columns:120px 1fr 32px; align-items:center; gap:10px; margin:6px 0; }
-  .bar-row .name { color:var(--text-secondary); font-size:13px; }
-  .bar-track { height:14px; }
-  .bar { height:100%; background:var(--blue); border-radius:0 4px 4px 0; min-width:2px; transition:filter .1s; }
-  .bar.done { background:var(--text-secondary); opacity:.55; }
-  .bar-row:hover .bar { filter:brightness(1.15); }
-  .bar-row .n { text-align:right; font-variant-numeric:tabular-nums; }
-  table { width:100%; border-collapse:collapse; }
-  th,td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); font-size:13px; }
-  th { color:var(--text-secondary); font-weight:500; font-size:12px; }
-  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
-  .heat { table-layout:fixed; }
-  .heat th:first-child, .heat td.label { width:150px; }
-  .heat td { text-align:center; padding:0; border:2px solid var(--surface-1); height:34px; }
-  .heat td.label { text-align:left; padding:0 8px; border:0; color:var(--text-secondary); font-size:13px; }
-  .heat th { text-align:center; }
-  .age-hot { color:var(--bad); font-weight:600; }
-  .age-hot::before { content:"\25B2 "; font-size:10px; }
-  #tip { position:fixed; pointer-events:none; background:var(--surface-1); border:1px solid var(--line); border-radius:6px; padding:6px 9px; font-size:12px; box-shadow:0 2px 8px rgba(0,0,0,.18); display:none; z-index:5; }
-  footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
-  main { grid-template-columns:minmax(0,1fr); }
-  .card { overflow-x:auto; }
-  nav.tabs { overflow-x:auto; white-space:nowrap; }
-  @media (max-width:700px) {
-    header { padding-left:14px; padding-right:14px; }
-    main { padding-left:14px; padding-right:14px; }
-    nav.tabs { width:calc(100% - 28px); }
-    table.stack tr:first-child { display:none; }
-    table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; min-width:0; }
-    table.stack tr { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; padding:4px 10px; }
-    table.stack td { display:flex; justify-content:space-between; gap:12px; border:0; padding:4px 0; text-align:right; white-space:normal; }
-    table.stack td::before { content:attr(data-label); color:var(--text-secondary); font-size:12px; text-align:left; flex:none; }
-    table.stack td:empty { display:none; }
-    table.heat th:first-child, table.heat td.label { width:92px; }
-    table.week { min-width:760px; }
-    table.skills th, table.skills td { padding:8px 4px; }
-    .bar-row { grid-template-columns:96px 1fr 62px; }
-  }
-</style>
-</head>
-<body>
-<header>
-  <div>
-    <h1>Workflow Task Dashboard</h1>
-    <div class="sub">Kestrel Bay Systems (fictional) &middot; synthetic demo data &middot; as of <span id="asof"></span></div>
-  </div>
-  <span class="badge">Demo build &mdash; no live connection</span>
-</header>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1c2430;--mut:#6b7686;--line:#e2e6ec;--acc:#2a5bd7;--bad:#c8382f;--warn:#d98a14;--ok:#2e8b57}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#14213d;color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:600}.pill{background:#ffffff22;border-radius:99px;padding:2px 10px;font-size:12px}
+main{padding:16px 20px;max-width:1500px;margin:auto}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+select,input,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+button{cursor:pointer}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+header button{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.kpi b{display:block;font-size:26px}.kpi span{color:var(--mut);font-size:12px}.kpi.bad b{color:var(--bad)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tab{padding:8px 14px;cursor:pointer;border-bottom:3px solid transparent;color:var(--mut);white-space:nowrap}
+.tab.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.flow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.stage{min-width:150px;flex:1;background:#f0f3f9;border-radius:8px;padding:10px;cursor:pointer;border:2px solid transparent}
+.stage:hover,.stage.sel{border-color:var(--acc)}.stage .n{font-size:28px;font-weight:700}
+.stage .s{font-size:12px;color:var(--mut)}.stage .r{color:var(--bad);font-weight:600;font-size:12px}
+.bar{height:16px;background:#e8ecf3;border-radius:4px;display:flex;overflow:hidden}.bar i{display:block;height:100%}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--mut);cursor:pointer;position:sticky;top:0;background:#fff}
+.scroll{max-height:520px;overflow:auto}.c{text-align:center}
+.tag{border-radius:4px;padding:1px 7px;font-size:12px;background:#eef1f6}.tag.bad{background:#fbe3e1;color:var(--bad)}
+.err{background:#fbe3e1;color:var(--bad);padding:10px;border-radius:6px;margin-bottom:10px;display:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.row .lbl{width:150px;flex:none}.row .val{width:170px;flex:none}
+@media(max-width:700px){main{padding:12px}.row{flex-wrap:wrap}.row .lbl{width:100%}.row .val{width:100%;color:var(--mut);font-size:12px}.row .bar{flex:1 1 100%!important;max-width:100%!important}header{padding:12px}}
+</style></head><body>
+<header><h1>Task Workflow</h1><span class="pill" id="mode"></span><span class="pill" id="loaded"></span>
+<span style="flex:1"></span><button onclick="load(true)">Refresh from source</button><a href="#" id="exp" style="color:#fff">Export CSV</a></header>
 <main>
-  <section class="kpis" id="kpis"></section>
-  <section class="grid2">
-    <div class="card"><h2>Pipeline by status</h2><div id="pipeline"></div></div>
-    <div class="card"><h2>Open tasks by technician</h2><div id="workload"></div></div>
-  </section>
-  <section class="card">
-    <h2>Status vs. time since last update (open tasks)</h2>
-    <table class="heat" id="heat"></table>
-  </section>
-  <section class="card">
-    <h2>Needs a nudge &mdash; open and untouched for more than <span id="sd"></span> days</h2>
-    <table id="stale" class="stack"></table>
-  </section>
+<div class="err" id="err"></div>
+<div class="filters">
+ <select id="fTech"><option value="">All technicians</option></select>
+ <select id="fStatus"><option value="">All statuses</option></select>
+ <input id="fQ" placeholder="Search client / job / name" size="26">
+ <label style="align-self:center"><input type="checkbox" id="fStale"> Stale only</label>
+ <button class="p" onclick="load()">Apply</button><button onclick="clr()">Clear</button>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="tabs"><div class="tab on" data-t="pipe">Pipeline by status</div><div class="tab" data-t="work">Tech workload</div><div class="tab" data-t="stale">Status vs last updated</div><div class="tab" data-t="all">All tasks</div></div>
+<section id="pipe"></section><section id="work" hidden></section><section id="stale" hidden></section><section id="all" hidden></section>
 </main>
-<footer>Sample data is generated and entirely fictional. Source: data/demo_tasks.xlsx</footer>
-<div id="tip"></div>
 <script>
-function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
-const $ = id => document.getElementById(id);
-const tip = $("tip");
-function tipOn(el, html) {
-  el.addEventListener("mousemove", e => { tip.style.display="block"; tip.innerHTML=html;
-    tip.style.left=(e.clientX+14)+"px"; tip.style.top=(e.clientY+14)+"px"; });
-  el.addEventListener("mouseleave", () => tip.style.display="none");
+const PAL=["#2a5bd7","#7a4fd1","#1b9aaa","#d98a14","#2e8b57","#c8382f","#8c6b3f","#5b6b82","#d1478a","#4c9f38"];
+const BUCKETS=[["0-2d",0,2],["3-7d",3,7],["8-14d",8,14],["15-30d",15,30],["30d+",31,1e6]];
+let RAW=null,D=null,first=true;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x==t));
+ ["pipe","work","stale","all"].forEach(id=>$("#"+id).hidden=id!=t.dataset.t)});
+function clr(){$("#fTech").value=$("#fStatus").value=$("#fQ").value="";$("#fStale").checked=false;load()}
+const avg=a=>a.length?Math.round(10*a.reduce((n,x)=>n+x,0)/a.length)/10:0;
+function compute(){
+ const tech=$("#fTech").value,st=$("#fStatus").value,q=$("#fQ").value.toLowerCase(),sOnly=$("#fStale").checked;
+ const T=RAW.tasks.filter(t=>(!tech||t.tech==tech)&&(!st||t.status==st)&&(!sOnly||t.stale)&&
+  (!q||[t.client,t.name,t.number,t.location].some(x=>String(x).toLowerCase().includes(q))));
+ const so=RAW.status_order;
+ const pipeline=so.map(s=>{const r=T.filter(t=>t.status==s);return{status:s,count:r.length,stale:r.filter(t=>t.stale).length,avg_days:avg(r.map(t=>t.days_since_update))}});
+ const techs=[...new Set(T.map(t=>t.tech))];
+ const workload=techs.map(n=>{const r=T.filter(t=>t.tech==n),by={};r.forEach(t=>by[t.status]=(by[t.status]||0)+1);
+  return{tech:n,by_status:by,total:r.length,stale:r.filter(t=>t.stale).length,scheduled:r.filter(t=>t.scheduled).length}}).sort((a,b)=>b.total-a.total);
+ const heat=so.map(s=>({status:s,buckets:BUCKETS.map(([,lo,hi])=>T.filter(t=>t.status==s&&t.days_since_update>=lo&&t.days_since_update<=hi).length)}));
+ return{tasks:T,pipeline,workload,heat,buckets:BUCKETS.map(b=>b[0]),status_order:so,
+  stale_tasks:T.filter(t=>t.stale).sort((a,b)=>b.days_since_update-a.days_since_update),
+  kpi:{total:T.length,stale:T.filter(t=>t.stale).length,unassigned:T.filter(t=>t.tech=="Unassigned").length,
+       unscheduled:T.filter(t=>!t.scheduled).length,avg_since_update:avg(T.map(t=>t.days_since_update))}};
 }
-function bars(target, rows, key, label) {
-  const max = Math.max(...rows.map(r => r.count), 1);
-  rows.forEach(r => {
-    const d = document.createElement("div"); d.className = "bar-row";
-    d.innerHTML = `<span class="name">${r[key]}</span><div class="bar-track"><div class="bar ${r[key]==="Completed"?"done":""}" style="width:${r.count/max*100}%"></div></div><span class="n">${r.count}</span>`;
-    tipOn(d, `<b>${r[key]}</b><br>${r.count} ${label}`);
-    target.appendChild(d);
-  });
+function load(refresh){D=compute();render()}
+function fillSel(){if(!first)return;first=false;
+ RAW.techs.forEach(t=>$("#fTech").add(new Option(t,t)));RAW.status_order.forEach(s=>$("#fStatus").add(new Option(s,s)))}
+function colour(s){return PAL[RAW.status_order.indexOf(s)%PAL.length]}
+function render(){fillSel();$("#loaded").textContent="loaded "+RAW.loaded;$("#mode").textContent=RAW.mode;
+ const k=D.kpi;$("#kpis").innerHTML=[["Tasks",k.total,""],["Stale (over threshold)",k.stale,"bad"],["Unassigned",k.unassigned,k.unassigned?"bad":""],["Unscheduled",k.unscheduled,""],["Avg days since update",k.avg_since_update,""]]
+  .map(([a,b,c])=>`<div class="kpi ${c}"><b>${b}</b><span>${a}</span></div>`).join("");
+ const max=Math.max(1,...D.pipeline.map(p=>p.count));
+ $("#pipe").innerHTML=`<div class="card"><h3>Workflow stages (click a stage to filter)</h3><div class="flow">${D.pipeline.map(p=>
+  `<div class="stage ${$("#fStatus").value==p.status?"sel":""}" data-s="${esc(p.status)}" style="border-top:4px solid ${colour(p.status)}">
+   <div class="s">${esc(p.status)}</div><div class="n">${p.count}</div><div class="s">avg ${p.avg_days}d since update</div>
+   ${p.stale?`<div class="r">${p.stale} stale</div>`:""}</div>`).join("")}</div></div>
+  <div class="card"><h3>Volume by status</h3>${D.pipeline.map(p=>`<div class="row"><div class="lbl">${esc(p.status)}</div>
+   <div class="bar" style="flex:1"><i style="width:${(p.count-p.stale)/max*100}%;background:${colour(p.status)}"></i><i style="width:${p.stale/max*100}%;background:var(--bad)"></i></div><div style="width:70px">${p.count} (${p.stale})</div></div>`).join("")}
+   <div class="legend"><span><i style="background:#2a5bd7"></i>on track</span><span><i style="background:var(--bad)"></i>stale (past threshold)</span></div></div>`;
+ document.querySelectorAll(".stage").forEach(e=>e.onclick=()=>{$("#fStatus").value=e.dataset.s;load()});
+ const wm=Math.max(1,...D.workload.map(w=>w.total));
+ $("#work").innerHTML=`<div class="card"><h3>Tasks per technician by status</h3>${D.workload.map(w=>`<div class="row" style="cursor:pointer" data-t="${esc(w.tech)}">
+  <div class="lbl">${esc(w.tech)}</div><div class="bar" style="flex:1;max-width:${w.total/wm*100}%">${D.status_order.map(s=>w.by_status[s]?`<i title="${esc(s)}: ${w.by_status[s]}" style="width:${w.by_status[s]/w.total*100}%;background:${colour(s)}"></i>`:"").join("")}</div>
+  <div class="val">${w.total} tasks · ${w.stale} stale · ${w.scheduled} sched</div></div>`).join("")}
+  <div class="legend">${D.status_order.map(s=>`<span><i style="background:${colour(s)}"></i>${esc(s)}</span>`).join("")}</div></div>
+  <div class="card scroll"><table><tr><th>Technician</th>${D.status_order.map(s=>`<th class="c">${esc(s)}</th>`).join("")}<th class="c">Total</th><th class="c">Stale</th></tr>
+  ${D.workload.map(w=>`<tr><td>${esc(w.tech)}</td>${D.status_order.map(s=>`<td class="c">${w.by_status[s]||""}</td>`).join("")}<td class="c"><b>${w.total}</b></td><td class="c">${w.stale||""}</td></tr>`).join("")}</table></div>`;
+ document.querySelectorAll("#work .row[data-t]").forEach(e=>e.onclick=()=>{$("#fTech").value=e.dataset.t;load()});
+ const hm=Math.max(1,...D.heat.flatMap(h=>h.buckets));
+ const cell=(v,i)=>{const a=v/hm;const bad=i>=2;return `<td class="c" style="background:${v?(bad?`rgba(200,56,47,${.12+a*.7})`:`rgba(42,91,215,${.08+a*.5})`):"transparent"}">${v||""}</td>`};
+ $("#stale").innerHTML=`<div class="card scroll"><h3>Status vs days since last update</h3><table><tr><th>Status</th>${D.buckets.map(b=>`<th class="c">${b}</th>`).join("")}</tr>
+  ${D.heat.map(h=>`<tr><td>${esc(h.status)}</td>${h.buckets.map(cell).join("")}</tr>`).join("")}</table>
+  <div class="legend">Red = untouched 8+ days. Thresholds per status are set in .env (STALE_DEFAULT_DAYS / STALE_OVERRIDES).</div></div>
+  <div class="card"><h3>Stale tasks (${D.stale_tasks.length})</h3><div class="scroll">${tbl(D.stale_tasks)}</div></div>`;
+ $("#all").innerHTML=`<div class="card"><div class="scroll">${tbl(D.tasks)}</div></div>`;
 }
-fetch("/api/summary").then(r => r.json()).then(s => {
-  $("asof").textContent = s.as_of; $("sd").textContent = s.stale_days;
-  const k = s.kpi;
-  $("kpis").innerHTML = [
-    ["Open tasks", k.open, ""], ["Untouched > "+s.stale_days+" days", k.stale, "alert"],
-    ["Waiting on parts / client", k.awaiting, ""], ["Completed", k.completed, ""]
-  ].map(([l,v,c]) => `<div class="card kpi ${c}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
-  bars($("pipeline"), s.pipeline, "status", "tasks");
-  bars($("workload"), s.workload.map(w => ({...w, status:w.tech})), "status", "open tasks");
-
-  const ramp = ["#cce3fd","#9dc8f7","#6aabf1","#338ced","#1b64be","#0e3d7e"];
-  const max = Math.max(...s.heatmap.rows.flatMap(r => r.cells), 1);
-  const h = $("heat");
-  h.innerHTML = "<tr><th></th>" + s.heatmap.buckets.map(b => `<th>${b}</th>`).join("") + "</tr>";
-  s.heatmap.rows.forEach(r => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td class="label">${r.status}</td>` + r.cells.map((c,i) => {
-      const step = c === 0 ? -1 : Math.min(ramp.length-1, Math.floor(c/max*(ramp.length-1)));
-      const bg = c === 0 ? "transparent" : ramp[step];
-      const fg = step >= 3 ? "#fff" : "#191919";
-      return `<td data-c="${c}" data-b="${s.heatmap.buckets[i]}" style="background:${bg};color:${fg}">${c || ""}</td>`;
-    }).join("");
-    tr.querySelectorAll("td[data-c]").forEach(td => tipOn(td, `<b>${r.status}</b><br>${td.dataset.c} tasks, last updated ${td.dataset.b} ago`));
-    h.appendChild(tr);
-  });
-
-  $("stale").innerHTML = "<tr><th>Task</th><th>Client</th><th>Job</th><th>Status</th><th>Tech</th><th class='num'>Days idle</th></tr>" +
-    s.stale.map(t => `<tr><td>${t.id}</td><td>${t.client}</td><td>${t.title}</td><td>${t.status}</td><td>${t.tech}</td><td class="num age-hot">${t.age}</td></tr>`).join("");
-  label($("stale"));
-});
-</script>
-</body>
-</html>
+function tbl(rows){return `<table><tr><th>Job</th><th>Task</th><th>Client</th><th>Status</th><th>Tech</th><th>Created</th><th>Updated</th><th>Scheduled</th><th class="c">Since update</th><th class="c">Limit</th></tr>
+ ${rows.map(r=>`<tr><td>${esc(r.number)}</td><td>${esc(r.name)}</td><td>${esc(r.client)}</td><td><span class="tag" style="border-left:4px solid ${colour(r.status)}">${esc(r.status)}</span></td><td>${esc(r.tech)}</td>
+ <td>${r.created}</td><td>${r.updated}</td><td>${r.scheduled}</td><td class="c">${r.stale?`<span class="tag bad">${r.days_since_update}d</span>`:r.days_since_update+"d"}</td><td class="c">${r.threshold}d</td></tr>`).join("")}</table>`}
+$("#exp").onclick=e=>{e.preventDefault();const h=["number","name","client","location","status","tech","created","updated","scheduled","days_since_update","threshold","stale"];
+ const csv=[h.join(",")].concat(D.tasks.map(t=>h.map(k=>`"${String(t[k]).replace(/"/g,'""')}"`).join(","))).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="tasks.csv";a.click()};
+fetch("/api/data").then(r=>r.json()).then(j=>{RAW=j;load()}).catch(e=>{$("#err").style.display="block";$("#err").textContent=String(e)});
+</script></body></html>

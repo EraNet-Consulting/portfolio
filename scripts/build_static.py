@@ -19,7 +19,7 @@ OUT = ROOT / "site" / "demos"
 
 # folder -> function in app.py that returns the JSON the page fetches
 APPS = {
-    "task-dashboard": "summarise",
+    "task-dashboard": "build",
     "site-health": "build_queue",
     "management-dashboard": "summarise",
     "dispatch-desk": "build",

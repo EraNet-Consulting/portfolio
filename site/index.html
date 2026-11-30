@@ -68,10 +68,10 @@
       <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
       <dl>
         <dt>Problem</dt><dd>Open jobs in a field-service system were spread across status views, so stalled work and uneven technician loads only showed up when someone complained.</dd>
-        <dt>What I built</dt><dd>A single-page dashboard showing the pipeline by status, open work per technician, and a status-versus-time-since-update heatmap. A short list of tasks untouched for over a week tells the coordinator who to chase.</dd>
-        <dt>Design choices</dt><dd>One accent colour for magnitude, a warning marker only where action is needed, and hover (or tap) details on every bar and cell. It follows the system light/dark theme.</dd>
-        <dt>Data</dt><dd>Reads a spreadsheet export (the original also had a live API source). The demo ships with generated sample data.</dd>
-        <dt>Try this</dt><dd>Tap a bar or a heatmap cell for the exact number. The red list at the bottom is the work that has gone quiet.</dd>
+        <dt>What I built</dt><dd>Four views over one task list. <b>Pipeline by status</b> shows each workflow stage with its count, average days since update and stale count. <b>Tech workload</b> shows each technician&rsquo;s tasks by status, including an Unassigned row. <b>Status vs last updated</b> is a heatmap of how long each status has sat untouched, with the stale tasks listed below. <b>All tasks</b> is the full searchable list with CSV export.</dd>
+        <dt>Design choices</dt><dd>A task is &ldquo;stale&rdquo; when it passes a limit, and the limit is set per status (a quote can wait longer than a job waiting on a client). Click a stage or a technician to filter everything else.</dd>
+        <dt>Data</dt><dd>The original reads a task export or a live API pull. This demo reads a spreadsheet of generated tasks, and it is the same layout I use day to day.</dd>
+        <dt>Try this</dt><dd>Click the <b>Awaiting Client</b> stage, then open <b>Status vs last updated</b> to see how old those tasks are. Tick <b>Stale only</b> and <b>Apply</b> to see just the ones to chase.</dd>
       </dl>
       <a class="btn" href="demos/task-dashboard/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
     </div>

@@ -138,10 +138,19 @@ def write_xlsx():
                 40, max(len(str(c.value or "")) for c in col) + 2)
         ws.freeze_panes = "A2"
 
+    rnd = random.Random(SEED + 8)
+    addr = {x["code"]: x["address"] for x in sites}
+    for n, t in enumerate(tasks):
+        t["number"] = f"J{2400 + n}"
+        t["location"] = addr.get(t["client_code"], "")
+        if t["tech"] and t["status"] not in ("New", "Quoted") and rnd.random() < 0.28:
+            t["tech"] = "Mateo Fernandez"
+        upd = datetime.fromisoformat(t["updated"])
+        t["scheduled"] = (upd + timedelta(days=rnd.randint(1, 9))).strftime("%Y-%m-%d") if t["status"] in ("Scheduled", "In Progress", "Awaiting Parts") or (t["status"] == "Awaiting Client" and rnd.random() < 0.4) else None
     wb = Workbook()
     ws = wb.active
     ws.title = "Tasks"
-    sheet(ws, tasks, ["id", "title", "category", "client_code", "client", "status", "tech", "created", "updated"])
+    sheet(ws, tasks, ["number", "id", "title", "client", "location", "status", "tech", "created", "updated", "scheduled", "category", "client_code"])
     wb.save(OUT / "demo_tasks.xlsx")
 
     wb = Workbook()
