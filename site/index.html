@@ -42,7 +42,7 @@
   .project img { display:block; }
   .note { background:var(--surface); border:1px dashed var(--line); border-radius:12px; padding:18px 22px; color:var(--muted); font-size:14px; }
   footer { padding:48px 0 56px; color:var(--muted); font-size:13px; }
-  @media (max-width:560px) { dl { grid-template-columns:1fr; } dt { margin-top:6px; } .body { padding:18px 16px 22px; } .btn { margin-bottom:8px; } nav a { margin-left:12px; } }
+  @media (max-width:560px) { dl { grid-template-columns:1fr; } dt { margin-top:6px; } .body { padding:18px 16px 22px; } .btn { margin-bottom:8px; } nav a { margin-left:8px; font-size:14px; } }
 </style>
 </head>
 <body>
@@ -54,7 +54,7 @@
     <p>Internal dashboards and automation for service and operations teams: less spreadsheet shuffling, fewer things falling through the cracks. Every project below has a live demo that opens right in your browser, on a phone or a computer, using made-up sample data.</p>
     <p class="cc">Most of what I build is made in <b>Claude Code</b>. I define the problem and what &ldquo;done&rdquo; looks like, Claude Code writes the implementation, and I test it against real work. <a href="#claude-code">How that works</a></p>
     <a class="btn" href="#work">See the work</a><a class="btn ghost" href="#contact">Get in touch</a>
-    <div class="jump" style="margin-top:22px"><span>Try a demo now:</span><a href="demos/dispatch-desk/#newjob">&#129517; New Job</a><a href="demos/dispatch-desk/#skills">&#127919; Skills</a><a href="demos/dispatch-desk/#calendar">&#128197; Calendar</a><a href="demos/parcel-desk/#deliveries">&#128230; Deliveries</a><a href="demos/parcel-desk/#returns">&#8617;&#65039; Returns</a><a href="demos/parcel-desk/#label">&#128238; Postage Label</a><a href="demos/site-health/">Site health</a><a href="demos/management-dashboard/">Management</a></div>
+    <div class="jump" style="margin-top:22px"><span>Try a demo now:</span><a href="demos/dispatch-desk/#newjob">&#129517; New Job</a><a href="demos/dispatch-desk/#skills">&#127919; Skills</a><a href="demos/dispatch-desk/#calendar">&#128197; Calendar</a><a href="demos/parcel-desk/#deliveries">&#128230; Deliveries</a><a href="demos/parcel-desk/#returns">&#8617;&#65039; Returns</a><a href="demos/parcel-desk/#label">&#128238; Postage Label</a><a href="demos/campaign-desk/#audience">&#128231; Campaigns</a><a href="demos/site-health/">Site health</a><a href="demos/management-dashboard/">Management</a></div>
     
   </header>
 
@@ -159,6 +159,22 @@
     </div>
   </article>
 
+  <article class="project">
+    <div class="body">
+      <h3>Campaign Desk: client email campaigns, start to finish</h3>
+      <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
+      <dl>
+        <dt>Problem</dt><dd>Renewal and service campaigns were hard to repeat safely: building the list, personalising each email, avoiding people who opted out or were just emailed, then finding out who actually acted.</dd>
+        <dt>What I built</dt><dd>A four-step process. <b>Audience</b> filters clients by product, billing, renewal date and last service, and skips anyone with no email or who opted out. <b>Message</b> merges a template per client so you can preview the exact email. <b>Send</b> runs pre-send checks, including a warning for anyone emailed in the last 30 days. <b>Results</b> shows open, click and conversion rates and a follow-up list of people who clicked but did not convert.</dd>
+        <dt>Design choices</dt><dd>Safety checks run before sending, not after. Every skipped client shows a reason. The demo never emails anyone.</dd>
+        <dt>Data</dt><dd>Reads a workbook with Clients, Templates and Outreach sheets. All names and addresses are generated.</dd>
+        <dt>Try this</dt><dd>Keep the default filters, open <b>Message</b> and switch template, then <b>Send</b>. On <b>Results</b> tap <b>Fast-forward 3 days</b> to see replies come in.</dd>
+      </dl>
+      <div class="jump"><span>Jump straight to:</span><a href="demos/campaign-desk/#audience">&#128101; Audience</a><a href="demos/campaign-desk/#message">&#9993;&#65039; Message</a><a href="demos/campaign-desk/#send">&#128640; Send</a><a href="demos/campaign-desk/#results">&#128200; Results</a></div>
+      <a class="btn" href="demos/campaign-desk/">Open live demo</a><a class="btn ghost" href="https://github.com/EraNetGit/portfolio/tree/main/campaign-desk">Source on GitHub</a>
+    </div>
+  </article>
+
   <div class="note">More projects coming. Each one gets the same treatment: synthetic data, a one-click local demo, and a short write-up of the problem it solved.</div>
 
   <h2 id="claude-code">Building with Claude Code</h2>
@@ -182,6 +198,7 @@ site-health           http://127.0.0.1:5002
 management-dashboard  http://127.0.0.1:5003
 dispatch-desk         http://127.0.0.1:5004
 parcel-desk           http://127.0.0.1:5005
+campaign-desk         http://127.0.0.1:5006
 
 report-converter:  pip install -r requirements.txt
                    python make_sample_pdfs.py &amp;&amp; python convert.py

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign Desk (demo)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface-0:#f6f6f6; --surface-1:#ffffff; --line:#e4e4e4;
+    --text-primary:#191919; --text-secondary:#666666;
+    --blue:#257de0; --warn:#b86e00; --bad:#c62828; --ok:#008a17;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --surface-0:#111; --surface-1:#191919; --line:#2e2e2e; --text-primary:#efefef; --text-secondary:#9c9c9c;
+            --blue:#338ced; --warn:#f2a600; --bad:#eb6263; --ok:#0aac23; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--surface-0); color:var(--text-primary); }
+  header { display:flex; justify-content:space-between; align-items:baseline; padding:20px 28px 8px; flex-wrap:wrap; gap:8px; }
+  h1 { font-size:20px; margin:0; font-weight:600; }
+  .sub { color:var(--text-secondary); font-size:13px; }
+  .badge { background:var(--surface-1); border:1px solid var(--line); border-radius:99px; padding:3px 10px; font-size:12px; color:var(--text-secondary); }
+  nav.tabs { display:flex; gap:4px; padding:8px 0 0; width:calc(100% - 56px); max-width:1144px; margin:auto; border-bottom:1px solid var(--line); }
+  nav.tabs button { font:inherit; font-size:14px; border:0; background:none; color:var(--text-secondary); padding:9px 14px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  nav.tabs button[aria-selected="true"] { color:var(--text-primary); font-weight:600; border-bottom-color:var(--blue); }
+  main { padding:16px 28px 40px; display:grid; gap:16px; max-width:1200px; margin:auto; }
+  .strip { display:flex; gap:12px; flex-wrap:wrap; }
+  .stat { background:var(--surface-1); border:1px solid var(--line); border-radius:10px; padding:10px 16px; }
+  .stat b { font-size:20px; margin-right:6px; }
+  .stat.bad b::before { content:"\25B2 "; font-size:12px; color:var(--bad); }
+  .stat span { color:var(--text-secondary); font-size:12px; }
+  .card { background:var(--surface-1); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .chip { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:99px; padding:4px 12px; cursor:pointer; }
+  .chip[aria-pressed="true"] { background:var(--blue); border-color:var(--blue); color:#fff; }
+  input, select, button.go, button.alt { font:inherit; font-size:13px; padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); }
+  button.go { background:var(--blue); border-color:var(--blue); color:#fff; cursor:pointer; }
+  button.alt { cursor:pointer; }
+  button.sm { font-size:12px; padding:3px 9px; }
+  table.t { width:100%; border-collapse:collapse; }
+  table.t th, table.t td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top; }
+  table.t th { color:var(--text-secondary); font-weight:500; font-size:12px; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .st { font-size:12px; font-weight:600; white-space:nowrap; }
+  .st.late, .st.chase { color:var(--bad); } .st.late::before, .st.chase::before { content:"\25B2 "; font-size:10px; }
+  .st.done { color:var(--ok); } .st.done::before { content:"\2713  "; }
+  .st.transit { color:var(--blue); }
+  .muted { color:var(--text-secondary); font-size:12px; }
+  .hidden { display:none; }
+  .twocol { display:grid; grid-template-columns:minmax(260px,360px) 1fr; gap:16px; align-items:start; }
+  .form { display:grid; gap:10px; }
+  .form label { display:grid; gap:3px; font-size:12px; color:var(--text-secondary); min-width:0; }
+  .form input, .form select { width:100%; min-width:0; }
+  .form .row { display:grid; grid-template-columns:1fr 70px 80px; gap:8px; }
+  /* label: generic demo layout */
+  #label { width:300px; min-height:450px; background:#fff; color:#111; border:2px solid #111; padding:14px; font-family:Arial,Helvetica,sans-serif; display:grid; gap:10px; align-content:start; margin:auto; }
+  #label .svc { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #111; padding-bottom:8px; }
+  #label .svc b { font-size:22px; }
+  #label .svc span { background:#111; color:#fff; padding:3px 8px; font-weight:700; font-size:13px; }
+  #label .from { font-size:11px; line-height:1.35; }
+  #label .to { font-size:16px; line-height:1.3; font-weight:700; border-top:1px dashed #555; border-bottom:1px dashed #555; padding:10px 0; }
+  #label .meta { display:flex; justify-content:space-between; font-size:11px; }
+  #label svg { width:100%; height:70px; }
+  #label .trk { text-align:center; font-family:monospace; font-size:14px; letter-spacing:2px; }
+  #label .demo { text-align:center; font-size:10px; color:#555; border-top:1px solid #aaa; padding-top:6px; }
+  footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
+  @media print { body * { visibility:hidden; } #label, #label * { visibility:visible; } #label { position:absolute; left:0; top:0; } }
+  main { grid-template-columns:minmax(0,1fr); }
+  .card { overflow-x:auto; }
+  nav.tabs { overflow-x:auto; white-space:nowrap; }
+  @media (max-width:700px) {
+    header { padding-left:14px; padding-right:14px; }
+    main { padding-left:14px; padding-right:14px; }
+    nav.tabs { width:calc(100% - 28px); }
+    table.stack tr:first-child { display:none; }
+    table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; min-width:0; }
+    table.stack tr { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; padding:4px 10px; }
+    table.stack td { display:flex; justify-content:space-between; gap:12px; border:0; padding:4px 0; text-align:right; white-space:normal; }
+    table.stack td::before { content:attr(data-label); color:var(--text-secondary); font-size:12px; text-align:left; flex:none; }
+    table.stack td:empty { display:none; }
+    table.heat th:first-child, table.heat td.label { width:92px; }
+    table.week { min-width:760px; }
+    table.week th.tech { width:84px; }
+    nav.tabs button { padding:9px 8px; font-size:13px; }
+    .stop { grid-template-columns:1fr auto; }
+    .stop .tm { grid-column:1 / -1; }
+    table.skills th, table.skills td { padding:8px 4px; }
+    .bar-row { grid-template-columns:96px 1fr 62px; }
+  }
+
+  section { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+  .grid2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:minmax(0,1fr); } }
+  label.f { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--text-secondary); }
+  select, input[type=text] { font:inherit; font-size:14px; padding:7px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-1); color:var(--text-primary); }
+  .filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:99px; border:1px solid var(--line); font-size:12px; color:var(--text-secondary); }
+  .pill.skip::before { content:"\2715 "; } .pill.ok::before { content:"\2713 "; color:var(--ok); }
+  .btnp { font:inherit; font-size:14px; border:0; background:var(--blue); color:#fff; border-radius:8px; padding:9px 16px; cursor:pointer; }
+  .btnp[disabled] { opacity:.45; cursor:default; }
+  .btng { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:8px; padding:7px 12px; cursor:pointer; }
+  .mail { border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:var(--surface-0); }
+  .mail .subj { font-weight:600; margin-bottom:8px; } .mail pre { white-space:pre-wrap; font:inherit; margin:0; }
+  .stat { background:none; border:0; padding:0; display:flex; gap:10px; flex-wrap:wrap; margin:10px 0; } .stat div { border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-width:110px; flex:1 1 110px; }
+  .stat b { display:block; margin:0; font-size:20px; font-variant-numeric:tabular-nums; } .stat span { font-size:12px; color:var(--text-secondary); }
+  .bar { height:10px; border-radius:5px; background:var(--line); overflow:hidden; } .bar i { display:block; height:100%; background:var(--blue); }
+  .checks { list-style:none; padding:0; margin:0; } .checks li { padding:6px 0; border-bottom:1px solid var(--line); display:flex; gap:8px; }
+  .checks li:last-child { border:0; } .hidden { display:none !important; }
+  tr.skiprow td { color:var(--text-secondary); text-decoration:line-through; }
+  .note2 { color:var(--text-secondary); font-size:12px; margin:6px 0 0; }
+</style>
+</head>
+<body>
+<div style="background:#1b64be;color:#fff;font:13px system-ui,sans-serif;padding:8px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Live demo &middot; runs in your browser on made-up sample data &middot; nothing is saved or sent</span><a style="color:#fff" href="../../">&larr; Back to portfolio</a></div>
+<header><div><h1>Campaign Desk</h1><div class="sub">Kestrel Bay Systems (fictional) &middot; synthetic demo data &middot; as of <span id="asof"></span></div></div>
+<span class="badge">Demo build &mdash; nothing is emailed</span></header>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-t="audience" aria-selected="true">&#128101; 1 Audience</button>
+  <button role="tab" data-t="message" aria-selected="false">&#9993;&#65039; 2 Message</button>
+  <button role="tab" data-t="send" aria-selected="false">&#128640; 3 Send</button>
+  <button role="tab" data-t="results" aria-selected="false">&#128200; 4 Results</button>
+</nav>
+<main>
+
+<section id="p-audience">
+  <div class="card"><h2>Who is this campaign for?</h2>
+    <div class="filters">
+      <label class="f">Product<select id="f-prod"></select></label>
+      <label class="f">Billing<select id="f-bill"><option value="">Any</option><option>Yearly</option><option>Quarterly</option></select></label>
+      <label class="f">Renews within<select id="f-ren"><option value="">Any time</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></label>
+      <label class="f">Last service<select id="f-svc"><option value="">Any</option><option value="180">Over 6 months ago</option><option value="365">Over 12 months ago</option></select></label>
+      <label class="f">Client type<select id="f-type"><option value="">All</option><option>Commercial</option><option>Residential</option></select></label>
+    </div>
+    <div class="stat" id="aud-stat"></div>
+    <p class="note2">Clients without an email address or who have opted out are skipped automatically. Untick a row to leave someone out by hand.</p>
+  </div>
+  <div class="card"><h2>Matching clients</h2><div style="overflow-x:auto"><table class="t stack" id="aud-table"></table></div>
+    <p style="margin:12px 0 0"><button class="btnp" id="to-msg">Next: write the message</button></p></div>
+</section>
+
+<section id="p-message" class="hidden">
+  <div class="grid2">
+    <div class="card"><h2>Choose a template</h2>
+      <div id="tpl-list" style="display:grid;gap:8px"></div>
+      <p class="note2">Fields in curly brackets are filled in per client when the email is built.</p></div>
+    <div class="card"><h2>Preview for <select id="pv-client" style="max-width:100%"></select></h2>
+      <div class="mail"><div class="subj" id="pv-subj"></div><pre id="pv-body"></pre></div>
+      <p style="margin:12px 0 0"><button class="btnp" id="to-send">Next: check and send</button></p></div>
+  </div>
+</section>
+
+<section id="p-send" class="hidden">
+  <div class="grid2">
+    <div class="card"><h2>Pre-send checks</h2><ul class="checks" id="checks"></ul></div>
+    <div class="card"><h2>Send</h2><div id="send-box"></div></div>
+  </div>
+</section>
+
+<section id="p-results" class="hidden">
+  <div class="card"><h2>Campaign results</h2><div id="res-top"></div><div style="overflow-x:auto"><table class="t stack" id="res-table"></table></div></div>
+  <div class="card" id="res-detail"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const money = n => "$" + n.toFixed(2);
+const fmtD = s => new Date(s + "T00:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+const days = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);
+let S, tab = "audience", tplId = "T1", off = new Set(), mine = null, shown = null;
+
+function skipReason(c) { return !c.email ? "No email on file" : c.opted_out === "Yes" ? "Opted out" : ""; }
+function audience() {
+  const p = $("f-prod").value, b = $("f-bill").value, r = $("f-ren").value, v = $("f-svc").value, t = $("f-type").value;
+  return S.clients.filter(c => (!p || c.product === p) && (!b || c.billing === b) && (!t || c.type === t) &&
+    (!r || (days(c.renewal, S.today) >= 0 && days(c.renewal, S.today) <= +r)) && (!v || days(S.today, c.last_service) > +v));
+}
+function recipients() { return audience().filter(c => !skipReason(c) && !off.has(c.code)); }
+
+function renderAudience() {
+  const a = audience(), rec = recipients(), skipped = a.filter(c => skipReason(c)).length;
+  $("aud-stat").innerHTML = `<div><b>${a.length}</b><span>match the filters</span></div><div><b>${rec.length}</b><span>will receive it</span></div>` +
+    `<div><b>${skipped}</b><span>skipped automatically</span></div><div><b>${money(rec.reduce((n, c) => n + c.price_inc_gst, 0))}</b><span>subscription value reached</span></div>`;
+  $("aud-table").innerHTML = "<tr><th></th><th>Client</th><th>Product</th><th>Billing</th><th>Renews</th><th>Last service</th><th>Status</th></tr>" +
+    a.map(c => { const sk = skipReason(c), on = !sk && !off.has(c.code);
+      return `<tr class="${sk ? "skiprow" : ""}"><td data-label="Include"><input type="checkbox" data-c="${c.code}" ${on ? "checked" : ""} ${sk ? "disabled" : ""} aria-label="Include ${c.business}"></td>` +
+        `<td data-label="Client">${c.business}</td><td data-label="Product">${c.product}</td><td data-label="Billing">${c.billing}</td><td data-label="Renews">${fmtD(c.renewal)}</td>` +
+        `<td data-label="Last service">${fmtD(c.last_service)}</td><td data-label="Status">${sk ? `<span class="pill skip">${sk}</span>` : on ? '<span class="pill ok">Will receive</span>' : '<span class="pill skip">Left out</span>'}</td></tr>`; }).join("") ||
+    '<tr><td>No clients match. Loosen a filter.</td></tr>';
+  $("aud-table").querySelectorAll("input[type=checkbox]").forEach(x => x.onchange = () => { x.checked ? off.delete(x.dataset.c) : off.add(x.dataset.c); renderAudience(); });
+  $("to-msg").disabled = rec.length === 0;
+}
+
+function fill(txt, c) {
+  const link = "https://pay.example.test/c/" + c.code;
+  const map = { first_name: c.first_name, business: c.business, product: c.product, amount: money(c.price_inc_gst),
+    quarterly: money(c.price_inc_gst / 4), renewal: fmtD(c.renewal), link };
+  return txt.replace(/\{(\w+)\}/g, (m, k) => map[k] ?? m);
+}
+function renderMessage() {
+  const rec = recipients();
+  $("tpl-list").innerHTML = S.templates.map(t => `<label style="border:1px solid ${t.id === tplId ? "var(--blue)" : "var(--line)"};border-radius:8px;padding:10px 12px;cursor:pointer;display:block">` +
+    `<input type="radio" name="tpl" value="${t.id}" ${t.id === tplId ? "checked" : ""}> <b>${t.name}</b><div class="note2">${t.subject}</div></label>`).join("");
+  $("tpl-list").querySelectorAll("input").forEach(x => x.onchange = () => { tplId = x.value; renderMessage(); });
+  const cur = $("pv-client").value;
+  $("pv-client").innerHTML = rec.slice(0, 15).map(c => `<option value="${c.code}" ${c.code === cur ? "selected" : ""}>${c.business}</option>`).join("");
+  const c = rec.find(x => x.code === $("pv-client").value) || rec[0], t = S.templates.find(x => x.id === tplId);
+  if (!c) { $("pv-subj").textContent = "No recipients. Go back to Audience."; $("pv-body").textContent = ""; return; }
+  $("pv-subj").textContent = "Subject: " + fill(t.subject, c); $("pv-body").textContent = fill(t.body, c);
+  $("pv-client").onchange = renderMessage;
+}
+
+function renderSend() {
+  const a = audience(), rec = recipients(), t = S.templates.find(x => x.id === tplId);
+  const recent = new Set(S.outreach.filter(o => days(S.today, o.sent) <= 30).map(o => o.code));
+  const dup = rec.filter(c => recent.has(c.code)).length, sk = a.filter(c => skipReason(c)).length;
+  const items = [
+    [rec.length > 0, `${rec.length} recipients selected`],
+    [true, `Template: ${t.name}`],
+    [true, `${sk} skipped automatically (no email or opted out)`],
+    [dup === 0, dup ? `${dup} were already emailed in the last 30 days. Consider leaving them out.` : "Nobody here was emailed in the last 30 days"],
+    [!/\{\w+\}/.test(rec.length ? fill(t.subject + t.body, rec[0]) : ""), "All merge fields filled in"]];
+  $("checks").innerHTML = items.map(([ok, txt]) => `<li><span class="pill ${ok ? "ok" : "skip"}">${ok ? "Pass" : "Review"}</span><span>${txt}</span></li>`).join("");
+  $("send-box").innerHTML = mine ? `<p>Simulated send complete: <b>${mine.n}</b> emails queued. Nothing was actually sent.</p><p><button class="btnp" id="go-res">See results</button></p>` :
+    `<p>This sends nothing. It records a campaign so you can see how results tracking works.</p><p><button class="btnp" id="do-send" ${rec.length ? "" : "disabled"}>Send to ${rec.length} clients (simulated)</button></p>`;
+  if ($("do-send")) $("do-send").onclick = () => {
+    mine = { id: "C4", name: "Your campaign: " + t.name, template: t.id, sent: S.today, codes: rec.map(c => c.code), n: rec.length, ff: false }; shown = "C4"; tab = "send"; render(); };
+  if ($("go-res")) $("go-res").onclick = () => { tab = "results"; render(); };
+}
+
+function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return ((h >>> 0) % 1000) / 1000; }
+function campaigns() {
+  const map = {};
+  S.outreach.forEach(o => { (map[o.campaign_id] ||= { id: o.campaign_id, name: o.campaign, template: o.template, sent: o.sent, rows: [] }).rows.push(o); });
+  const list = Object.values(map);
+  if (mine) list.push({ id: mine.id, name: mine.name, template: mine.template, sent: mine.sent, mine: true, rows: mine.codes.map(code => {
+    if (!mine.ff) return { code, opened: "-", clicked: "-", outcome: "" };
+    const h = hash(code + mine.template), op = h < 0.62, cl = op && hash(code + "c") < 0.45;
+    return { code, opened: op ? "Yes" : "No", clicked: cl ? "Yes" : "No", outcome: cl && hash(code + "p") < 0.55 ? (mine.template === "T3" ? "Booked" : "Paid") : "" }; }) });
+  return list;
+}
+const rate = (n, d) => d ? Math.round(100 * n / d) + "%" : "-";
+function renderResults() {
+  const list = campaigns();
+  $("res-top").innerHTML = `<p class="note2">Past campaigns are sample data. Send one from step 3 and it appears here. Use <b>Fast-forward 3 days</b> to see its results come in.</p>`;
+  $("res-table").innerHTML = "<tr><th>Campaign</th><th>Sent</th><th>Emails</th><th>Opened</th><th>Clicked</th><th>Converted</th><th></th></tr>" +
+    list.map(c => { const n = c.rows.length, o = c.rows.filter(r => r.opened === "Yes").length, k = c.rows.filter(r => r.clicked === "Yes").length, p = c.rows.filter(r => r.outcome).length;
+      return `<tr><td data-label="Campaign"><b>${c.name}</b></td><td data-label="Sent">${fmtD(c.sent)}</td><td data-label="Emails" class="num">${n}</td>` +
+        `<td data-label="Opened" class="num">${c.mine && !mine.ff ? "-" : rate(o, n)}</td><td data-label="Clicked" class="num">${c.mine && !mine.ff ? "-" : rate(k, n)}</td>` +
+        `<td data-label="Converted" class="num">${c.mine && !mine.ff ? "-" : rate(p, n)}</td><td><button class="btng" data-id="${c.id}">Details</button>` +
+        `${c.mine && !mine.ff ? ' <button class="btng" id="ff">Fast-forward 3 days</button>' : ""}</td></tr>`; }).join("");
+  $("res-table").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => { shown = b.dataset.id; renderResults(); });
+  if ($("ff")) $("ff").onclick = () => { mine.ff = true; renderResults(); };
+  const c = list.find(x => x.id === shown) || list[0], n = c.rows.length, hidden = c.mine && !mine.ff;
+  const cnt = k => c.rows.filter(r => r[k] === "Yes").length, conv = c.rows.filter(r => r.outcome).length;
+  const steps = [["Sent", n], ["Opened", cnt("opened")], ["Clicked", cnt("clicked")], ["Converted", conv]];
+  const follow = c.rows.filter(r => r.opened === "Yes" && r.clicked === "Yes" && !r.outcome).map(r => S.clients.find(x => x.code === r.code)).filter(Boolean);
+  $("res-detail").innerHTML = `<h2>${c.name}</h2>` + (hidden ? '<p class="note2">Results arrive over the next few days. Tap Fast-forward 3 days above.</p>' :
+    steps.map(([l, v]) => `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${l}</span><span>${v} (${rate(v, n)})</span></div><div class="bar"><i style="width:${n ? 100 * v / n : 0}%"></i></div></div>`).join("") +
+    `<h2 style="margin-top:16px">Follow up: clicked but did not convert (${follow.length})</h2>` +
+    (follow.length ? `<ul class="checks">${follow.slice(0, 8).map(f => `<li><b>${f.business}</b><span class="note2">${f.product}, renews ${fmtD(f.renewal)}</span></li>`).join("")}</ul>` : '<p class="note2">Nobody to chase.</p>'));
+}
+
+function render() {
+  ["audience", "message", "send", "results"].forEach(t => $("p-" + t).classList.toggle("hidden", t !== tab));
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
+  ({ audience: renderAudience, message: renderMessage, send: renderSend, results: renderResults })[tab]();
+}
+function go(t) { tab = t; history.replaceState(null, "", "#" + t); render(); }
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.t));
+$("to-msg").onclick = () => go("message"); $("to-send").onclick = () => go("send");
+fetch("data.json").then(r => r.json()).then(d => {
+  S = d; { const h = location.hash.slice(1); if (["audience", "message", "send", "results"].includes(h)) tab = h; }
+  $("asof").textContent = fmtD(S.today);
+  $("f-prod").innerHTML = '<option value="">All products</option>' + [...new Set(S.clients.map(c => c.product))].map(p => `<option>${p}</option>`).join("");
+  ["f-prod", "f-bill", "f-ren", "f-svc", "f-type"].forEach(id => $(id).onchange = () => { off.clear(); renderAudience(); });
+  $("f-bill").value = "Yearly"; $("f-ren").value = "90";
+  render();
+});
+</script>
+</body>
+</html>

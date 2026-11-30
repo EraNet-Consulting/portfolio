@@ -24,6 +24,7 @@ APPS = {
     "management-dashboard": "summarise",
     "dispatch-desk": "build",
     "parcel-desk": "build",
+    "campaign-desk": "build",
 }
 
 BANNER = ('<div style="background:#1b64be;color:#fff;font:13px system-ui,sans-serif;padding:8px 16px;display:flex;'

@@ -320,7 +320,71 @@ def write_more_xlsx():
     _write_sheet(wb, "Deliveries", make_deliveries(sites), ["id", "supplier", "item", "job_ref", "client", "ordered", "expected", "status", "tracking"], first=True)
     _write_sheet(wb, "Returns", make_returns(sites), ["id", "item", "client", "supplier", "reason", "status", "opened", "updated", "value"])
     wb.save(OUT / "demo_parcels.xlsx")
-    print("wrote demo_jobs.xlsx, demo_schedule.xlsx (+Skills, Clients), demo_parcels.xlsx")
+    clients = make_campaign_clients(sites)
+    wb = Workbook()
+    _write_sheet(wb, "Clients", clients, ["code", "business", "first_name", "type", "product", "price_inc_gst", "billing", "renewal", "last_service", "email", "opted_out"], first=True)
+    _write_sheet(wb, "Templates", CAMPAIGN_TEMPLATES, ["id", "name", "subject", "body"])
+    _write_sheet(wb, "Outreach", make_campaign_outreach(clients), ["campaign_id", "campaign", "template", "sent", "code", "opened", "clicked", "outcome"])
+    wb.save(OUT / "demo_campaigns.xlsx")
+    print("wrote demo_jobs.xlsx, demo_schedule.xlsx (+Skills, Clients), demo_parcels.xlsx, demo_campaigns.xlsx")
+
+
+# ---- campaign desk -------------------------------------------------------
+CAMPAIGN_PRODUCTS = [("Security Monitoring Subscription", 396.0), ("Push Notifications Subscription", 118.8),
+                     ("Cloud Access Subscription", 79.2), ("Annual Service Agreement", 330.0), ("Dynamic DNS Subscription", 39.6)]
+FIRST_NAMES = ["Alex", "Jordan", "Sam", "Casey", "Morgan", "Riley", "Taylor", "Jamie", "Robin", "Drew", "Kai", "Quinn"]
+CAMPAIGN_TEMPLATES = [
+    {"id": "T1", "name": "Switch to quarterly card payments", "subject": "Your {product} is moving to easy quarterly payments",
+     "body": "Hi {first_name},\n\nWe are making {product} simpler for {business}. Instead of one invoice each year, you can now pay "
+             "{quarterly} per quarter by card, with nothing to chase.\n\nSet it up in two minutes here: {link}\n\n"
+             "Your next renewal date is {renewal}. If you would rather keep things as they are, just reply and we will leave it alone.\n\n"
+             "Kind regards,\nThe Kestrel Bay Systems service team"},
+    {"id": "T2", "name": "Renewal reminder", "subject": "{product} for {business} renews on {renewal}",
+     "body": "Hi {first_name},\n\nA quick heads-up that {product} for {business} renews on {renewal} ({amount} including GST).\n\n"
+             "You can confirm and pay online here: {link}\n\nIf anything has changed at your site, reply to this email and we will update the plan.\n\n"
+             "Kind regards,\nThe Kestrel Bay Systems service team"},
+    {"id": "T3", "name": "Service check offer", "subject": "Time for a system check at {business}?",
+     "body": "Hi {first_name},\n\nIt has been a while since we last visited {business}. A short check now can catch small problems "
+             "(failing batteries, drifting cameras, weak WiFi) before they cause an outage.\n\nReply to this email or book a visit here: {link}\n\n"
+             "Kind regards,\nThe Kestrel Bay Systems service team"},
+]
+CAMPAIGN_HISTORY = [("C1", "Quarterly switch: wave 1", "T1", datetime(2026, 9, 14)), ("C2", "Renewal reminders: October", "T2", datetime(2026, 10, 5)),
+                    ("C3", "Autumn service checks", "T3", datetime(2026, 10, 26))]
+
+
+def make_campaign_clients(sites):
+    rnd = random.Random(SEED + 6)
+    rows = []
+    for i in range(60):
+        base = sites[i % len(sites)]
+        name = base["name"] if i < len(sites) else f"{rnd.choice(['North', 'South', 'Bay', 'Hill', 'River', 'Park'])}side {rnd.choice(['Dental', 'Cafe', 'Storage', 'Clinic', 'Offices', 'Motors'])}"
+        prod, price = rnd.choice(CAMPAIGN_PRODUCTS)
+        first = rnd.choice(FIRST_NAMES)
+        rows.append({
+            "code": f"CL{i + 1:03d}", "business": name, "first_name": first,
+            "type": rnd.choices(["Commercial", "Residential"], [65, 35])[0], "product": prod,
+            "price_inc_gst": price, "billing": rnd.choices(["Yearly", "Quarterly"], [70, 30])[0],
+            "renewal": (NOW + timedelta(days=rnd.randint(-10, 200))).strftime("%Y-%m-%d"),
+            "last_service": (NOW - timedelta(days=rnd.randint(20, 700))).strftime("%Y-%m-%d"),
+            "email": None if rnd.random() < 0.07 else f"{first.lower()}{i + 1}@example.test",
+            "opted_out": "Yes" if rnd.random() < 0.06 else "No"})
+    return rows
+
+
+def make_campaign_outreach(clients):
+    rnd = random.Random(SEED + 7)
+    rows = []
+    for cid, cname, tid, sent in CAMPAIGN_HISTORY:
+        for c in rnd.sample(clients, rnd.randint(18, 26)):
+            if c["opted_out"] == "Yes" or not c["email"]:
+                continue
+            opened = rnd.random() < 0.62
+            clicked = opened and rnd.random() < 0.45
+            paid = clicked and rnd.random() < (0.55 if tid != "T3" else 0.3)
+            rows.append({"campaign_id": cid, "campaign": cname, "template": tid, "sent": sent.strftime("%Y-%m-%d"), "code": c["code"],
+                         "opened": "Yes" if opened else "No", "clicked": "Yes" if clicked else "No",
+                         "outcome": ("Paid" if paid and tid != "T3" else "Booked" if paid else "") })
+    return rows
 
 
 _SITES = None
