@@ -1,5 +1,7 @@
 # Operations tooling portfolio
 
+Built with [Claude Code](https://claude.com/claude-code): I define the problem and what done looks like, Claude Code writes the implementation, and I test it against real work.
+
 Small internal-tool demos for service and operations teams. Everything here runs on
 **synthetic sample data** for a fictional company ("Kestrel Bay Systems").
 
