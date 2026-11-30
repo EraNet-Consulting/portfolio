@@ -201,7 +201,7 @@ function tone(c) { const m = monthsAgo(c.last_job, S.today); return m <= 30 ? "O
 function draft(c) {
   const m = monthsAgo(c.last_job, S.today);
   let t = m <= 30 ? `It's been a while since we ${c.job}, and we wanted to check everything is still running smoothly.`
-                  : `It's been a long while since we ${c.job}, and we'd love to make sure everything is still performing at its best.`;
+                  : `It's been a while since we ${c.job}, and we'd love to make sure everything is still performing at its best.`;
   if (c.jobs >= 3) t += " We've actually worked on your property a few times, so we know your setup well.";
   return t;
 }
