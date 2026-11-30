@@ -15,13 +15,17 @@
   a { color:var(--accent); }
   .wrap { max-width:960px; margin:auto; padding:0 24px; }
   nav { display:flex; justify-content:space-between; padding:20px 0; font-size:14px; }
-  nav a { text-decoration:none; margin-left:18px; color:var(--muted); }
+  nav a { white-space:nowrap; text-decoration:none; margin-left:18px; color:var(--muted); }
   nav a:first-child { margin:0; color:var(--text); font-weight:600; }
   .hero { padding:56px 0 40px; }
   .hero h1 { font-size:clamp(30px,5vw,46px); line-height:1.15; margin:0 0 16px; letter-spacing:-.02em; }
   .hero p { font-size:18px; color:var(--muted); max-width:640px; margin:0 0 24px; }
   .hero p.cc { font-size:15px; max-width:640px; border-left:3px solid var(--accent); padding-left:12px; margin:0 0 22px; }
   .btn { display:inline-block; padding:10px 18px; border-radius:8px; background:var(--accent); color:#fff; text-decoration:none; font-size:15px; margin-right:10px; }
+  .jump { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 14px; font-size:14px; }
+  .jump span { color:var(--text-secondary); }
+  .jump a { padding:6px 12px; border:1px solid var(--line); border-radius:999px; color:var(--text); text-decoration:none; }
+  .jump a:hover { border-color:var(--accent); }
   .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
   h2 { font-size:24px; margin:56px 0 8px; letter-spacing:-.01em; }
   .lead { color:var(--muted); margin:0 0 24px; }
@@ -50,6 +54,8 @@
     <p>Internal dashboards and automation for service and operations teams: less spreadsheet shuffling, fewer things falling through the cracks. Every project below has a live demo that opens right in your browser, on a phone or a computer, using made-up sample data.</p>
     <p class="cc">Most of what I build is made in <b>Claude Code</b>. I define the problem and what &ldquo;done&rdquo; looks like, Claude Code writes the implementation, and I test it against real work. <a href="#claude-code">How that works</a></p>
     <a class="btn" href="#work">See the work</a><a class="btn ghost" href="#contact">Get in touch</a>
+    <div class="jump" style="margin-top:22px"><span>Try a demo now:</span><a href="demos/dispatch-desk/#newjob">&#129517; New Job</a><a href="demos/dispatch-desk/#skills">&#127919; Skills</a><a href="demos/dispatch-desk/#calendar">&#128197; Calendar</a><a href="demos/parcel-desk/#deliveries">&#128230; Deliveries</a><a href="demos/parcel-desk/#returns">&#8617;&#65039; Returns</a><a href="demos/parcel-desk/#label">&#128238; Postage Label</a><a href="demos/site-health/">Site health</a><a href="demos/management-dashboard/">Management</a></div>
+    
   </header>
 
   <h2 id="work">Selected work</h2>
@@ -115,6 +121,7 @@
         <dt>Data</dt><dd>Reads a schedule workbook with Schedule, Skills and Clients sheets. Changes stay in the browser, so the demo can't be broken.</dd>
         <dt>Try this</dt><dd>Open <b>New Job</b>, pick CCTV, tap <b>Find best technician</b>, then <b>Book</b>. Then look at <b>Today</b> and <b>Calendar</b>. On <b>Skills</b>, tap a cell to change a level.</dd>
       </dl>
+      <div class="jump"><span>Jump straight to:</span><a href="demos/dispatch-desk/#newjob">&#129517; New Job</a><a href="demos/dispatch-desk/#skills">&#127919; Skills</a><a href="demos/dispatch-desk/#today">&#9728;&#65039; Today</a><a href="demos/dispatch-desk/#calendar">&#128197; Calendar</a></div>
       <a class="btn" href="demos/dispatch-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
     </div>
   </article>
@@ -131,6 +138,7 @@
         <dt>Data</dt><dd>Reads a workbook with Deliveries and Returns sheets. All suppliers, items, tracking numbers and addresses are invented.</dd>
         <dt>Try this</dt><dd>On <b>Returns</b>, tap <b>Create label</b> and the <b>Postage Label</b> tab opens pre-filled. Try <b>Advance</b> on a return, or <b>Mark received</b> on a delivery.</dd>
       </dl>
+      <div class="jump"><span>Jump straight to:</span><a href="demos/parcel-desk/#deliveries">&#128230; Deliveries</a><a href="demos/parcel-desk/#returns">&#8617;&#65039; Returns</a><a href="demos/parcel-desk/#label">&#128238; Postage Label</a></div>
       <a class="btn" href="demos/parcel-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
     </div>
   </article>

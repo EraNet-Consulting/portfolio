@@ -239,7 +239,7 @@ function render() {
   if (tab === "returns") renderReturns();
   if (tab === "label") renderLabel();
 }
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, "", "#" + tab); render(); });
 document.querySelectorAll("#dtools .chip").forEach(b => b.onclick = () => { dFilter = b.dataset.f;
   document.querySelectorAll("#dtools .chip").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
 document.querySelectorAll("#rtools .chip").forEach(b => b.onclick = () => { rFilter = b.dataset.f;
@@ -247,7 +247,7 @@ document.querySelectorAll("#rtools .chip").forEach(b => b.onclick = () => { rFil
 $("dq").oninput = render;
 ["l-name","l-street","l-suburb","l-state","l-pc","l-kg","l-svc","l-ref"].forEach(id => $(id).oninput = renderLabel);
 $("l-print").onclick = () => window.print();
-fetch("data.json").then(r => r.json()).then(d => { S = d; $("asof").textContent = fmtDate(S.as_of) + " " + S.as_of.slice(0,4); render(); });
+fetch("data.json").then(r => r.json()).then(d => { S = d; { const h = location.hash.slice(1); if (['deliveries', 'returns', 'label'].includes(h)) tab = h; } $("asof").textContent = fmtDate(S.as_of) + " " + S.as_of.slice(0,4); render(); });
 </script>
 </body>
 </html>

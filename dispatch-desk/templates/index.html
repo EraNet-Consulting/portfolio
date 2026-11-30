@@ -328,9 +328,9 @@ function render() {
   if (tab === "calendar") renderCalendar();
   if (tab === "skills") renderSkills();
 }
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, "", "#" + tab); render(); });
 fetch("/api/data").then(r => r.json()).then(d => {
-  S = d;
+  S = d; { const h = location.hash.slice(1); if (['newjob', 'skills', 'today', 'calendar'].includes(h)) tab = h; }
   $("nj-client").innerHTML = S.clients.map(c => `<option>${c.name}</option>`).join("");
   $("nj-skill").innerHTML = ["General", ...S.skill_list].map(s => `<option>${s}</option>`).join("");
   $("nj-day").innerHTML = '<option value="any">Any day from today</option>' + openDays().map(x => `<option value="${x}">${dayLabel(x)}</option>`).join("");
