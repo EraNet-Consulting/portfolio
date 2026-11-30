@@ -88,6 +88,18 @@
     table.skills th, table.skills td { padding:8px 4px; }
     .bar-row { grid-template-columns:96px 1fr 62px; }
   }
+
+  .pill { font-size:11px; font-weight:700; border-radius:99px; padding:2px 9px; border:1px solid var(--line); white-space:nowrap; display:inline-block; }
+  .pill.prog { color:var(--blue); } .pill.late { color:var(--bad); } .pill.late::before { content:"\25B2 "; font-size:9px; } .pill.done { color:var(--ok); } .pill.done::before { content:"\2713 "; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .modal.hidden { display:none; }
+  .modal .box { background:var(--surface-1); border-radius:12px; padding:18px 20px; max-width:460px; width:100%; }
+  .modal h3 { margin:0 0 8px; font-size:16px; }
+  pre.cmt { background:var(--surface-0,#f3f3f3); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:13px/1.5 ui-monospace,Menlo,monospace; white-space:pre-wrap; word-break:break-word; margin:10px 0; }
+  /* 100 x 150 mm thermal label */
+  #label { width:378px; height:567px; min-height:0; padding:16px; box-sizing:border-box; }
+  @page { size:100mm 150mm; margin:0; }
+  @media print { #label { width:100mm; height:150mm; border:0; padding:5mm; } }
 </style>
 </head>
 <body>
@@ -135,7 +147,7 @@
   <section id="p-label" class="hidden">
     <div class="twocol">
       <div class="card form">
-        <div class="muted">Fill in the details, or use &ldquo;Create label&rdquo; on a return to pre-fill the supplier.</div>
+        <div class="muted">Fill in the details, or use use &ldquo;Create label&rdquo; on a returnldquo;Return labeluse &ldquo;Create label&rdquo; on a returnrdquo; on a return to pre-fill the supplier.</div>
         <label>Recipient <input id="l-name" value="Returns Dept, Alder Distribution"></label>
         <label>Street <input id="l-street" value="Unit 4, 18 Sample Rd"></label>
         <div class="row"><label>Suburb <input id="l-suburb" value="Eastvale"></label><label>State <input id="l-state" value="VIC"></label><label>Postcode <input id="l-pc" value="9999"></label></div>
@@ -148,7 +160,8 @@
     </div>
   </section>
 </main>
-<footer>Sample data is generated and entirely fictional. Not a real carrier label. Source: data/demo_parcels.xlsx</footer>
+<div class="modal hidden" id="modal"><div class="box" id="mbox"></div></div>
+<footer>Sample data is generated and entirely fictional. Not a real carrier label (100 x 150 mm thermal layout). Source: data/demo_parcels.xlsx</footer>
 <script>
 function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
 const $ = id => document.getElementById(id);
@@ -161,6 +174,28 @@ const RETURN_FLOW = ["Requested", "Approved", "Sent to supplier", "Credit receiv
 const isLate = d => d.status !== "Delivered" && d.expected < S.as_of;
 const closed = r => r.status === "Credit received" || r.status === "Rejected";
 const needsChase = r => !closed(r) && age(r.updated, S.as_of) > 14;
+
+
+const addrOf = c => { const h = [...c].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 997, 7), subs = ["Northfield","Eastvale","Port Alder","Westmoor","Southbrook","Midhaven"];
+  return `${10 + h % 80} Sample St, ${subs[h % 6]} VIC 9999`; };
+const poOf = x => "PO" + x.id.slice(1);
+function commentOf(x) {                          // blank fields are left out, same as the real comment
+  return [["Delivery from", x.supplier], ["Goods", x.item], ["For", x.client], ["PO", poOf(x)], ["JN", x.job_ref], ["Address", addrOf(x.client)]]
+    .filter(([, v]) => v).map(([k, v]) => k + ": " + v).join("\n");
+}
+function showComment(x) {
+  $("mbox").innerHTML = `<h3>Delivery comment</h3><div class="muted">Paste this into the job so the technician knows what is arriving and where.</div>
+    <pre class="cmt" id="cmt">${esc(commentOf(x))}</pre>
+    <button class="go" id="mcopy">Copy</button> <button class="alt" id="mlbl">Label</button> <button class="alt" id="mjn">Open ${x.job_ref}</button> <button class="alt" id="mclose">Close</button><div class="muted" id="mnote" style="margin-top:8px"></div>`;
+  $("modal").classList.remove("hidden");
+  $("mclose").onclick = () => $("modal").classList.add("hidden");
+  $("mcopy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(commentOf(x)).catch(() => {}); $("mnote").textContent = "Copied."; };
+  $("mjn").onclick = () => { $("mnote").textContent = "Demo: this would open job " + x.job_ref + " in the job system."; };
+  $("mlbl").onclick = () => { const a = addrOf(x.client).match(/^(.*), (.*) (VIC) (\d+)$/);
+    $("l-name").value = x.client; $("l-street").value = a[1]; $("l-suburb").value = a[2]; $("l-state").value = a[3]; $("l-pc").value = a[4]; $("l-ref").value = x.job_ref;
+    $("modal").classList.add("hidden"); tab = "label"; history.replaceState(null, "", "#label"); render(); };
+}
+$("modal").onclick = e => { if (e.target === $("modal")) $("modal").classList.add("hidden"); };
 
 function strip() {
   $("strip").classList.toggle("hidden", tab === "label");
@@ -184,14 +219,18 @@ function renderDeliveries() {
   const rows = S.deliveries.filter(x => (dFilter === "all" || (dFilter === "late" ? isLate(x) : dFilter === "done" ? x.status === "Delivered" : x.status !== "Delivered"))
       && (!q || [x.supplier, x.item, x.client, x.tracking, x.job_ref].join(" ").toLowerCase().includes(q)))
     .sort((a,b) => (a.status === "Delivered") - (b.status === "Delivered") || a.expected.localeCompare(b.expected));
-  $("dtable").innerHTML = "<tr><th>Ref</th><th>Item</th><th>Supplier</th><th>For</th><th>Expected</th><th>Status</th><th>Tracking</th><th></th></tr>" +
-    (rows.length ? rows.map(x => { const late = isLate(x);
-      const cls = x.status === "Delivered" ? "done" : late ? "late" : "transit";
+  $("dtable").innerHTML = "<tr><th>Ref</th><th>Item</th><th>Supplier</th><th>For</th><th>Status</th><th>Tracking</th><th></th></tr>" +
+    (rows.length ? rows.map(x => { const late = isLate(x), done = x.status === "Delivered";
       return `<tr><td>${x.id}</td><td>${x.item}</td><td>${x.supplier}</td><td>${x.client}<div class="muted">${x.job_ref}</div></td>
-        <td>${fmtDate(x.expected)}</td><td><span class="st ${cls}">${late ? age(x.expected, S.as_of) + "d late &middot; " : ""}${x.status}</span></td>
-        <td class="muted">${x.tracking}</td><td>${x.status !== "Delivered" ? `<button class="alt sm" data-id="${x.id}">Mark received</button>` : ""}</td></tr>`; }).join("")
-      : '<tr><td colspan="8" class="muted">Nothing matches.</td></tr>');
+        <td><span class="pill ${done ? "done" : late ? "late" : "prog"}">${done ? "Delivered" : late ? age(x.expected, S.as_of) + "d late" : "In progress"}</span>
+          <div class="muted">Ordered ${fmtDate(x.ordered)} &middot; ${age(x.ordered, S.as_of)} days ago</div></td>
+        <td class="muted">${x.tracking}</td><td style="white-space:nowrap"><button class="alt sm" data-cm="${x.id}">Comment</button> <button class="alt sm" data-lb="${x.id}">Label</button> <button class="alt sm" data-jn="${x.job_ref}">Open JN</button>
+          ${done ? "" : `<button class="alt sm" data-id="${x.id}">Mark received</button>`}</td></tr>`; }).join("")
+      : '<tr><td colspan="7" class="muted">Nothing matches.</td></tr>');
   label($("dtable"));
+  $("dtable").querySelectorAll("[data-cm]").forEach(b => b.onclick = () => showComment(S.deliveries.find(x => x.id === b.dataset.cm)));
+  $("dtable").querySelectorAll("[data-lb]").forEach(b => b.onclick = () => { showComment(S.deliveries.find(x => x.id === b.dataset.lb)); $("mlbl").click(); });
+  $("dtable").querySelectorAll("[data-jn]").forEach(b => b.onclick = () => { showComment(S.deliveries.find(x => x.job_ref === b.dataset.jn)); $("mjn").click(); });
   $("dtable").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => { S.deliveries.find(x => x.id === b.dataset.id).status = "Delivered"; render(); });
 }
 
@@ -205,7 +244,7 @@ function renderReturns() {
       return `<tr><td>${x.id}</td><td>${x.item}</td><td>${x.client}</td><td>${x.supplier}</td><td>${x.reason}</td>
         <td><span class="st ${cls}">${chase ? "Chase &middot; " : ""}${x.status}</span><div class="muted">updated ${fmtDate(x.updated)}</div></td>
         <td class="num">${aud(x.value)}</td><td class="num">${age(x.opened, S.as_of)}</td>
-        <td style="white-space:nowrap">${i >= 0 && i < 3 ? `<button class="alt sm" data-adv="${x.id}">Advance</button> ` : ""}${!closed(x) ? `<button class="alt sm" data-lbl="${x.id}">Create label</button>` : ""}</td></tr>`; }).join("")
+        <td style="white-space:nowrap">${i >= 0 && i < 3 ? `<button class="alt sm" data-adv="${x.id}">Advance</button> ` : ""}${!closed(x) ? `<button class="alt sm" data-lbl="${x.id}">Return label</button>` : ""}</td></tr>`; }).join("")
       : '<tr><td colspan="9" class="muted">Nothing here.</td></tr>');
   label($("rtable"));
   $("rtable").querySelectorAll("[data-adv]").forEach(b => b.onclick = () => {
@@ -224,8 +263,8 @@ function bars(seed) {                       // decorative barcode, not a real sy
 function renderLabel() {
   const ref = $("l-ref").value || "REF", trk = "KB" + String([...ref].reduce((a,c) => (a * 31 + c.charCodeAt(0)) % 1e9, 7)).padStart(9, "0");
   $("label").innerHTML = `<div class="svc"><b>${$("l-svc").value.toUpperCase()}</b><span>${$("l-kg").value} kg</span></div>
-    <div class="from"><b>FROM</b><br>Kestrel Bay Systems (fictional)<br>12 Placeholder Ave, Northfield 9999</div>
-    <div class="to">TO<br>${esc($("l-name").value)}<br>${esc($("l-street").value)}<br>${esc($("l-suburb").value)} ${esc($("l-state").value)} ${esc($("l-pc").value)}</div>
+    <div class="from"><b>FROM</b><br>Kestrel Bay Systems (fictional)<br>12 Placeholder Ave, Northfield VIC 9999</div>
+    <div class="to" style="font-size:20px">TO<br>${esc($("l-name").value)}<br>${esc($("l-street").value)}<br>${esc($("l-suburb").value)} ${esc($("l-state").value)} ${esc($("l-pc").value)}</div>
     <div class="meta"><span>Ref: ${esc(ref)}</span><span>${new Date(S.as_of + "T00:00").toLocaleDateString("en-AU")}</span></div>
     ${bars(trk)}<div class="trk">${trk}</div><div class="demo">DEMO ONLY &mdash; NOT A VALID POSTAGE LABEL</div>`;
 }

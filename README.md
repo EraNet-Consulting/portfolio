@@ -10,8 +10,8 @@ Small internal-tool demos for service and operations teams. Everything here runs
 | [`task-dashboard`](task-dashboard) | Task pipeline by status, technician workload, status-vs-age heatmap, stale-task list | `python app.py` -> http://127.0.0.1:5001 |
 | [`site-health`](site-health) | Ranked queue of sites that keep faulting, with a recommended next action | `python app.py` -> http://127.0.0.1:5002 |
 | [`management-dashboard`](management-dashboard) | Pipeline, wins, win rate, margin, top job types and clients, quiet quotes | `python app.py` -> http://127.0.0.1:5003 |
-| [`dispatch-desk`](dispatch-desk) | Field job dispatch: New Job suggestions, Skills matrix, Today runsheet, Calendar | `python app.py` -> http://127.0.0.1:5004 |
-| [`parcel-desk`](parcel-desk) | Deliveries, supplier Returns and printable Postage Labels | `python app.py` -> http://127.0.0.1:5005 |
+| [`dispatch-desk`](dispatch-desk) | Field job dispatch: Find Best Slot (task_scheduler.py), Skills matrix, Today runsheet, swimlane Calendar, Dashboard | `python app.py` -> http://127.0.0.1:5004 |
+| [`parcel-desk`](parcel-desk) | Deliveries with delivery comments, supplier Returns, 100x150mm Delivery/Return labels | `python app.py` -> http://127.0.0.1:5005 |
 | [`campaign-desk`](campaign-desk) | Lapsed-client health check campaign: find clients, personal text, review and send, results | `python app.py` -> http://127.0.0.1:5006 |
 | [`report-converter`](report-converter) | Report PDFs into a master workbook (feeds `site-health`) | `python make_sample_pdfs.py && python convert.py` |
 

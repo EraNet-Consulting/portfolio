@@ -112,6 +112,42 @@
     table.skills th, table.skills td { padding:8px 4px; }
     .bar-row { grid-template-columns:96px 1fr 62px; }
   }
+
+  .cards { display:grid; gap:8px; }
+  .slot { display:grid; grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr) auto; gap:12px; align-items:center; border:1px solid var(--line); border-left:4px solid var(--blue); border-radius:10px; padding:10px 12px; background:var(--surface-1); }
+  .av { width:36px; height:36px; border-radius:50%; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px; }
+  .slot .who { font-weight:600; } .slot .when { font-variant-numeric:tabular-nums; }
+  .fit { font-size:11px; font-weight:700; border-radius:99px; padding:2px 9px; border:1px solid var(--line); white-space:nowrap; }
+  .fit.Likely { color:var(--ok); } .fit.Likely::before { content:"\2713 "; }
+  .fit.Tight { color:var(--warn); } .fit.Tight::before { content:"\25B2 "; font-size:9px; }
+  .dist { font-size:12px; color:var(--text-secondary); }
+  .best { font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; background:var(--blue); color:#fff; border-radius:4px; padding:1px 6px; margin-left:6px; }
+  .notes { border-left:3px solid var(--ok); background:var(--surface-0); border-radius:6px; padding:8px 10px; margin-bottom:6px; font-size:13px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg button { font:inherit; font-size:13px; border:0; background:var(--surface-1); color:var(--text-primary); padding:5px 12px; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:var(--blue); color:#fff; }
+  .cbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .cbar select, .cbar button.nv { font:inherit; font-size:13px; padding:5px 10px; border:1px solid var(--line); border-radius:8px; background:var(--surface-1); color:var(--text-primary); cursor:pointer; }
+  .swim { overflow-x:auto; }
+  .swim .grid { display:grid; position:relative; min-width:560px; }
+  .swim .hd { font-weight:600; font-size:13px; padding:6px 6px 8px; border-bottom:1px solid var(--line); }
+  .swim .col { position:relative; border-left:1px solid var(--line); background-image:linear-gradient(var(--line) 1px, transparent 1px); background-size:100% 56px; }
+  .swim .tcol { position:relative; font-size:11px; color:var(--text-secondary); }
+  .swim .tcol span { position:absolute; right:6px; transform:translateY(-6px); }
+  .blk { position:absolute; left:4px; right:4px; border-radius:6px; padding:3px 6px; font-size:12px; overflow:hidden; color:#fff; cursor:pointer; border:2px solid transparent; text-align:left; font-family:inherit; }
+  .blk.clash { border-color:var(--bad); box-shadow:0 0 0 2px var(--bad) inset; }
+  .blk b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .modal.hidden { display:none; }
+  .modal .box { background:var(--surface-1); border-radius:12px; padding:18px 20px; max-width:440px; width:100%; }
+  .modal h3 { margin:0 0 8px; font-size:16px; } .modal dl { display:grid; grid-template-columns:96px 1fr; gap:4px 10px; margin:10px 0; }
+  .modal dt { color:var(--text-secondary); font-size:12px; }
+  table.util { width:100%; border-collapse:collapse; } table.util th, table.util td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); }
+  table.util th { font-size:12px; color:var(--text-secondary); font-weight:500; }
+  .rate { font-size:11px; font-weight:700; border-radius:99px; padding:1px 8px; border:1px solid var(--line); }
+  .rate.Thin { color:var(--bad); } .rate.Thin::before { content:"\25B2 "; font-size:9px; } .rate.OK { color:var(--warn); } .rate.Strong { color:var(--ok); }
+  .alert { display:flex; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); } .alert::before { content:"\25B2"; color:var(--bad); font-size:12px; margin-top:2px; }
+  @media (max-width:700px) { .slot { grid-template-columns:40px minmax(0,1fr) auto; } .slot .mid { grid-column:2 / -1; } }
 </style>
 </head>
 <body>
@@ -127,24 +163,28 @@
   <button role="tab" data-t="skills" aria-selected="false">&#127919; Skills</button>
   <button role="tab" data-t="today" aria-selected="true">&#9728;&#65039; Today</button>
   <button role="tab" data-t="calendar" aria-selected="false">&#128197; Calendar</button>
+  <button role="tab" data-t="dashboard" aria-selected="false">&#128202; Dashboard</button>
 </nav>
 <main>
   <section class="strip" id="strip"></section>
 
   <section id="p-newjob" class="hidden">
     <div class="card">
-      <h2>New job</h2>
+      <h2>New service call</h2>
       <div class="form">
         <label>Client <select id="nj-client"></select></label>
         <label>What&rsquo;s needed <input id="nj-title" value="Fault finding" maxlength="60"></label>
         <label>Skill required <select id="nj-skill"></select></label>
-        <label>Estimated hours <select id="nj-hours"><option>1</option><option>1.5</option><option selected>2</option><option>3</option><option>4</option></select></label>
-        <label>Priority <select id="nj-prio"><option>Normal</option><option>High</option><option>Urgent</option></select></label>
+        <label>Duration <select id="nj-hours"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label>Technician <select id="nj-tech"></select></label>
         <label>Day <select id="nj-day"></select></label>
-        <button class="go" id="nj-find">Find best technician</button>
+        <label>Priority <select id="nj-prio"><option>Normal</option><option>High</option><option>Urgent</option></select></label>
+        <button class="go" id="nj-find">Find Best Slot</button>
       </div>
+      <div class="muted" id="nj-addr" style="margin-top:8px"></div>
     </div>
     <div class="card" id="nj-results" style="margin-top:16px"></div>
+    <div class="card" id="nj-notes" style="margin-top:16px"><h2>Dispatch notes</h2><div id="nj-log" class="muted">Bookings you confirm appear here.</div></div>
   </section>
 
   <section id="p-skills" class="hidden">
@@ -156,11 +196,25 @@
   <section id="p-today"><div class="run" id="run"></div></section>
 
   <section id="p-calendar" class="hidden">
-    <div class="card"><h2>Week schedule</h2><table class="week" id="week"></table></div>
+    <div class="card"><div class="cbar">
+      <span class="seg" id="cv"><button data-v="day" aria-pressed="true">Day</button><button data-v="week" aria-pressed="false">Week</button></span>
+      <button class="nv" id="c-prev" aria-label="Previous day">&#9664;</button><button class="nv" id="c-today">Today</button><button class="nv" id="c-next" aria-label="Next day">&#9654;</button>
+      <b id="c-label"></b><span style="flex:1"></span>
+      <select id="c-tech" aria-label="Technician"></select>
+    </div>
+    <div id="c-day" class="swim"></div>
+    <div id="c-week" style="overflow-x:auto"><table class="week" id="week"></table></div></div>
     <div class="card" style="margin-top:16px"><h2>Unscheduled jobs <span class="muted" id="qn"></span></h2><div class="queue" id="queue"></div></div>
   </section>
+
+  <section id="p-dashboard" class="hidden">
+    <div class="card"><h2>Technician utilisation this week</h2><div style="overflow-x:auto"><table class="util" id="util"></table></div></div>
+    <div class="card" style="margin-top:16px"><h2>Risk alerts <span class="muted" id="alertn"></span></h2><div id="alerts"></div></div>
+    <div class="card" style="margin-top:16px"><h2>Suburb coverage</h2><div style="overflow-x:auto"><table class="util" id="cover"></table></div></div>
+  </section>
 </main>
-<footer>Sample data is generated and entirely fictional. Source: data/demo_schedule.xlsx</footer>
+<div class="modal hidden" id="modal"><div class="box" id="mbox"></div></div>
+<footer>Sample data is generated and entirely fictional. Source: data/demo_schedule.xlsx &middot; slot logic: task_scheduler.py</footer>
 <script>
 function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
 const $ = id => document.getElementById(id);
@@ -228,7 +282,7 @@ function renderToday() {
   });
 }
 
-function renderCalendar() {
+function renderWeek() {
   const wk = $("week");
   wk.innerHTML = "<tr><th class='tech'></th>" + S.days.map(d => `<th>${dayLabel(d)}</th>`).join("") + "</tr>";
   S.techs.forEach(t => {
@@ -249,6 +303,8 @@ function renderCalendar() {
   wk.querySelectorAll("button.x").forEach(b => b.onclick = () => {
     const j = S.jobs.find(x => x.id === b.dataset.id); j.tech = j.day = j.start = null; delete status[j.id]; render();
   });
+}
+function renderQueue() {
   const un = S.jobs.filter(j => !j.tech).sort((a,b) => ["Urgent","High","Normal"].indexOf(a.priority) - ["Urgent","High","Normal"].indexOf(b.priority));
   $("qn").textContent = "(" + un.length + ")";
   $("queue").innerHTML = un.length ? "" : '<div class="empty">Everything is scheduled.</div>';
@@ -286,54 +342,155 @@ function renderSkills() {
   t.appendChild(cov);
 }
 
+const COLOURS = ["#0d7a5f", "#257de0", "#b86e00", "#7a4fd1", "#c62828"];
+const tcol = t => COLOURS[S.techs.indexOf(t) % COLOURS.length];
+const initials = t => t.split(" ").map(x => x[0]).join("");
+const DESC = {"Camera realignment": "Realign cameras that have drifted off target and confirm recording after.", "NVR health check": "Check recorder storage, disk health and retention; export a report.",
+  "Keypad replacement": "Replace a faulty keypad, re-enrol it and test arm/disarm.", "Reader install": "Fit and enrol a new door reader; test the fob list.",
+  "WiFi survey": "Walk the site, measure coverage and note dead spots.", "Intercom repair": "Fault-find the intercom, check audio and door release.",
+  "Panel battery swap": "Replace panel backup battery and run a battery test.", "Switch install": "Install and configure a network switch; label ports.",
+  "Fault finding": "Attend site and diagnose the reported fault.", "Door controller swap": "Swap the door controller and restore settings.", "Site walk for quote": "Walk the site with the client and note scope for a quote."};
+const descOf = j => DESC[j.title] || "Attend site and complete the work described on the job.";
+const SUBS = () => Object.keys(S.travel);
+const travelMin = (a, b) => S.travel[a][b];
+const wdOf = d => (new Date(d + "T00:00").getDay() + 6) % 7;      // 0 = Monday
+function earliest(t, d) { const r = S.rules[t]; if (r && !r.days.includes(wdOf(d))) return null; return Math.max(S.cfg.day_start, r ? r.earliest : 0); }
+
+function findSlots(suburb, hours, skill, day, tech) {                // port of task_scheduler.find_slots
+  const out = [], days = day ? [day] : openDays();
+  S.techs.forEach(t => {
+    if (tech && t !== tech) return;
+    const lv = skill === "General" ? 2 : (S.skills[t][skill] ?? 0); if (!lv) return;
+    days.forEach((d, di) => {
+      const e = earliest(t, d); if (e === null) return;
+      const js = cellJobs(t, d), gaps = []; let prevEnd = e, prev = null;
+      js.forEach(j => { gaps.push([prev, j, prevEnd, h(j.start)]); prevEnd = Math.max(prevEnd, h(j.start) + j.hours); prev = j; });
+      gaps.push([prev, null, prevEnd, S.cfg.day_end]);
+      const nearby = js.filter(j => j.suburb === suburb).length; let best = null;
+      gaps.forEach(([b, a, g0, g1]) => {
+        const tin = b ? travelMin(b.suburb, suburb) / 60 : S.cfg.depot_min / 60, tout = a ? travelMin(suburb, a.suburb) / 60 : 0;
+        const start = Math.ceil((g0 + tin) * 4) / 4, usable = (g1 - tout) - start; if (usable < hours) return;
+        const fit = usable >= hours + 0.5 ? "Likely" : "Tight";
+        const score = (fit === "Likely" ? 200 : 100) + (b && b.suburb === suburb ? 50 : 0) + (a && a.suburb === suburb ? 50 : 0) + nearby * 5 + lv * 10 - tin * 60 - di * 2;
+        const c = {t, d, start, end: start + hours, fit, score, from: b ? b.suburb : "depot", mins: Math.round(tin * 60), lv, prevJob: b};
+        if (!best || c.score > best.score) best = c;
+      });
+      if (best) out.push(best);
+    });
+  });
+  return out.sort((x, y) => y.score - x.score).slice(0, 8);
+}
 function suggest() {
-  const skill = $("nj-skill").value, hours = +$("nj-hours").value, dayPick = $("nj-day").value;
-  const days = dayPick === "any" ? openDays() : [dayPick], out = [];
-  S.techs.forEach(t => days.forEach(d => {
-    const booked = cellJobs(t, d).reduce((s,j) => s + j.hours, 0), lv = skillLevel(t, skill);
-    if (lv === 0 || booked + hours > DAY_LIMIT) return;
-    const start = freeSlot(t, d, hours);
-    if (start + hours > DAY_END) return;
-    out.push({t, d, lv, start, free: DAY_LIMIT - booked, score: lv * 10 + (DAY_LIMIT - booked) - openDays().indexOf(d) * 2});
-  }));
-  out.sort((a,b) => b.score - a.score);
+  const skill = $("nj-skill").value, hours = +$("nj-hours").value, day = $("nj-day").value === "any" ? null : $("nj-day").value, tech = $("nj-tech").value || null;
+  const suburb = S.clients.find(c => c.name === $("nj-client").value).suburb, out = findSlots(suburb, hours, skill, day, tech);
   const res = $("nj-results");
-  res.innerHTML = "<h2>Suggestions</h2>" + (out.length ? "" : '<div class="empty">No technician with this skill has room. Add it to the queue and decide on the Calendar tab.</div>');
-  out.slice(0, 4).forEach((o, i) => {
-    const el = document.createElement("div"); el.className = "sug";
-    el.innerHTML = `<div><b>${o.t}</b> &middot; ${dayLabel(o.d)} at ${fmt(o.start)}${i === 0 ? ' <span class="pill">best fit</span>' : ""}
-      <div class="why">${skill === "General" ? "No special skill needed" : skill + " " + ["", "basic", "competent", "lead"][o.lv]} &middot; ${o.free}h free that day</div></div>
-      <button class="go">Book</button>`;
-    el.querySelector(".go").onclick = () => book(o.t, o.d);
-    res.appendChild(el);
+  res.innerHTML = `<h2>Best slots for ${hours}h in ${suburb}</h2>` + (out.length ? '<div class="cards" id="slotlist"></div>' : '<div class="empty">No slot fits. Try another day or technician, or add it to the unscheduled queue.</div>');
+  out.forEach((o, i) => {
+    const el = document.createElement("div"); el.className = "slot"; el.style.borderLeftColor = tcol(o.t);
+    el.innerHTML = `<div class="av" style="background:${tcol(o.t)}">${initials(o.t)}</div>
+      <div><span class="who">${o.t}</span>${i === 0 ? '<span class="best">Best</span>' : ""}<div class="when">${dayLabel(o.d)} &middot; ${fmt(o.start)}&ndash;${fmt(o.end)}</div></div>
+      <div class="mid"><span class="fit ${o.fit}">${o.fit}</span> <span class="dist">${o.mins} min from ${o.from === "depot" ? "the depot" : o.from + (o.prevJob ? " (" + o.prevJob.client + ")" : "")}</span>
+        <div class="dist">${skill === "General" ? "No special skill needed" : skill + " " + ["", "basic", "competent", "lead"][o.lv]}</div></div>
+      <button class="go">Confirm</button>`;
+    el.querySelector(".go").onclick = () => book(o);
+    $("slotlist").appendChild(el);
   });
   const q = document.createElement("div"); q.style.paddingTop = "10px";
-  q.innerHTML = '<button class="alt">Add to unscheduled queue instead</button>'; q.firstChild.onclick = () => book(null, null);
+  q.innerHTML = '<button class="alt">Add to unscheduled queue instead</button>'; q.firstChild.onclick = () => book(null);
   res.appendChild(q);
 }
-function book(t, d) {
-  const j = {id: "N" + (nextId++), client: $("nj-client").value, suburb: S.clients.find(c => c.name === $("nj-client").value).suburb,
-    title: $("nj-title").value || "Job", skill: $("nj-skill").value, tech: null, day: null, start: null, hours: +$("nj-hours").value, priority: $("nj-prio").value};
-  S.jobs.push(j); if (t) place(j, t, d);
-  render();
-  $("nj-results").innerHTML = `<h2>Created</h2><div class="empty">${j.client} &mdash; ${j.title}: ${t ? "booked with " + t + ", " + dayLabel(d) + " at " + j.start : "added to the unscheduled queue"}.</div>`;
+function book(o) {
+  const cl = S.clients.find(c => c.name === $("nj-client").value);
+  const j = {id: "N" + (nextId++), client: cl.name, suburb: cl.suburb, title: $("nj-title").value || "Job", skill: $("nj-skill").value, tech: null, day: null, start: null, hours: +$("nj-hours").value, priority: $("nj-prio").value};
+  S.jobs.push(j);
+  if (o) { j.tech = o.t; j.day = o.d; j.start = fmt(o.start); }
+  const note = `${j.client} &mdash; ${j.title}: ${o ? "booked with " + o.t + ", " + dayLabel(o.d) + " at " + j.start + " (" + o.fit + " fit)" : "added to the unscheduled queue"}.`;
+  notes.unshift(note); render();
+  $("nj-results").innerHTML = `<h2>Done</h2><div class="empty">${note}</div>`;
+  $("nj-log").innerHTML = notes.map(n => `<div class="notes">${n}</div>`).join("");
+}
+const notes = [];
+let cDay = null, cView = "day", cTech = "";
+
+function showJob(j) {
+  const c = clashes(cellJobs(j.tech, j.day)).has(j.id);
+  $("mbox").innerHTML = `<h3>${j.client}</h3><div class="muted">${j.id} &middot; ${j.title}</div>
+    <dl><dt>When</dt><dd>${dayLabel(j.day)}, ${j.start}&ndash;${fmt(h(j.start) + j.hours)}</dd><dt>Technician</dt><dd>${j.tech}</dd><dt>Suburb</dt><dd>${j.suburb}</dd>
+    <dt>Task description</dt><dd>${descOf(j)}</dd><dt>Priority</dt><dd>${j.priority}</dd><dt>Status</dt><dd>${st(j)}${c ? " &middot; overlaps another visit" : ""}</dd></dl>
+    <button class="alt" id="mclose">Close</button>`;
+  $("modal").classList.remove("hidden"); $("mclose").onclick = () => $("modal").classList.add("hidden");
+}
+$("modal").onclick = e => { if (e.target === $("modal")) $("modal").classList.add("hidden"); };
+
+function renderCalendar() {
+  const days = S.days; if (!cDay) cDay = S.today;
+  $("cv").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cView));
+  $("c-day").classList.toggle("hidden", cView !== "day"); $("c-week").classList.toggle("hidden", cView !== "week");
+  ["c-prev", "c-today", "c-next", "c-label"].forEach(i => $(i).classList.toggle("hidden", cView !== "day"));
+  $("c-label").textContent = dayLabel(cDay);
+  $("c-tech").innerHTML = '<option value="">All technicians</option>' + S.techs.map(t => `<option ${t === cTech ? "selected" : ""}>${t}</option>`).join("");
+  const sw = $("c-day"), techs = cTech ? [cTech] : S.techs, PX = 56, nh = Math.ceil(S.cfg.day_end) - Math.floor(S.cfg.day_start);
+  const t0 = Math.floor(S.cfg.day_start);
+  let g = `<div class="grid" style="grid-template-columns:44px repeat(${techs.length},minmax(110px,1fr))"><div></div>${techs.map(t => `<div class="hd"><span class="av" style="display:inline-flex;width:20px;height:20px;font-size:10px;margin-right:6px;background:${tcol(t)}">${initials(t)}</span>${t}</div>`).join("")}
+    <div class="tcol" style="height:${nh * PX}px">${Array.from({length: nh}, (_, i) => `<span style="top:${i * PX}px">${String(t0 + i).padStart(2, "0")}:00</span>`).join("")}</div>`;
+  techs.forEach(t => {
+    const list = cellJobs(t, cDay), c = clashes(list), e = earliest(t, cDay);
+    g += `<div class="col" style="height:${nh * PX}px">` + (e === null ? `<div class="muted" style="padding:8px">Not working (${S.rules[t].note})</div>` : "") +
+      list.map(j => `<button class="blk ${c.has(j.id) ? "clash" : ""}" data-id="${j.id}" style="top:${(h(j.start) - t0) * PX}px;height:${Math.max(24, j.hours * PX - 3)}px;background:${tcol(t)}">
+        <b>${j.client}</b>${j.start}&ndash;${fmt(h(j.start) + j.hours)} &middot; ${j.title}${c.has(j.id) ? " &#9650; overlap" : ""}</button>`).join("") + `</div>`;
+  });
+  sw.innerHTML = g + "</div>";
+  sw.querySelectorAll(".blk").forEach(b => b.onclick = () => showJob(S.jobs.find(x => x.id === b.dataset.id)));
+  renderWeek(); renderQueue();
+}
+$("c-prev").onclick = () => { const i = S.days.indexOf(cDay); if (i > 0) { cDay = S.days[i - 1]; renderCalendar(); } };
+$("c-next").onclick = () => { const i = S.days.indexOf(cDay); if (i < S.days.length - 1) { cDay = S.days[i + 1]; renderCalendar(); } };
+$("c-today").onclick = () => { cDay = S.today; renderCalendar(); };
+$("c-tech").onchange = e => { cTech = e.target.value; renderCalendar(); };
+$("cv").querySelectorAll("button").forEach(b => b.onclick = () => { cView = b.dataset.v; renderCalendar(); });
+
+function renderDashboard() {
+  const lim = S.cfg.day_limit, rows = [], alerts = [];
+  S.techs.forEach(t => {
+    let booked = 0, cap = 0;
+    S.days.forEach(d => {
+      if (earliest(t, d) === null) return; cap += lim;
+      const js = cellJobs(t, d), hrs = js.reduce((s, j) => s + j.hours, 0); booked += hrs;
+      if (hrs > lim) alerts.push(`${t}, ${dayLabel(d)}: over capacity (${hrs}h booked)`);
+      if (new Set(js.map(j => j.suburb)).size >= 4) alerts.push(`${t}, ${dayLabel(d)}: too many suburbs in one day`);
+      for (let i = 0; i + 1 < js.length; i++) { const gap = h(js[i + 1].start) - h(js[i].start) - js[i].hours; if (gap >= 2.5) alerts.push(`${t}, ${dayLabel(d)}: ${gap.toFixed(1)}h idle gap`); }
+    });
+    const pct = cap ? Math.round(100 * booked / cap) : 0; if (pct < 50) alerts.push(`${t}: low utilisation (${pct}%)`);
+    rows.push([t, booked, Math.max(0, cap - booked), pct]);
+  });
+  $("util").innerHTML = "<tr><th>Technician</th><th>Booked</th><th>Idle</th><th>Utilisation</th></tr>" + rows.map(([t, b, i, p]) =>
+    `<tr><td>${t}</td><td>${b}h</td><td>${i}h</td><td style="min-width:140px"><div class="load ${p > 100 ? "over" : ""}"><i style="width:${Math.min(100, p)}%"></i></div>${p}%${p > 100 ? " &#9650;" : ""}</td></tr>`).join("");
+  $("alertn").textContent = "(" + alerts.length + ")";
+  $("alerts").innerHTML = alerts.length ? alerts.map(a => `<div class="alert">${a}</div>`).join("") : '<div class="empty">No risks flagged.</div>';
+  const cov = {}; S.jobs.filter(j => j.tech).forEach(j => { (cov[j.suburb] ||= {n: 0, t: new Set()}).n++; cov[j.suburb].t.add(j.tech); });
+  $("cover").innerHTML = "<tr><th>Suburb</th><th>Jobs</th><th>Technicians</th><th>Cover</th></tr>" + Object.keys(cov).sort().map(k => {
+    const n = cov[k].t.size, r = n <= 1 ? "Thin" : n === 2 ? "OK" : "Strong"; return `<tr><td>${k}</td><td>${cov[k].n}</td><td>${n}</td><td><span class="rate ${r}">${r}</span></td></tr>`; }).join("");
 }
 
 function render() {
   $("todaylbl").textContent = dayLabel(S.today) + ", demo clock " + fmt(S.now);
   strip();
-  ["newjob","skills","today","calendar"].forEach(t => $("p-" + t).classList.toggle("hidden", t !== tab));
+  ["newjob","skills","today","calendar","dashboard"].forEach(t => $("p-" + t).classList.toggle("hidden", t !== tab));
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
   if (tab === "today") renderToday();
   if (tab === "calendar") renderCalendar();
   if (tab === "skills") renderSkills();
+  if (tab === "dashboard") renderDashboard();
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, "", "#" + tab); render(); });
 fetch("/api/data").then(r => r.json()).then(d => {
-  S = d; { const h = location.hash.slice(1); if (['newjob', 'skills', 'today', 'calendar'].includes(h)) tab = h; }
+  S = d; { const h = location.hash.slice(1); if (['newjob', 'skills', 'today', 'calendar', 'dashboard'].includes(h)) tab = h; }
   $("nj-client").innerHTML = S.clients.map(c => `<option>${c.name}</option>`).join("");
   $("nj-skill").innerHTML = ["General", ...S.skill_list].map(s => `<option>${s}</option>`).join("");
   $("nj-day").innerHTML = '<option value="any">Any day from today</option>' + openDays().map(x => `<option value="${x}">${dayLabel(x)}</option>`).join("");
+  $("nj-tech").innerHTML = '<option value="">All technicians</option>' + S.techs.map(t => `<option>${t}</option>`).join("");
+  const showAddr = () => { const c = S.clients.find(x => x.name === $("nj-client").value); $("nj-addr").textContent = "Site: " + c.name + ", " + c.suburb; };
+  $("nj-client").onchange = showAddr; showAddr();
   $("nj-find").onclick = suggest;
   render();
 });

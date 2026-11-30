@@ -116,12 +116,12 @@
       <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
       <dl>
         <dt>Problem</dt><dd>Booking jobs into a plain calendar hides overloaded days, double-bookings and who is actually qualified for the work, until it goes wrong on the day.</dd>
-        <dt>What I built</dt><dd>Four tabs. <b>New Job</b> suggests the best technician and slot from skills and free time. <b>Skills</b> is an editable matrix that flags thin cover. <b>Today</b> is a runsheet where each stop is advanced through scheduled, en route, on site and done. <b>Calendar</b> is a week view with overload and overlap flags and a queue of unscheduled work.</dd>
-        <dt>Design choices</dt><dd>Problems are flagged in place (outline plus text, not colour alone). Bookings can't be made in the past. A job is placed in the first free slot, so assigning never creates a clash by itself.</dd>
+        <dt>What I built</dt><dd>Five tabs, all driven by a Task Scheduler Python script. <b>New Job</b> runs <b>Find Best Slot</b>: it takes travel time before and after each job into account and returns up to eight ranked slots labelled Likely or Tight. <b>Skills</b> is an editable technician matrix. <b>Today</b> is a runsheet. <b>Calendar</b> is a swimlane day view (technicians as columns, click a job for its task description) plus a week view. <b>Dashboard</b> shows utilisation, idle hours, risk alerts and suburb coverage.</dd>
+        <dt>Design choices</dt><dd>Problems are flagged in place (outline plus text, not colour alone). Rota rules are respected (one technician works Mon to Thu with no starts before 08:00). The same slot logic exists as a command-line script, <code>task_scheduler.py</code>, and the page runs it in the browser.</dd>
         <dt>Data</dt><dd>Reads a schedule workbook with Schedule, Skills and Clients sheets. Changes stay in the browser, so the demo can't be broken.</dd>
-        <dt>Try this</dt><dd>Open <b>New Job</b>, pick CCTV, tap <b>Find best technician</b>, then <b>Book</b>. Then look at <b>Today</b> and <b>Calendar</b>. On <b>Skills</b>, tap a cell to change a level.</dd>
+        <dt>Try this</dt><dd>Open <b>New Job</b>, pick CCTV and 2 hours, tap <b>Find Best Slot</b>, then <b>Confirm</b>. Open <b>Calendar</b> and click the new job, then check <b>Dashboard</b>.</dd>
       </dl>
-      <div class="jump"><span>Jump straight to:</span><a href="demos/dispatch-desk/#newjob">&#129517; New Job</a><a href="demos/dispatch-desk/#skills">&#127919; Skills</a><a href="demos/dispatch-desk/#today">&#9728;&#65039; Today</a><a href="demos/dispatch-desk/#calendar">&#128197; Calendar</a></div>
+      <div class="jump"><span>Jump straight to:</span><a href="demos/dispatch-desk/#newjob">&#129517; New Job</a><a href="demos/dispatch-desk/#skills">&#127919; Skills</a><a href="demos/dispatch-desk/#today">&#9728;&#65039; Today</a><a href="demos/dispatch-desk/#calendar">&#128197; Calendar</a><a href="demos/dispatch-desk/#dashboard">&#128202; Dashboard</a></div>
       <a class="btn" href="demos/dispatch-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
     </div>
   </article>
@@ -133,10 +133,10 @@
       <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
       <dl>
         <dt>Problem</dt><dd>Orders arriving late and supplier returns stalling were only noticed when a job was already waiting on the part.</dd>
-        <dt>What I built</dt><dd><b>Deliveries</b> shows what's on the way and what's overdue, with search and one-click receive. <b>Returns</b> tracks each return from request to credit, and flags any that haven't moved in two weeks. <b>Postage Label</b> prints a shipping label, pre-filled from a return with one click.</dd>
+        <dt>What I built</dt><dd><b>Deliveries</b> shows what's on the way and what's overdue, with a one-click <b>Delivery comment</b> (supplier, goods, client, PO, job number and address, ready to copy into the job), a <b>Label</b> button and <b>Open JN</b>. <b>Returns</b> tracks each return from request to credit, and flags any that haven't moved in two weeks. <b>Postage Label</b> is a 100 x 150 mm thermal label, pre-filled from a delivery or a return and printable at that size.</dd>
         <dt>Design choices</dt><dd>Overdue and stale items sort to the top with a count of days, not just a colour. The label uses a plain layout and says clearly that it is a demo, not any carrier's format.</dd>
         <dt>Data</dt><dd>Reads a workbook with Deliveries and Returns sheets. All suppliers, items, tracking numbers and addresses are invented.</dd>
-        <dt>Try this</dt><dd>On <b>Returns</b>, tap <b>Create label</b> and the <b>Postage Label</b> tab opens pre-filled. Try <b>Advance</b> on a return, or <b>Mark received</b> on a delivery.</dd>
+        <dt>Try this</dt><dd>On <b>Deliveries</b>, tap <b>Comment</b> then <b>Copy</b>, or <b>Label</b> to open a pre-filled label. On <b>Returns</b>, tap <b>Return label</b>. Try <b>Advance</b> on a return, or <b>Mark received</b> on a delivery.</dd>
       </dl>
       <div class="jump"><span>Jump straight to:</span><a href="demos/parcel-desk/#deliveries">&#128230; Deliveries</a><a href="demos/parcel-desk/#returns">&#8617;&#65039; Returns</a><a href="demos/parcel-desk/#label">&#128238; Postage Label</a></div>
       <a class="btn" href="demos/parcel-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>

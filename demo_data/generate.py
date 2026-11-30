@@ -319,6 +319,12 @@ def write_more_xlsx():
     _write_sheet(wb, "Jobs", jobs, ["id", "client_code", "client", "category", "stage", "value_ex_gst", "cost_ex_gst", "created", "closed"], first=True)
     wb.save(OUT / "demo_jobs.xlsx")
 
+    for r in sched:  # one technician has a rota rule: Mon-Thu only, nothing before 08:00 (keeps the demo consistent)
+        if r["tech"] == "Mateo Fernandez" and r["day"]:
+            if r["day"] == (WEEK_START + timedelta(days=4)).date().isoformat():
+                r["tech"] = r["day"] = r["start"] = None
+            elif r["start"] and r["start"] < "08:00":
+                hh, mm = map(int, r["start"].split(":")); r["start"] = fmt_time(hh + mm / 60 + 0.5)
     wb = Workbook()
     _write_sheet(wb, "Schedule", sched, ["id", "client", "suburb", "title", "skill", "tech", "day", "start", "hours", "priority"], first=True)
     _write_sheet(wb, "Skills", make_skills(), ["tech", "skill", "level"])
