@@ -26,10 +26,14 @@
   .chip { border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:99px; padding:5px 12px; cursor:pointer; font:inherit; font-size:13px; }
   .chip[aria-pressed="true"] { background:var(--blue); border-color:var(--blue); color:#fff; }
   .progress { margin-left:auto; color:var(--text-secondary); font-size:13px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; overflow:auto; } .modal.hidden { display:none; }
+  .modal .box { background:#fff; border-radius:12px; padding:16px 18px; max-width:460px; width:100%; max-height:96vh; overflow:auto; } .modal h3 { margin:0 0 6px; font-size:16px; } .muted { color:var(--text-secondary); font-size:12.5px; }
+  .taskcard { border:1px solid var(--line); border-radius:10px; padding:12px; } .taskcard dl { margin:8px 0 0; display:grid; grid-template-columns:110px 1fr; gap:4px 8px; font-size:13px; } .taskcard dt { color:var(--text-secondary); } .taskcard dd { margin:0; }
+  .res { font-size:13px; font-weight:600; align-self:center; } .res.task { color:#15803d; } .res.dismiss { color:var(--text-secondary); font-weight:500; }
   .card { background:var(--surface-1); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:10px; padding:16px 18px; display:grid; gap:10px; }
   .card.visit { border-left-color:var(--visit); }
   .card.watch { border-left-color:var(--watch); }
-  .card.done { opacity:.45; }
+  .card.done { background:#f8faf8; } .card.done .spark, .card.done .rows { opacity:.5; }
   .top { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .name { font-weight:600; font-size:16px; }
   .meta { color:var(--text-secondary); font-size:12px; }
@@ -86,20 +90,39 @@
   </div>
   <div id="queue"></div>
 </main>
+<div class="modal hidden" id="modal"><div class="box" id="mbox"></div></div>
 <footer>Sample data is generated and entirely fictional. Source: data/demo_monitoring_master.xlsx</footer>
 <script>
 function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
 const $ = id => document.getElementById(id);
-let data, filter = "all", reviewed = new Set();
+let data, filter = "all", resolved = {}, taskNo = 10490;
+const TECHS = ["Mateo Fernandez", "Priya Lindqvist", "Sam Okafor"], REASONS = ["Known issue, already being handled", "Client away / site closed", "Not a real fault (test or noise)", "Will review again next week"];
+const closeM = () => $("modal").classList.add("hidden");
+$("modal").onclick = e => { if (e.target === $("modal")) closeM(); };
+function raise(c) {
+  const no = "TSK-" + (++taskNo), tech = TECHS[(c.code.length + c.days_flagged) % 3], steps = ["Creating task in the job system", "Attaching the last " + data.window + " days of events", "Suggesting " + tech + " for the visit", "Adding to the unscheduled queue"];
+  $("mbox").innerHTML = `<h3>Raise task</h3><div class="muted">Demo only: a pretend task, nothing is sent anywhere.</div><div style="margin:8px 0">${steps.map(s => `<div class="tstep" style="opacity:.35"><span>&#9711;</span> ${s}</div>`).join("")}</div><div id="tdone"></div>`;
+  $("modal").classList.remove("hidden");
+  steps.forEach((s, i) => setTimeout(() => { const e = document.querySelectorAll(".tstep")[i]; if (e) { e.style.opacity = 1; e.firstChild.innerHTML = "&#10003;"; e.firstChild.style.color = "#16a34a"; } }, 450 * (i + 1)));
+  setTimeout(() => { if (!$("tdone")) return; const desc = `Monitoring shows ${c.top_event} (${c.top_event_n}x), flagged on ${c.days_flagged} of the last ${data.window} days. Attend site and check the system.`;
+    $("tdone").innerHTML = `<div class="taskcard"><div style="display:flex;justify-content:space-between;gap:8px"><b>${no}</b><span class="tag visit">Recommend tech visit</span></div><dl><dt>Client</dt><dd>${c.client} (${c.code})</dd><dt>Site</dt><dd>${c.address}</dd><dt>Monitoring</dt><dd>${c.provider}</dd><dt>Description</dt><dd>${desc}</dd><dt>Suggested tech</dt><dd>${tech}</dd><dt>Status</dt><dd>Unscheduled, ready to book</dd></dl></div><div style="margin-top:10px"><button class="act primary" id="tok">Done</button></div>`;
+    $("tok").onclick = () => { resolved[c.code] = {type: "task", no, tech}; closeM(); render(); }; }, 450 * (steps.length + 1));
+}
+function dismissDlg(c) {
+  $("mbox").innerHTML = `<h3>Dismiss ${c.client}</h3><div class="muted">No task is raised. Pick a reason so it is on record.</div><div style="display:grid;gap:6px;margin:10px 0">${REASONS.map((r, i) => `<label style="display:flex;gap:8px;align-items:center"><input type="radio" name="rs" value="${i}" ${i ? "" : "checked"}> ${r}</label>`).join("")}</div><div style="display:flex;gap:8px"><button class="act primary" id="dok">Dismiss</button><button class="act" id="dno">Cancel</button></div>`;
+  $("modal").classList.remove("hidden"); $("dno").onclick = closeM;
+  $("dok").onclick = () => { resolved[c.code] = {type: "dismiss", reason: REASONS[+document.querySelector("input[name=rs]:checked").value]}; closeM(); render(); };
+}
 
 function render() {
   const list = data.cards.filter(c => filter === "all" || c.level === filter);
   const total = data.cards.length;
-  $("progress").textContent = `${reviewed.size} of ${total} reviewed`;
+  const R = Object.values(resolved), nt = R.filter(x => x.type === "task").length, nd = R.length - nt;
+  $("progress").textContent = `${nt} task${nt === 1 ? "" : "s"} raised \u00b7 ${nd} dismissed \u00b7 ${total - R.length} to review`;
   $("queue").innerHTML = list.length ? "" : '<div class="empty">Nothing in this view.</div>';
   list.forEach(c => {
     const max = Math.max(...c.spark, 1);
-    const done = reviewed.has(c.code);
+    const rs = resolved[c.code], done = !!rs;
     const el = document.createElement("div");
     el.className = `card ${c.level} ${done ? "done" : ""}`;
     el.innerHTML = `
@@ -115,12 +138,10 @@ function render() {
       </div>
       <div class="rows">${c.breakdown.map(b => `<b>${b.n}&times;</b> ${b.event}`).join(" &nbsp;&middot;&nbsp; ")}</div>
       <div class="actions">
-        <button class="act primary" data-a="task">${done ? "Reviewed" : "Raise task"}</button>
-        <button class="act" data-a="dismiss">${done ? "Undo" : "Dismiss"}</button>
+        ${done ? `<span class="res ${rs.type}">${rs.type === "task" ? "&#10003; Task raised " + rs.no + " &middot; " + rs.tech : "Dismissed: " + rs.reason}</span><button class="act" data-a="undo">Undo</button>` : `<button class="act primary" data-a="task">Raise task</button><button class="act" data-a="dismiss">Dismiss</button>`}
       </div>`;
     el.querySelectorAll("button.act").forEach(b => b.onclick = () => {
-      if (b.dataset.a === "dismiss" && done) reviewed.delete(c.code); else reviewed.add(c.code);
-      render();
+      const a = b.dataset.a; if (a === "undo") { delete resolved[c.code]; render(); } else if (a === "task") raise(c); else dismissDlg(c);
     });
     $("queue").appendChild(el);
   });
