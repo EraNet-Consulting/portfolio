@@ -4,7 +4,7 @@ Reads the schedule workbook and answers the question a coordinator has on the
 phone: "I have a new job in <suburb>, which technician and slot should I use?"
 
 For every technician and open day it looks at the gaps between existing jobs,
-takes off the travel time from the previous job and to the next one (suburb
+takes off the travel time (never less than a 30 minute buffer) from the previous job and to the next one (suburb
 travel matrix), and labels what is left Likely / Tight / No fit. Slots are
 ranked by fit, same-suburb neighbours, skill level and travel. It also prints a
 utilisation, risk-alert and suburb-coverage report.
@@ -69,8 +69,8 @@ def find_slots(S, suburb, hours, skill="General", day=None, tech=None, limit=8):
             gaps.append((prev, None, prev_end, S["cfg"]["day_end"]))
             nearby = sum(1 for j in day_jobs(S, t, d) if j["suburb"] == suburb)
             for before, after, g0, g1 in gaps:
-                t_in = travel(S, before["suburb"], suburb) / 60 if before else S["cfg"]["depot_min"] / 60
-                t_out = travel(S, suburb, after["suburb"]) / 60 if after else 0
+                t_in = max(travel(S, before["suburb"], suburb), S["cfg"]["buffer_min"]) / 60 if before else S["cfg"]["depot_min"] / 60
+                t_out = max(travel(S, suburb, after["suburb"]), S["cfg"]["buffer_min"]) / 60 if after else 0
                 start = math.ceil((g0 + t_in) * 4) / 4          # round up to the next quarter hour
                 usable = (g1 - t_out) - start
                 if usable < hours:

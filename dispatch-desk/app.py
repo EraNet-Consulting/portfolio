@@ -25,7 +25,7 @@ SUBURBS = sorted({s for pair in _T for s in pair})
 TRAVEL = {a: {b: (8 if a == b else _T.get((a, b), _T.get((b, a)))) for b in SUBURBS} for a in SUBURBS}
 # Rota rules applied when booking: weekdays worked (0 = Monday) and earliest start.
 RULES = {"Mateo Fernandez": {"days": [0, 1, 2, 3], "earliest": 8.0, "note": "Mon-Thu only, no starts before 08:00"}}
-DAY_START, DAY_END, DAY_LIMIT, DEPOT_MIN = 7.5, 17.0, 8.0, 15
+DAY_START, DAY_END, DAY_LIMIT, DEPOT_MIN, BUFFER_MIN = 7.5, 17.0, 8.0, 15, 30
 
 DATA = Path(os.environ.get("DEMO_XLSX", Path(__file__).parent / "data" / "demo_schedule.xlsx"))
 
@@ -55,7 +55,7 @@ def build():
         "skills": {t: {r["skill"]: int(r["level"]) for r in skills if r["tech"] == t} for t in techs},
         "clients": [{"name": c["client"], "suburb": c["suburb"]} for c in clients],
         "travel": TRAVEL, "rules": RULES,
-        "cfg": {"day_start": DAY_START, "day_end": DAY_END, "day_limit": DAY_LIMIT, "depot_min": DEPOT_MIN},
+        "cfg": {"day_start": DAY_START, "day_end": DAY_END, "day_limit": DAY_LIMIT, "depot_min": DEPOT_MIN, "buffer_min": BUFFER_MIN},
     }
 
 

@@ -382,7 +382,7 @@ function findSlots(suburb, hours, skill, day, tech) {                // port of 
       gaps.push([prev, null, prevEnd, S.cfg.day_end]);
       const nearby = js.filter(j => j.suburb === suburb).length; let best = null;
       gaps.forEach(([b, a, g0, g1]) => {
-        const tin = b ? travelMin(b.suburb, suburb) / 60 : S.cfg.depot_min / 60, tout = a ? travelMin(suburb, a.suburb) / 60 : 0;
+        const tin = b ? Math.max(travelMin(b.suburb, suburb), S.cfg.buffer_min) / 60 : S.cfg.depot_min / 60, tout = a ? Math.max(travelMin(suburb, a.suburb), S.cfg.buffer_min) / 60 : 0;
         const start = Math.ceil((g0 + tin) * 4) / 4, usable = (g1 - tout) - start; if (usable < hours) return;
         const fit = usable >= hours + 0.5 ? "Likely" : "Tight";
         const score = (fit === "Likely" ? 200 : 100) + (b && b.suburb === suburb ? 50 : 0) + (a && a.suburb === suburb ? 50 : 0) + nearby * 5 + lv * 10 - tin * 60 - di * 2;
