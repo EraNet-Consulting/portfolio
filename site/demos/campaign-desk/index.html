@@ -164,7 +164,7 @@
       <div class="card"><h2>Preview</h2><div class="mail" id="mail"></div></div>
       <div class="card" style="margin-top:14px"><h2>Send</h2>
         <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="testmode" checked> Test mode: send to my own inbox first</label>
-        <p class="note2" style="margin:0 0 10px">Real sends go out in batches of 25 so mail providers do not flag it as bulk mail. This demo only simulates it. (Animation v3: 10+ envelopes)</p>
+        <p class="note2" style="margin:0 0 10px">Real sends go out in batches of 25 so mail providers do not flag it as bulk mail. This demo only simulates it. (Animation v4: 10+ envelopes at once)</p>
         <p style="margin:0"><button class="btnp" id="do-send">Send</button></p><div id="send-log" class="note2" style="margin-top:10px"></div></div>
     </div>
   </div>
@@ -268,9 +268,9 @@ function flyAway(count, text) {
   let html = ""; for (let i = 0; i < n; i++) html += `<div class="env">${svg}</div>`;
   wrap.innerHTML = html + `<div class="msg">${text}</div>`; document.body.appendChild(wrap);
   wrap.querySelectorAll(".env").forEach((el, i) => {
-    const sgn = Math.random() < .5 ? -1 : 1, size = R(.55, 1.5), dur = R(2400, 4300), delay = i * R(40, 110), pat = PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
+    const sgn = Math.random() < .5 ? -1 : 1, size = R(.55, 1.5), dur = R(2800, 4300), delay = R(0, 150), pat = PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
     const fromLeft = Math.random() < .5, spiral = pat === PATTERNS[6];
-    const x0 = spiral ? W / 2 - 42 : (Math.random() < .35 ? R(.1, .9) * W : fromLeft ? -90 : W + 10), y0 = spiral ? H * .55 : R(.35, 1) * H;
+    const x0 = spiral ? W / 2 - 42 : (Math.random() < .75 ? R(.05, .85) * W : fromLeft ? -90 : W + 10), y0 = spiral ? H * .55 : R(.35, 1) * H;
     const s = {sgn, a0: R(0, 2 * pi), dx: (x0 < W / 2 ? 1 : -1) * R(W * .7, W + 200), dy: R(H * .5, H + 150)};
     if (pat === PATTERNS[2]) { s.dx = 0; }
     el.style.left = x0 + "px"; el.style.top = y0 + "px";
