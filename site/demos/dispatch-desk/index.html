@@ -158,6 +158,7 @@
   .dv .b { position:absolute; left:4px; right:4px; border-radius:6px; padding:3px 6px; font-size:11.5px; color:#fff; overflow:hidden; line-height:1.25; } .dv .b.hl { outline:3px solid #111; z-index:2; }
   .dv .b.new { background:#16a34a; border:2px dashed #fff; box-shadow:0 0 0 2px #16a34a; }
   .mapbox { position:relative; } .mctl { position:absolute; right:8px; top:8px; display:grid; gap:4px; z-index:2; } .mctl button { width:30px; height:30px; padding:0; background:#fff; border:1px solid #d1d5db; border-radius:6px; font-size:16px; line-height:1; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.2); color:#111; }
+  .taskcard { border:1px solid var(--line); border-radius:10px; padding:12px; background:var(--surface-1); } .taskcard dl { margin:8px 0 0; }
   .pin.hl path { stroke:#111; stroke-width:3; } .mpop { margin-top:6px; font-size:12.5px; }
   #nj-map svg { width:100%; height:auto; border:1px solid var(--line); border-radius:8px; background:#eef3ef; display:block; } .pin { cursor:pointer; } 
   @media (max-width:700px) { .slot { grid-template-columns:40px minmax(0,1fr) auto; } .slot .mid { grid-column:2 / -1; } }
@@ -474,16 +475,28 @@ function bigMap() {
   $("mbox").style.maxWidth = "900px"; $("mbox").innerHTML = `<h3>Route map &middot; ${njMap.o.t}, ${dayLabel(njMap.o.d)}</h3><div id="bigmap">${mapHtml(true)}</div><div style="margin-top:8px"><button class="alt" id="mclose">Close</button></div>`;
   $("modal").classList.remove("hidden"); wireMap($("bigmap"), njMap.pts); $("mclose").onclick = () => { $("modal").classList.add("hidden"); $("mbox").style.maxWidth = ""; };
 }
+let taskNo = 10480;
 function book(o) {
   const cl = S.clients.find(c => c.name === njClient); if (!cl) return;
+  const desc = ($("nj-desc") ? $("nj-desc").value.trim() : "") || descOf({title: $("nj-title").value});
   const j = {id: "N" + (nextId++), client: cl.name, suburb: cl.suburb, title: $("nj-title").value || "Job", skill: $("nj-skill").value, tech: null, day: null, start: null, hours: +$("nj-hours").value, priority: $("nj-prio").value};
   S.jobs.push(j);
   if (o) { j.tech = o.t; j.day = o.d; j.start = fmt(o.start); }
-  const note = `${j.client} &mdash; ${j.title}: ${o ? "booked with " + o.t + ", " + dayLabel(o.d) + " at " + j.start + " (" + (o.fit === "Likely" ? "good" : "tight") + " fit)" : "added to the unscheduled queue"}.`;
+  const no = "TSK-" + (++taskNo), note = `${j.client} &mdash; ${j.title}: ${o ? "booked with " + o.t + ", " + dayLabel(o.d) + " at " + j.start + " (" + (o.fit === "Likely" ? "good" : "tight") + " fit)" : "added to the unscheduled queue"}. Task ${no} created.`;
   notes.unshift(note); render();
   $("nj-results").innerHTML = `<div class="empty">Done. ${note}</div>`; $("nj-day-view").innerHTML = ""; $("nj-map").innerHTML = ""; njOpts = [];
   $("nj-log").innerHTML = notes.map(n => `<div class="notes">${n}</div>`).join("");
+  const steps = ["Creating task in the job system", "Setting client and site address", o ? "Assigning " + o.t + " and scheduling " + dayLabel(o.d) + " " + j.start : "Leaving unscheduled (no technician)", o ? "Notifying the technician" : "Adding to the unscheduled queue"];
+  $("mbox").innerHTML = `<h3>New task</h3><div class="muted" style="margin-bottom:8px">Demo only: a pretend task, nothing is sent anywhere.</div><div id="tsteps">${steps.map(s => `<div class="tstep" style="opacity:.35"><span>&#9711;</span> ${s}</div>`).join("")}</div><div id="tdone"></div>`;
+  $("modal").classList.remove("hidden");
+  steps.forEach((s, i) => setTimeout(() => { const e = document.querySelectorAll(".tstep")[i]; if (e) { e.style.opacity = 1; e.firstChild.innerHTML = "&#10003;"; e.firstChild.style.color = "#16a34a"; } }, 450 * (i + 1)));
+  setTimeout(() => { if (!$("tdone")) return;
+    $("tdone").innerHTML = `<div class="taskcard"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:16px">${no}</b><span class="pill" style="background:${o ? "#dbeafe" : "#fef3c7"};color:${o ? "#1d4ed8" : "#b45309"};padding:2px 8px;border-radius:99px;font-size:12px">${o ? "Scheduled" : "Unscheduled"}</span></div>
+      <dl><dt>Client</dt><dd>${j.client}</dd><dt>Site</dt><dd>${j.suburb}</dd><dt>Task</dt><dd>${j.title}</dd><dt>Description</dt><dd>${desc}</dd><dt>Technician</dt><dd>${o ? o.t : "Not assigned"}</dd><dt>When</dt><dd>${o ? dayLabel(o.d) + ", " + fmt(o.start) + "&ndash;" + fmt(o.end) : "To be booked"}</dd><dt>Priority</dt><dd>${j.priority}</dd><dt>Skill</dt><dd>${j.skill}</dd></dl></div>
+      <div class="row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="tcal">View in Calendar</button><button class="alt" id="mclose">Close</button></div>`;
+    $("mclose").onclick = closeM; $("tcal").onclick = () => { closeM(); tab = "calendar"; if (o) { cDay = o.d; } render(); }; }, 450 * (steps.length + 1));
 }
+const closeM = () => $("modal").classList.add("hidden");
 const notes = [];
 let cDay = null, cView = "day", cTech = "";
 
