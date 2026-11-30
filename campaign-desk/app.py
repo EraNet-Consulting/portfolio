@@ -1,9 +1,9 @@
 """Campaign Desk (demo build): plan, preview, send and measure a client email campaign.
 
-Four steps: Audience (filter clients and see who gets skipped and why), Message
-(pick a template and preview it merged for a real row), Send (pre-flight checks,
-then a simulated send, nothing is emailed) and Results (open, click and
-outcome rates for past campaigns, plus the one you just sent).
+An "it's been a while" annual system health check campaign in four steps:
+Find clients (lapsed clients, with business-risk exclusions flagged), Personal
+text (a draft paragraph per client from their job history, editable), Review &
+send (Draft / Ready / N/A, test mode, batched simulated send) and Results.
 Ships with synthetic data. Changes live in the browser only.
 
     python app.py   ->  http://127.0.0.1:5006
@@ -26,7 +26,7 @@ def sheet(wb, name):
     for r in rows[1:]:
         if any(r):
             d = dict(zip(head, r))
-            for k in ("renewal", "last_service", "sent"):
+            for k in ("last_job", "sent"):
                 if d.get(k):
                     d[k] = str(d[k])[:10]
             out.append(d)
@@ -36,7 +36,7 @@ def sheet(wb, name):
 def build():
     wb = load_workbook(DATA, read_only=True, data_only=True)
     return {"today": date(2026, 11, 26).isoformat(), "clients": sheet(wb, "Clients"),
-            "templates": sheet(wb, "Templates"), "outreach": sheet(wb, "Outreach")}
+            "outreach": sheet(wb, "Outreach")}
 
 
 @app.route("/")

@@ -12,7 +12,7 @@ Small internal-tool demos for service and operations teams. Everything here runs
 | [`management-dashboard`](management-dashboard) | Pipeline, wins, win rate, margin, top job types and clients, quiet quotes | `python app.py` -> http://127.0.0.1:5003 |
 | [`dispatch-desk`](dispatch-desk) | Field job dispatch: New Job suggestions, Skills matrix, Today runsheet, Calendar | `python app.py` -> http://127.0.0.1:5004 |
 | [`parcel-desk`](parcel-desk) | Deliveries, supplier Returns and printable Postage Labels | `python app.py` -> http://127.0.0.1:5005 |
-| [`campaign-desk`](campaign-desk) | Client email campaigns: audience, message preview, pre-send checks, simulated send, results | `python app.py` -> http://127.0.0.1:5006 |
+| [`campaign-desk`](campaign-desk) | Lapsed-client health check campaign: find clients, personal text, review and send, results | `python app.py` -> http://127.0.0.1:5006 |
 | [`report-converter`](report-converter) | Report PDFs into a master workbook (feeds `site-health`) | `python make_sample_pdfs.py && python convert.py` |
 
 **Live demos** run in the browser on any device (no install): <https://eranetgit.github.io/portfolio/>.

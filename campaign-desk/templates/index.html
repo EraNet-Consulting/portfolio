@@ -112,47 +112,51 @@
 </style>
 </head>
 <body>
-<header><div><h1>Campaign Desk</h1><div class="sub">Kestrel Bay Systems (fictional) &middot; synthetic demo data &middot; as of <span id="asof"></span></div></div>
+<header><div><h1>Campaign Desk</h1><div class="sub">Annual system health check &middot; Kestrel Bay Systems (fictional) &middot; synthetic data &middot; as of <span id="asof"></span></div></div>
 <span class="badge">Demo build &mdash; nothing is emailed</span></header>
 <nav class="tabs" role="tablist" id="tabs">
-  <button role="tab" data-t="audience" aria-selected="true">&#128101; 1 Audience</button>
-  <button role="tab" data-t="message" aria-selected="false">&#9993;&#65039; 2 Message</button>
-  <button role="tab" data-t="send" aria-selected="false">&#128640; 3 Send</button>
+  <button role="tab" data-t="find" aria-selected="true">&#128269; 1 Find clients</button>
+  <button role="tab" data-t="text" aria-selected="false">&#9997;&#65039; 2 Personal text</button>
+  <button role="tab" data-t="send" aria-selected="false">&#9989; 3 Review &amp; send</button>
   <button role="tab" data-t="results" aria-selected="false">&#128200; 4 Results</button>
 </nav>
 <main>
 
-<section id="p-audience">
-  <div class="card"><h2>Who is this campaign for?</h2>
+<section id="p-find">
+  <div class="card"><h2>Which clients have gone quiet?</h2>
+    <p class="note2" style="margin:0 0 10px">The job history is checked for each client&rsquo;s most recent job. Anyone with no job since the cut-off is a lapsed client.</p>
     <div class="filters">
-      <label class="f">Product<select id="f-prod"></select></label>
-      <label class="f">Billing<select id="f-bill"><option value="">Any</option><option>Yearly</option><option>Quarterly</option></select></label>
-      <label class="f">Renews within<select id="f-ren"><option value="">Any time</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></label>
-      <label class="f">Last service<select id="f-svc"><option value="">Any</option><option value="180">Over 6 months ago</option><option value="365">Over 12 months ago</option></select></label>
-      <label class="f">Client type<select id="f-type"><option value="">All</option><option>Commercial</option><option>Residential</option></select></label>
+      <label class="f">No job in the last<select id="f-gap"><option value="12">12 months</option><option value="18">18 months</option><option value="24" selected>24 months</option><option value="36">36 months</option></select></label>
+      <label class="f">Client type<select id="f-type"><option value="">All</option><option>Residential</option><option>Commercial</option></select></label>
+      <label class="f">Last system worked on<select id="f-sys"></select></label>
     </div>
-    <div class="stat" id="aud-stat"></div>
-    <p class="note2">Clients without an email address or who have opted out are skipped automatically. Untick a row to leave someone out by hand.</p>
+    <div class="stat" id="find-stat"></div>
+    <p class="note2">Flagged clients are held back automatically with the reason shown: an outstanding debt, a sold property, a removed system, no email on file or an opt-out. Untick anyone else to leave them out.</p>
   </div>
-  <div class="card"><h2>Matching clients</h2><div style="overflow-x:auto"><table class="t stack" id="aud-table"></table></div>
-    <p style="margin:12px 0 0"><button class="btnp" id="to-msg">Next: write the message</button></p></div>
+  <div class="card"><h2>Lapsed clients</h2><div style="overflow-x:auto"><table class="t stack" id="find-table"></table></div>
+    <p style="margin:12px 0 0"><button class="btnp" id="to-text">Next: draft the personal text</button></p></div>
 </section>
 
-<section id="p-message" class="hidden">
-  <div class="grid2">
-    <div class="card"><h2>Choose a template</h2>
-      <div id="tpl-list" style="display:grid;gap:8px"></div>
-      <p class="note2">Fields in curly brackets are filled in per client when the email is built.</p></div>
-    <div class="card"><h2>Preview for <select id="pv-client" style="max-width:100%"></select></h2>
-      <div class="mail"><div class="subj" id="pv-subj"></div><pre id="pv-body"></pre></div>
-      <p style="margin:12px 0 0"><button class="btnp" id="to-send">Next: check and send</button></p></div>
-  </div>
+<section id="p-text" class="hidden">
+  <div class="card"><h2>One personal paragraph per client</h2>
+    <p class="note2" style="margin:0">Drafted from each client&rsquo;s job history, with a warmer or firmer tone the longer it has been. Repeat clients get an extra line. Edit any of them. It merges into the email at the <b>[PERSONAL]</b> spot.</p></div>
+  <div class="card"><div id="text-list"></div></div>
+  <p style="margin:0"><button class="btnp" id="to-send">Next: review and send</button></p>
 </section>
 
 <section id="p-send" class="hidden">
   <div class="grid2">
-    <div class="card"><h2>Pre-send checks</h2><ul class="checks" id="checks"></ul></div>
-    <div class="card"><h2>Send</h2><div id="send-box"></div></div>
+    <div class="card"><h2>Review</h2>
+      <div class="stat" id="send-stat"></div>
+      <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><button class="btng" data-bulk="Ready">Mark all ready</button><button class="btng" data-bulk="Draft">Reset to draft</button><button class="btng" data-bulk="N/A">Mark all N/A</button></p>
+      <div style="overflow-x:auto"><table class="t stack" id="send-table"></table></div></div>
+    <div>
+      <div class="card"><h2>Preview</h2><div class="mail" id="mail"></div></div>
+      <div class="card" style="margin-top:14px"><h2>Send</h2>
+        <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="testmode" checked> Test mode: send to my own inbox first</label>
+        <p class="note2" style="margin:0 0 10px">Real sends go out in batches of 25 so mail providers do not flag it as bulk mail. This demo only simulates it.</p>
+        <p style="margin:0"><button class="btnp" id="do-send">Send</button></p><div id="send-log" class="note2" style="margin-top:10px"></div></div>
+    </div>
   </div>
 </section>
 
@@ -163,118 +167,134 @@
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const money = n => "$" + n.toFixed(2);
 const fmtD = s => new Date(s + "T00:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
-const days = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);
-let S, tab = "audience", tplId = "T1", off = new Set(), mine = null, shown = null;
+const monthsAgo = (d, now) => Math.round((new Date(now) - new Date(d)) / 2629800000);
+const TABS = ["find", "text", "send", "results"];
+let S, tab = "find", off = new Set(), edits = {}, status = {}, sel = null, mine = null, shown = null, testSent = false;
 
-function skipReason(c) { return !c.email ? "No email on file" : c.opted_out === "Yes" ? "Opted out" : ""; }
-function audience() {
-  const p = $("f-prod").value, b = $("f-bill").value, r = $("f-ren").value, v = $("f-svc").value, t = $("f-type").value;
-  return S.clients.filter(c => (!p || c.product === p) && (!b || c.billing === b) && (!t || c.type === t) &&
-    (!r || (days(c.renewal, S.today) >= 0 && days(c.renewal, S.today) <= +r)) && (!v || days(S.today, c.last_service) > +v));
+function flags(c) {
+  const f = [];
+  if (c.outstanding_debt === "Yes") f.push("Outstanding debt");
+  if (c.property_sold === "Yes") f.push("Property sold");
+  if (c.system_removed === "Yes") f.push("System removed");
+  if (!c.email) f.push("No email");
+  if (c.opted_out === "Yes") f.push("Opted out");
+  return f;
 }
-function recipients() { return audience().filter(c => !skipReason(c) && !off.has(c.code)); }
+function lapsed() {
+  const g = +$("f-gap").value, t = $("f-type").value, y = $("f-sys").value;
+  return S.clients.filter(c => monthsAgo(c.last_job, S.today) >= g && (!t || c.type === t) && (!y || c.system === y))
+    .sort((a, b) => a.last_job.localeCompare(b.last_job));
+}
+function recipients() { return lapsed().filter(c => !flags(c).length && !off.has(c.code)); }
 
-function renderAudience() {
-  const a = audience(), rec = recipients(), skipped = a.filter(c => skipReason(c)).length;
-  $("aud-stat").innerHTML = `<div><b>${a.length}</b><span>match the filters</span></div><div><b>${rec.length}</b><span>will receive it</span></div>` +
-    `<div><b>${skipped}</b><span>skipped automatically</span></div><div><b>${money(rec.reduce((n, c) => n + c.price_inc_gst, 0))}</b><span>subscription value reached</span></div>`;
-  $("aud-table").innerHTML = "<tr><th></th><th>Client</th><th>Product</th><th>Billing</th><th>Renews</th><th>Last service</th><th>Status</th></tr>" +
-    a.map(c => { const sk = skipReason(c), on = !sk && !off.has(c.code);
-      return `<tr class="${sk ? "skiprow" : ""}"><td data-label="Include"><input type="checkbox" data-c="${c.code}" ${on ? "checked" : ""} ${sk ? "disabled" : ""} aria-label="Include ${c.business}"></td>` +
-        `<td data-label="Client">${c.business}</td><td data-label="Product">${c.product}</td><td data-label="Billing">${c.billing}</td><td data-label="Renews">${fmtD(c.renewal)}</td>` +
-        `<td data-label="Last service">${fmtD(c.last_service)}</td><td data-label="Status">${sk ? `<span class="pill skip">${sk}</span>` : on ? '<span class="pill ok">Will receive</span>' : '<span class="pill skip">Left out</span>'}</td></tr>`; }).join("") ||
-    '<tr><td>No clients match. Loosen a filter.</td></tr>';
-  $("aud-table").querySelectorAll("input[type=checkbox]").forEach(x => x.onchange = () => { x.checked ? off.delete(x.dataset.c) : off.add(x.dataset.c); renderAudience(); });
-  $("to-msg").disabled = rec.length === 0;
+function tone(c) { const m = monthsAgo(c.last_job, S.today); return m <= 30 ? "Overdue" : "Long overdue"; }
+function draft(c) {
+  const m = monthsAgo(c.last_job, S.today);
+  let t = m <= 30 ? `It's been a while since we ${c.job}, and we wanted to check everything is still running smoothly.`
+                  : `It's been a long while since we ${c.job}, and we'd love to make sure everything is still performing at its best.`;
+  if (c.jobs >= 3) t += " We've actually worked on your property a few times, so we know your setup well.";
+  return t;
+}
+const personal = c => edits[c.code] ?? draft(c);
+
+function renderFind() {
+  const a = lapsed(), rec = recipients(), held = a.filter(c => flags(c).length).length;
+  $("find-stat").innerHTML = `<div><b>${a.length}</b><span>lapsed clients</span></div><div><b>${held}</b><span>held back (flagged)</span></div><div><b>${rec.length}</b><span>will be contacted</span></div>`;
+  $("find-table").innerHTML = "<tr><th></th><th>Client</th><th>Last job</th><th>Jobs</th><th>Last system</th><th>Status</th></tr>" +
+    a.map(c => { const f = flags(c), on = !f.length && !off.has(c.code);
+      return `<tr class="${f.length ? "skiprow" : ""}"><td data-label="Include"><input type="checkbox" data-c="${c.code}" ${on ? "checked" : ""} ${f.length ? "disabled" : ""} aria-label="Include ${c.client}"></td>` +
+        `<td data-label="Client">${c.client}</td><td data-label="Last job">${fmtD(c.last_job)}</td><td data-label="Jobs" class="num">${c.jobs}</td><td data-label="Last system">${c.system}</td>` +
+        `<td data-label="Status">${f.length ? f.map(x => `<span class="pill skip">${x}</span>`).join(" ") : on ? '<span class="pill ok">Will contact</span>' : '<span class="pill skip">Left out</span>'}</td></tr>`; }).join("") || '<tr><td>No lapsed clients match.</td></tr>';
+  $("find-table").querySelectorAll("input[type=checkbox]").forEach(x => x.onchange = () => { x.checked ? off.delete(x.dataset.c) : off.add(x.dataset.c); renderFind(); });
+  $("to-text").disabled = rec.length === 0;
 }
 
-function fill(txt, c) {
-  const link = "https://pay.example.test/c/" + c.code;
-  const map = { first_name: c.first_name, business: c.business, product: c.product, amount: money(c.price_inc_gst),
-    quarterly: money(c.price_inc_gst / 4), renewal: fmtD(c.renewal), link };
-  return txt.replace(/\{(\w+)\}/g, (m, k) => map[k] ?? m);
-}
-function renderMessage() {
+function renderText() {
   const rec = recipients();
-  $("tpl-list").innerHTML = S.templates.map(t => `<label style="border:1px solid ${t.id === tplId ? "var(--blue)" : "var(--line)"};border-radius:8px;padding:10px 12px;cursor:pointer;display:block">` +
-    `<input type="radio" name="tpl" value="${t.id}" ${t.id === tplId ? "checked" : ""}> <b>${t.name}</b><div class="note2">${t.subject}</div></label>`).join("");
-  $("tpl-list").querySelectorAll("input").forEach(x => x.onchange = () => { tplId = x.value; renderMessage(); });
-  const cur = $("pv-client").value;
-  $("pv-client").innerHTML = rec.slice(0, 15).map(c => `<option value="${c.code}" ${c.code === cur ? "selected" : ""}>${c.business}</option>`).join("");
-  const c = rec.find(x => x.code === $("pv-client").value) || rec[0], t = S.templates.find(x => x.id === tplId);
-  if (!c) { $("pv-subj").textContent = "No recipients. Go back to Audience."; $("pv-body").textContent = ""; return; }
-  $("pv-subj").textContent = "Subject: " + fill(t.subject, c); $("pv-body").textContent = fill(t.body, c);
-  $("pv-client").onchange = renderMessage;
+  $("text-list").innerHTML = rec.map(c => `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">` +
+    `<b>${c.client}</b><span class="note2" style="margin:0">Last job ${fmtD(c.last_job)} &middot; ${c.jobs} job${c.jobs > 1 ? "s" : ""} &middot; <span class="pill">${tone(c)}</span>${edits[c.code] !== undefined ? ' <span class="pill">Edited</span>' : ""}</span></div>` +
+    `<textarea data-c="${c.code}" rows="3" style="width:100%;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-1);color:var(--text-primary)">${personal(c)}</textarea>` +
+    `${edits[c.code] !== undefined ? `<button class="btng" data-reset="${c.code}" style="margin-top:6px">Reset to draft</button>` : ""}</div>`).join("") || '<p class="note2">No recipients. Go back to step 1.</p>';
+  $("text-list").querySelectorAll("textarea").forEach(x => x.onchange = () => { edits[x.dataset.c] = x.value; renderText(); });
+  $("text-list").querySelectorAll("[data-reset]").forEach(x => x.onclick = () => { delete edits[x.dataset.reset]; renderText(); });
+  $("to-send").disabled = rec.length === 0;
 }
 
-function renderSend() {
-  const a = audience(), rec = recipients(), t = S.templates.find(x => x.id === tplId);
-  const recent = new Set(S.outreach.filter(o => days(S.today, o.sent) <= 30).map(o => o.code));
-  const dup = rec.filter(c => recent.has(c.code)).length, sk = a.filter(c => skipReason(c)).length;
-  const items = [
-    [rec.length > 0, `${rec.length} recipients selected`],
-    [true, `Template: ${t.name}`],
-    [true, `${sk} skipped automatically (no email or opted out)`],
-    [dup === 0, dup ? `${dup} were already emailed in the last 30 days. Consider leaving them out.` : "Nobody here was emailed in the last 30 days"],
-    [!/\{\w+\}/.test(rec.length ? fill(t.subject + t.body, rec[0]) : ""), "All merge fields filled in"]];
-  $("checks").innerHTML = items.map(([ok, txt]) => `<li><span class="pill ${ok ? "ok" : "skip"}">${ok ? "Pass" : "Review"}</span><span>${txt}</span></li>`).join("");
-  $("send-box").innerHTML = mine ? `<p>Simulated send complete: <b>${mine.n}</b> emails queued. Nothing was actually sent.</p><p><button class="btnp" id="go-res">See results</button></p>` :
-    `<p>This sends nothing. It records a campaign so you can see how results tracking works.</p><p><button class="btnp" id="do-send" ${rec.length ? "" : "disabled"}>Send to ${rec.length} clients (simulated)</button></p>`;
-  if ($("do-send")) $("do-send").onclick = () => {
-    mine = { id: "C4", name: "Your campaign: " + t.name, template: t.id, sent: S.today, codes: rec.map(c => c.code), n: rec.length, ff: false }; shown = "C4"; tab = "send"; render(); };
-  if ($("go-res")) $("go-res").onclick = () => { tab = "results"; render(); };
+function st(c) { return status[c.code] || "Draft"; }
+function mailHtml(c) {
+  return `<div class="subj">Subject: ${c.first_name}, time for your annual system health check?</div><pre>Dear ${c.first_name},\n\n${personal(c)}\n\n` +
+    `Just like a car, a security and automation system works best with regular servicing. Our Annual System Health Check covers:\n  \u2022 Testing alarm sensors, sirens and backup batteries\n  \u2022 Checking camera views and recorder health\n  \u2022 Reviewing access, intercom and network settings\n  \u2022 Installing available firmware updates\n\n` +
+    `Because we installed your system, we already know it and can usually do this quickly. Reply to this email or call us on 1300 000 000 to book.\n\nKind regards,\nThe Kestrel Bay Systems service team\n12 Example Rd, Sampleton VIC 9999\n\nUnsubscribe from service reminders</pre>`;
 }
+function renderSend() {
+  const rec = recipients(); if (!sel || !rec.find(c => c.code === sel)) sel = rec[0] && rec[0].code;
+  const n = k => rec.filter(c => st(c) === k).length;
+  $("send-stat").innerHTML = ["Draft", "Ready", "N/A", "Sent"].map(k => `<div><b>${n(k)}</b><span>${k}</span></div>`).join("");
+  $("send-table").innerHTML = "<tr><th>Client</th><th>Status</th><th></th></tr>" + rec.map(c => `<tr style="${c.code === sel ? "outline:2px solid var(--blue);outline-offset:-2px" : ""}"><td data-label="Client"><a href="#" data-p="${c.code}" style="color:var(--blue)">${c.client}</a></td>` +
+    `<td data-label="Status"><span class="pill">${st(c)}</span></td><td data-label=""><select data-s="${c.code}" aria-label="Status for ${c.client}" ${st(c) === "Sent" ? "disabled" : ""}>${["Draft", "Ready", "N/A", "Sent"].map(k => `<option ${k === st(c) ? "selected" : ""}>${k}</option>`).join("")}</select></td></tr>`).join("");
+  $("send-table").querySelectorAll("[data-s]").forEach(x => x.onchange = () => { status[x.dataset.s] = x.value; renderSend(); });
+  $("send-table").querySelectorAll("[data-p]").forEach(x => x.onclick = e => { e.preventDefault(); sel = x.dataset.p; renderSend(); });
+  document.querySelectorAll("[data-bulk]").forEach(b => b.onclick = () => { rec.forEach(c => { if (st(c) !== "Sent") status[c.code] = b.dataset.bulk; }); renderSend(); });
+  const c = rec.find(x => x.code === sel); $("mail").innerHTML = c ? mailHtml(c) : "No recipients.";
+  $("do-send").textContent = $("testmode").checked ? "Send test to my inbox" : `Send ${n("Ready")} ready emails`;
+  $("do-send").disabled = !$("testmode").checked && n("Ready") === 0;
+}
+$("testmode").onchange = renderSend;
+$("do-send").onclick = () => {
+  const rec = recipients(), ready = rec.filter(c => st(c) === "Ready");
+  if ($("testmode").checked) { testSent = true; $("send-log").textContent = "Test email sent to your own inbox (simulated). Check it looks right, then untick Test mode to send for real."; return; }
+  const batches = Math.ceil(ready.length / 25), lines = [];
+  for (let i = 0; i < batches; i++) lines.push(`Batch ${i + 1}: ${Math.min(25, ready.length - i * 25)} emails queued`);
+  ready.forEach(c => status[c.code] = "Sent");
+  mine = { id: "C3", name: "Annual health check: wave 3 (yours)", sent: S.today, codes: ready.map(c => c.code), ff: false }; shown = "C3";
+  renderSend(); $("send-log").innerHTML = lines.join("<br>") + "<br><b>Simulated. Nothing was sent.</b> Open Results.";
+};
 
 function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return ((h >>> 0) % 1000) / 1000; }
 function campaigns() {
   const map = {};
-  S.outreach.forEach(o => { (map[o.campaign_id] ||= { id: o.campaign_id, name: o.campaign, template: o.template, sent: o.sent, rows: [] }).rows.push(o); });
+  S.outreach.forEach(o => { (map[o.campaign_id] ||= { id: o.campaign_id, name: o.campaign, sent: o.sent, rows: [] }).rows.push(o); });
   const list = Object.values(map);
-  if (mine) list.push({ id: mine.id, name: mine.name, template: mine.template, sent: mine.sent, mine: true, rows: mine.codes.map(code => {
+  if (mine) list.push({ id: mine.id, name: mine.name, sent: mine.sent, mine: true, rows: mine.codes.map(code => {
     if (!mine.ff) return { code, opened: "-", clicked: "-", outcome: "" };
-    const h = hash(code + mine.template), op = h < 0.62, cl = op && hash(code + "c") < 0.45;
-    return { code, opened: op ? "Yes" : "No", clicked: cl ? "Yes" : "No", outcome: cl && hash(code + "p") < 0.55 ? (mine.template === "T3" ? "Booked" : "Paid") : "" }; }) });
+    const op = hash(code + "o") < 0.58, cl = op && hash(code + "c") < 0.4;
+    return { code, opened: op ? "Yes" : "No", clicked: cl ? "Yes" : "No", outcome: cl && hash(code + "b") < 0.55 ? "Booked" : "" }; }) });
   return list;
 }
 const rate = (n, d) => d ? Math.round(100 * n / d) + "%" : "-";
 function renderResults() {
   const list = campaigns();
-  $("res-top").innerHTML = `<p class="note2">Past campaigns are sample data. Send one from step 3 and it appears here. Use <b>Fast-forward 3 days</b> to see its results come in.</p>`;
-  $("res-table").innerHTML = "<tr><th>Campaign</th><th>Sent</th><th>Emails</th><th>Opened</th><th>Clicked</th><th>Converted</th><th></th></tr>" +
-    list.map(c => { const n = c.rows.length, o = c.rows.filter(r => r.opened === "Yes").length, k = c.rows.filter(r => r.clicked === "Yes").length, p = c.rows.filter(r => r.outcome).length;
-      return `<tr><td data-label="Campaign"><b>${c.name}</b></td><td data-label="Sent">${fmtD(c.sent)}</td><td data-label="Emails" class="num">${n}</td>` +
-        `<td data-label="Opened" class="num">${c.mine && !mine.ff ? "-" : rate(o, n)}</td><td data-label="Clicked" class="num">${c.mine && !mine.ff ? "-" : rate(k, n)}</td>` +
-        `<td data-label="Converted" class="num">${c.mine && !mine.ff ? "-" : rate(p, n)}</td><td><button class="btng" data-id="${c.id}">Details</button>` +
-        `${c.mine && !mine.ff ? ' <button class="btng" id="ff">Fast-forward 3 days</button>' : ""}</td></tr>`; }).join("");
+  $("res-top").innerHTML = '<p class="note2">The first two waves are sample data. Send one from step 3 (untick Test mode, mark clients Ready) and it appears here. Then tap <b>Fast-forward 3 days</b>.</p>';
+  $("res-table").innerHTML = "<tr><th>Campaign</th><th>Sent</th><th>Emails</th><th>Opened</th><th>Clicked</th><th>Booked</th><th></th></tr>" +
+    list.map(c => { const n = c.rows.length, hid = c.mine && !mine.ff, o = c.rows.filter(r => r.opened === "Yes").length, k = c.rows.filter(r => r.clicked === "Yes").length, b = c.rows.filter(r => r.outcome).length;
+      return `<tr><td data-label="Campaign"><b>${c.name}</b></td><td data-label="Sent">${fmtD(c.sent)}</td><td data-label="Emails" class="num">${n}</td><td data-label="Opened" class="num">${hid ? "-" : rate(o, n)}</td>` +
+        `<td data-label="Clicked" class="num">${hid ? "-" : rate(k, n)}</td><td data-label="Booked" class="num">${hid ? "-" : b}</td><td><button class="btng" data-id="${c.id}">Details</button>${hid ? ' <button class="btng" id="ff">Fast-forward 3 days</button>' : ""}</td></tr>`; }).join("");
   $("res-table").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => { shown = b.dataset.id; renderResults(); });
   if ($("ff")) $("ff").onclick = () => { mine.ff = true; renderResults(); };
-  const c = list.find(x => x.id === shown) || list[0], n = c.rows.length, hidden = c.mine && !mine.ff;
-  const cnt = k => c.rows.filter(r => r[k] === "Yes").length, conv = c.rows.filter(r => r.outcome).length;
-  const steps = [["Sent", n], ["Opened", cnt("opened")], ["Clicked", cnt("clicked")], ["Converted", conv]];
-  const follow = c.rows.filter(r => r.opened === "Yes" && r.clicked === "Yes" && !r.outcome).map(r => S.clients.find(x => x.code === r.code)).filter(Boolean);
-  $("res-detail").innerHTML = `<h2>${c.name}</h2>` + (hidden ? '<p class="note2">Results arrive over the next few days. Tap Fast-forward 3 days above.</p>' :
+  const c = list.find(x => x.id === shown) || list[0], n = c.rows.length, hid = c.mine && !mine.ff, cnt = k => c.rows.filter(r => r[k] === "Yes").length;
+  const steps = [["Sent", n], ["Opened", cnt("opened")], ["Clicked", cnt("clicked")], ["Booked a visit", c.rows.filter(r => r.outcome).length]];
+  const follow = c.rows.filter(r => r.clicked === "Yes" && !r.outcome).map(r => S.clients.find(x => x.code === r.code)).filter(Boolean);
+  $("res-detail").innerHTML = `<h2>${c.name}</h2>` + (hid ? '<p class="note2">Replies arrive over the next few days. Tap Fast-forward 3 days above.</p>' :
     steps.map(([l, v]) => `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${l}</span><span>${v} (${rate(v, n)})</span></div><div class="bar"><i style="width:${n ? 100 * v / n : 0}%"></i></div></div>`).join("") +
-    `<h2 style="margin-top:16px">Follow up: clicked but did not convert (${follow.length})</h2>` +
-    (follow.length ? `<ul class="checks">${follow.slice(0, 8).map(f => `<li><b>${f.business}</b><span class="note2">${f.product}, renews ${fmtD(f.renewal)}</span></li>`).join("")}</ul>` : '<p class="note2">Nobody to chase.</p>'));
+    `<h2 style="margin-top:16px">Follow up by phone: clicked but did not book (${follow.length})</h2>` +
+    (follow.length ? `<ul class="checks">${follow.slice(0, 8).map(f => `<li><b>${f.client}</b><span class="note2">${f.system}, last job ${fmtD(f.last_job)}</span></li>`).join("")}</ul>` : '<p class="note2">Nobody to chase.</p>'));
 }
 
 function render() {
-  ["audience", "message", "send", "results"].forEach(t => $("p-" + t).classList.toggle("hidden", t !== tab));
+  TABS.forEach(t => $("p-" + t).classList.toggle("hidden", t !== tab));
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
-  ({ audience: renderAudience, message: renderMessage, send: renderSend, results: renderResults })[tab]();
+  ({ find: renderFind, text: renderText, send: renderSend, results: renderResults })[tab]();
 }
 function go(t) { tab = t; history.replaceState(null, "", "#" + t); render(); }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.t));
-$("to-msg").onclick = () => go("message"); $("to-send").onclick = () => go("send");
+$("to-text").onclick = () => go("text"); $("to-send").onclick = () => go("send");
 fetch("/api/data").then(r => r.json()).then(d => {
-  S = d; { const h = location.hash.slice(1); if (["audience", "message", "send", "results"].includes(h)) tab = h; }
+  S = d; { const h = location.hash.slice(1); if (TABS.includes(h)) tab = h; }
   $("asof").textContent = fmtD(S.today);
-  $("f-prod").innerHTML = '<option value="">All products</option>' + [...new Set(S.clients.map(c => c.product))].map(p => `<option>${p}</option>`).join("");
-  ["f-prod", "f-bill", "f-ren", "f-svc", "f-type"].forEach(id => $(id).onchange = () => { off.clear(); renderAudience(); });
-  $("f-bill").value = "Yearly"; $("f-ren").value = "90";
+  $("f-sys").innerHTML = '<option value="">Any</option>' + [...new Set(S.clients.map(c => c.system))].sort().map(p => `<option>${p}</option>`).join("");
+  ["f-gap", "f-type", "f-sys"].forEach(id => $(id).onchange = () => { off.clear(); renderFind(); });
   render();
 });
 </script>
