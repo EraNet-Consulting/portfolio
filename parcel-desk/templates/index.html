@@ -2557,15 +2557,16 @@ function renderReturns() {
       return `<tr><td>${x.id}</td><td>${x.item}</td><td>${x.client}</td><td>${x.supplier}</td><td>${x.reason}</td>
         <td><span class="st ${cls}">${chase ? "Chase &middot; " : ""}${x.status}</span><div class="muted">updated ${fmtDate(x.updated)}</div></td>
         <td class="num">${aud(x.value)}</td><td class="num">${age(x.opened, S.as_of)}</td>
-        <td style="white-space:nowrap">${i >= 0 && i < 3 ? `<button class="alt sm" data-adv="${x.id}">Advance</button> ` : ""}${!closed(x) ? `<button class="alt sm" data-lbl="${x.id}">Return label</button>` : ""}</td></tr>`; }).join("")
+        <td style="white-space:nowrap">${i >= 0 && i < 3 ? `<button class="alt sm" data-adv="${x.id}">Advance</button> ` : ""}${!closed(x) ? `<button class="alt sm" data-lbl="${x.id}">Return label</button> <button class="alt sm" data-prn="${x.id}">Print</button>` : ""}</td></tr>`; }).join("")
       : '<tr><td colspan="9" class="muted">Nothing here.</td></tr>');
   label($("rtable"));
   $("rtable").querySelectorAll("[data-adv]").forEach(b => b.onclick = () => {
     const r = S.returns.find(x => x.id === b.dataset.adv); r.status = RETURN_FLOW[RETURN_FLOW.indexOf(r.status) + 1]; r.updated = S.as_of; render(); });
-  $("rtable").querySelectorAll("[data-lbl]").forEach(b => b.onclick = () => {
-    const r = S.returns.find(x => x.id === b.dataset.lbl), a = S.suppliers[r.supplier];
+  const fill = id => { const r = S.returns.find(x => x.id === id), a = S.suppliers[r.supplier];
     $("l-name").value = a.attn + ", " + r.supplier; $("l-street").value = a.street; $("l-suburb").value = a.suburb;
-    $("l-state").value = a.state; $("l-pc").value = a.postcode; $("l-ref").value = r.id; tab = "label"; render(); });
+    $("l-state").value = a.state; $("l-pc").value = a.postcode; $("l-ref").value = r.id; };
+  $("rtable").querySelectorAll("[data-lbl]").forEach(b => b.onclick = () => { fill(b.dataset.lbl); tab = "label"; history.replaceState(null, "", "#label"); render(); });
+  $("rtable").querySelectorAll("[data-prn]").forEach(b => b.onclick = () => { fill(b.dataset.prn); renderLabel(); openPrint(); });
 }
 
 function qr(text) {                       // real, scannable QR code (encodes demo text only)
