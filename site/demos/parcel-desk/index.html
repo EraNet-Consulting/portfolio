@@ -55,15 +55,15 @@
   .form .row { display:grid; grid-template-columns:1fr 70px 80px; gap:8px; }
   /* label: generic demo layout */
   #label { width:300px; min-height:450px; background:#fff; color:#111; border:2px solid #111; padding:14px; font-family:Arial,Helvetica,sans-serif; display:grid; gap:10px; align-content:start; margin:auto; }
-  #label .svc { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #111; padding-bottom:8px; }
-  #label .svc b { font-size:22px; }
-  #label .svc span { background:#111; color:#fff; padding:3px 8px; font-weight:700; font-size:13px; }
-  #label .from { font-size:11px; line-height:1.35; }
-  #label .to { font-size:16px; line-height:1.3; font-weight:700; border-top:1px dashed #555; border-bottom:1px dashed #555; padding:10px 0; }
-  #label .meta { display:flex; justify-content:space-between; font-size:11px; }
+  :is(#label,.mini) .svc { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #111; padding-bottom:8px; }
+  :is(#label,.mini) .svc b { font-size:22px; }
+  :is(#label,.mini) .svc span { background:#111; color:#fff; padding:3px 8px; font-weight:700; font-size:13px; }
+  :is(#label,.mini) .from { font-size:11px; line-height:1.35; }
+  :is(#label,.mini) .to { font-size:16px; line-height:1.3; font-weight:700; border-top:1px dashed #555; border-bottom:1px dashed #555; padding:10px 0; }
+  :is(#label,.mini) .meta { display:flex; justify-content:space-between; font-size:11px; }
   
-  #label .trk { text-align:center; font-family:monospace; font-size:14px; letter-spacing:2px; }
-  #label .demo { text-align:center; font-size:10px; color:#555; border-top:1px solid #aaa; padding-top:6px; }
+  :is(#label,.mini) .trk { text-align:center; font-family:monospace; font-size:14px; letter-spacing:2px; }
+  :is(#label,.mini) .demo { text-align:center; font-size:10px; color:#555; border-top:1px solid #aaa; padding-top:6px; }
   footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
   @media print { body * { visibility:hidden; } #label, #label * { visibility:visible; } #label { position:absolute; left:0; top:0; } }
   main { grid-template-columns:minmax(0,1fr); }
@@ -101,6 +101,19 @@
   #label { width:378px; height:567px; min-height:0; padding:16px; box-sizing:border-box; }
   @page { size:100mm 150mm; margin:0; }
   @media print { #label { width:100mm; height:150mm; border:0; padding:5mm; } }
+
+  .pset { display:grid; grid-template-columns:110px 1fr; gap:4px 10px; font-size:13px; margin:10px 0; }
+  .pset dt { color:var(--text-secondary); font-size:12px; } .pset dd { margin:0; }
+  .prn { width:210px; margin:12px auto 0; }
+  .prn .body { background:#3a3f47; color:#cfd4dc; border-radius:4px 4px 10px 10px; padding:10px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; }
+  .prn .led { width:9px; height:9px; border-radius:50%; background:#777; } .prn .led.on { background:#2fbf71; box-shadow:0 0 6px #2fbf71; } .prn .led.busy { background:#f0a020; box-shadow:0 0 6px #f0a020; }
+  .prn .slot { height:6px; background:#111; margin:0 10px; border-radius:3px 3px 0 0; }
+  .prn .tray { height:250px; overflow:hidden; margin:0 18px; position:relative; }
+  .prn .out { transform:translateY(100%); width:174px; height:261px; margin:0 auto; background:#fff; border:1px solid #bbb; box-shadow:0 3px 8px rgba(0,0,0,.25); overflow:hidden; }
+  .prn .out.go { animation:feed 3.2s steps(48) forwards; } .prn .out.done { transform:translateY(0); }
+  @keyframes feed { from { transform:translateY(100%); } to { transform:translateY(0); } }
+  .prn .mini { box-sizing:border-box; padding:16px; display:grid; gap:10px; align-content:start; font-family:Arial,Helvetica,sans-serif; color:#111; width:378px; transform:scale(.46); transform-origin:top left; }
+  #pstatus { text-align:center; font-size:13px; margin-top:8px; min-height:18px; }
 </style>
 </head>
 <body>
@@ -148,7 +161,7 @@
   <section id="p-label" class="hidden">
     <div class="twocol">
       <div class="card form">
-        <div class="muted">Fill in the details, or use use &ldquo;Create label&rdquo; on a returnldquo;Return labeluse &ldquo;Create label&rdquo; on a returnrdquo; on a return to pre-fill the supplier.</div>
+        <div class="muted">Fill in the details, or use &ldquo;Return label&rdquo; on a return or &ldquo;Label&rdquo; on a delivery to pre-fill.</div>
         <label>Recipient <input id="l-name" value="Returns Dept, Alder Distribution"></label>
         <label>Street <input id="l-street" value="Unit 4, 18 Sample Rd"></label>
         <div class="row"><label>Suburb <input id="l-suburb" value="Eastvale"></label><label>State <input id="l-state" value="VIC"></label><label>Postcode <input id="l-pc" value="9999"></label></div>
@@ -2570,6 +2583,63 @@ function renderLabel() {
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+
+/* ---- Aust-Label printer demo: settings dialog, feed animation, true-size PDF ---- */
+const PRINTER = "Aust-Label (demo)";
+let pjob = 0;
+function labelData() {
+  const ref = $("l-ref").value || "REF", trk = "KB" + String([...ref].reduce((a,c) => (a * 31 + c.charCodeAt(0)) % 1e9, 7)).padStart(9, "0");
+  return {ref, trk, svc: $("l-svc").value.toUpperCase(), kg: $("l-kg").value, name: $("l-name").value, street: $("l-street").value,
+    sub: $("l-suburb").value + " " + $("l-state").value + " " + $("l-pc").value, date: new Date(S.as_of + "T00:00").toLocaleDateString("en-AU")};
+}
+function labelPdf() {                           // hand-built PDF, page = exactly 100 x 150 mm (283.46 x 425.20 pt)
+  const d = labelData(), W = 283.46, H = 425.2, M = 14, A = t => String(t).replace(/[^\x20-\x7e]/g, "-").replace(/([()\\])/g, "\\$1");
+  const ops = [], T = (f, sz, x, y, t, col = "0 g") => ops.push(`${col} BT /${f} ${sz} Tf ${x.toFixed(2)} ${(H - y).toFixed(2)} Td (${A(t)}) Tj ET`);
+  T("F2", 20, M, 38, d.svc);
+  const kw = d.kg + " kg", bw = 70; ops.push(`0 g ${(W - M - bw).toFixed(2)} ${(H - 46).toFixed(2)} ${bw} 24 re f`); T("F2", 12, W - M - bw + 12, 38, kw, "1 g");
+  ops.push(`0 g 1.5 w ${M} ${(H - 54).toFixed(2)} m ${W - M} ${(H - 54).toFixed(2)} l S`);
+  T("F2", 8, M, 70, "FROM"); T("F1", 8, M, 81, "Kestrel Bay Systems (fictional)"); T("F1", 8, M, 92, "12 Placeholder Ave, Northfield VIC 9999");
+  ops.push(`0.5 w [3 3] 0 d ${M} ${(H - 102).toFixed(2)} m ${W - M} ${(H - 102).toFixed(2)} l S [] 0 d`);
+  T("F2", 11, M, 120, "TO"); T("F2", 15, M, 138, d.name); T("F2", 15, M, 156, d.street); T("F2", 15, M, 174, d.sub);
+  ops.push(`0.5 w [3 3] 0 d ${M} ${(H - 186).toFixed(2)} m ${W - M} ${(H - 186).toFixed(2)} l S [] 0 d`);
+  T("F1", 8, M, 200, "Ref: " + d.ref); T("F1", 8, W - M - 50, 200, d.date);
+  const q = qrcode(0, "M"); q.addData("DEMO " + d.trk + " " + d.ref); q.make();
+  const n = q.getModuleCount(), cs = 112 / n, x0 = (W - 112) / 2, y0 = 214;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ops.push(`0 g ${(x0 + c * cs).toFixed(2)} ${(H - y0 - (r + 1) * cs).toFixed(2)} ${(cs + .02).toFixed(2)} ${(cs + .02).toFixed(2)} re f`);
+  T("F3", 11, (W - d.trk.length * 6.6) / 2, 342, d.trk);
+  ops.push(`0.6 g 0.5 w ${M} ${(H - 362).toFixed(2)} m ${W - M} ${(H - 362).toFixed(2)} l S`);
+  T("F1", 7, (W - 150) / 2, 374, "DEMO ONLY - NOT A VALID POSTAGE LABEL", "0.3 g");
+  const stream = ops.join("\n"), objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R >>`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`];
+  let out = "%PDF-1.4\n", off = [];
+  objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xr = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") +
+    `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  return new Blob([out], {type: "application/pdf"});
+}
+function downloadPdf() { const a = document.createElement("a"); a.href = URL.createObjectURL(labelPdf()); a.download = "label-" + labelData().ref + "-100x150mm.pdf"; a.click(); }
+function openPrint() {
+  $("mbox").innerHTML = `<h3>Print label</h3>
+    <dl class="pset"><dt>Printer</dt><dd>${PRINTER}</dd><dt>Paper size</dt><dd>100 x 150 mm (4 x 6 in) thermal label</dd><dt>Orientation</dt><dd>Portrait</dd>
+      <dt>Scale</dt><dd>100% (actual size, no fit to page)</dd><dt>Margins</dt><dd>None</dd><dt>Copies</dt><dd><input id="pcopies" type="number" min="1" max="5" value="1" style="width:60px"></dd></dl>
+    <div class="prn"><div class="tray"><div class="out" id="pout"><div class="mini" id="pmini"></div></div></div><div class="slot"></div><div class="body"><span>${PRINTER}</span><span class="led on" id="pled"></span></div></div>
+    <div id="pstatus" class="muted">Ready. Nothing is sent to a real printer.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button class="go" id="pgo">Print</button><button class="alt" id="ppdf">Download PDF (100 x 150 mm)</button><button class="alt" id="mclose">Close</button></div>`;
+  $("pmini").innerHTML = $("label").innerHTML; $("modal").classList.remove("hidden");
+  $("mclose").onclick = () => { pjob++; $("modal").classList.add("hidden"); };
+  $("ppdf").onclick = downloadPdf;
+  $("pgo").onclick = () => {
+    const my = ++pjob, n = Math.max(1, Math.min(5, +$("pcopies").value || 1)), out = $("pout"), st = $("pstatus"), led = $("pled");
+    $("pgo").disabled = true; out.classList.remove("go", "done"); void out.offsetWidth; led.className = "led busy";
+    st.textContent = `Sending ${n} label${n > 1 ? "s" : ""} to ${PRINTER}...`;
+    setTimeout(() => { if (my !== pjob) return; st.textContent = "Printing... (label 1 of " + n + ")"; out.classList.add("go"); }, 700);
+    setTimeout(() => { if (my !== pjob) return; out.classList.remove("go"); out.classList.add("done"); led.className = "led on"; st.textContent = `Done. ${n} label${n > 1 ? "s" : ""} printed (100 x 150 mm).`; $("pgo").disabled = false; $("pgo").textContent = "Print again"; }, 700 + 3300);
+  };
+}
+
 function render() {
   strip();
   ["deliveries","returns","label"].forEach(t => $("p-" + t).classList.toggle("hidden", t !== tab));
@@ -2585,7 +2655,7 @@ document.querySelectorAll("#rtools .chip").forEach(b => b.onclick = () => { rFil
   document.querySelectorAll("#rtools .chip").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
 $("dq").oninput = render;
 ["l-name","l-street","l-suburb","l-state","l-pc","l-kg","l-svc","l-ref"].forEach(id => $(id).oninput = renderLabel);
-$("l-print").onclick = () => window.print();
+$("l-print").onclick = openPrint;
 fetch("data.json").then(r => r.json()).then(d => { S = d; { const h = location.hash.slice(1); if (['deliveries', 'returns', 'label'].includes(h)) tab = h; } $("asof").textContent = fmtDate(S.as_of) + " " + S.as_of.slice(0,4); render(); });
 </script>
 </body>
