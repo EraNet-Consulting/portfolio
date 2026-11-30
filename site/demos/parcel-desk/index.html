@@ -95,7 +95,7 @@
   .modal.hidden { display:none; }
   .modal .box { background:var(--surface-1); border-radius:12px; padding:18px 20px; max-width:460px; width:100%; }
   .modal h3 { margin:0 0 8px; font-size:16px; }
-  pre.cmt { background:var(--surface-0,#f3f3f3); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:13px/1.5 ui-monospace,Menlo,monospace; white-space:pre-wrap; word-break:break-word; margin:10px 0; }
+  div.cmt { background:var(--surface-0,#f3f3f3); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:13px/1.5 ui-monospace,Menlo,monospace; word-break:break-word; margin:10px 0; line-height:1.6; }
   .qr { width:150px; margin:auto; } .qr svg { width:100%; height:auto; display:block; }
   /* 100 x 150 mm thermal label */
   #label { width:378px; height:567px; min-height:0; padding:16px; box-sizing:border-box; }
@@ -2493,17 +2493,23 @@ const needsChase = r => !closed(r) && age(r.updated, S.as_of) > 14;
 const addrOf = c => { const h = [...c].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 997, 7), subs = ["Northfield","Eastvale","Port Alder","Westmoor","Southbrook","Midhaven"];
   return `${10 + h % 80} Sample St, ${subs[h % 6]} VIC 9999`; };
 const poOf = x => "PO" + x.id.slice(1);
-function commentOf(x) {                          // blank fields are left out, same as the real comment
-  return [["Delivery from", x.supplier], ["Goods", x.item], ["For", x.client], ["PO", poOf(x)], ["JN", x.job_ref], ["Address", addrOf(x.client)]]
-    .filter(([, v]) => v).map(([k, v]) => k + ": " + v).join("\n");
-}
+const commentLines = x => [
+  [["Delivery from", x.supplier]], [["Goods", x.item]],
+  [["For", x.client], ["PO", poOf(x)], ["JN", x.job_ref]],            // one line, comma separated
+  [["Address", addrOf(x.client)]]
+].map(l => l.filter(([, v]) => v)).filter(l => l.length);                // blank fields and their labels are dropped
+const commentOf = x => commentLines(x).map(l => l.map(([k, v]) => k + ": " + v).join(", ")).join("\n");
+const commentHtml = x => commentLines(x).map(l => l.map(([k, v]) => `<b>${k}:</b> ${esc(v)}`).join(", ")).join("<br>");
 function showComment(x) {
   $("mbox").innerHTML = `<h3>Delivery comment</h3><div class="muted">Paste this into the job so the technician knows what is arriving and where.</div>
-    <pre class="cmt" id="cmt">${esc(commentOf(x))}</pre>
+    <div class="cmt" id="cmt">${commentHtml(x)}</div>
     <button class="go" id="mcopy">Copy</button> <button class="alt" id="mlbl">Label</button> <button class="alt" id="mjn">Open ${x.job_ref}</button> <button class="alt" id="mclose">Close</button><div class="muted" id="mnote" style="margin-top:8px"></div>`;
   $("modal").classList.remove("hidden");
   $("mclose").onclick = () => $("modal").classList.add("hidden");
-  $("mcopy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(commentOf(x)).catch(() => {}); $("mnote").textContent = "Copied."; };
+  $("mcopy").onclick = () => { const html = commentHtml(x), txt = commentOf(x);
+    try { navigator.clipboard.write([new ClipboardItem({"text/html": new Blob([html], {type: "text/html"}), "text/plain": new Blob([txt], {type: "text/plain"})})]).catch(() => navigator.clipboard.writeText(txt)); }
+    catch (e) { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); }
+    $("mnote").textContent = "Copied (bold labels kept when pasted into a rich text field)."; };
   $("mjn").onclick = () => { $("mnote").textContent = "Demo: this would open job " + x.job_ref + " in the job system."; };
   $("mlbl").onclick = () => { const a = addrOf(x.client).match(/^(.*), (.*) (VIC) (\d+)$/);
     $("l-name").value = x.client; $("l-street").value = a[1]; $("l-suburb").value = a[2]; $("l-state").value = a[3]; $("l-pc").value = a[4]; $("l-ref").value = x.job_ref;
@@ -2536,8 +2542,8 @@ function renderDeliveries() {
   $("dtable").innerHTML = "<tr><th>Ref</th><th>Item</th><th>Supplier</th><th>For</th><th>Status</th><th>Tracking</th><th></th></tr>" +
     (rows.length ? rows.map(x => { const late = isLate(x), done = x.status === "Delivered";
       return `<tr><td>${x.id}</td><td>${x.item}</td><td>${x.supplier}</td><td>${x.client}<div class="muted">${x.job_ref}</div></td>
-        <td><span class="pill ${done ? "done" : late ? "late" : "prog"}">${done ? "Delivered" : late ? age(x.expected, S.as_of) + "d late" : "In progress"}</span>
-          <div class="muted">Ordered ${fmtDate(x.ordered)} &middot; ${age(x.ordered, S.as_of)} days ago</div></td>
+        <td><div class="muted">Ordered ${fmtDate(x.ordered)} &middot; ${age(x.ordered, S.as_of)} days ago</div>
+          <span class="pill ${done ? "done" : late ? "late" : "prog"}">${done ? "Delivered" : late ? age(x.expected, S.as_of) + "d late" : "In progress"}</span></td>
         <td class="muted">${x.tracking}</td><td style="white-space:nowrap"><button class="alt sm" data-cm="${x.id}">Comment</button> <button class="alt sm" data-lb="${x.id}">Label</button> <button class="alt sm" data-jn="${x.job_ref}">Open JN</button>
           ${done ? "" : `<button class="alt sm" data-id="${x.id}">Mark received</button>`}</td></tr>`; }).join("")
       : '<tr><td colspan="7" class="muted">Nothing matches.</td></tr>');
@@ -2556,7 +2562,7 @@ function renderReturns() {
       const cls = x.status === "Credit received" ? "done" : chase ? "chase" : "";
       const i = RETURN_FLOW.indexOf(x.status);
       return `<tr><td>${x.id}</td><td>${x.item}</td><td>${x.client}</td><td>${x.supplier}</td><td>${x.reason}</td>
-        <td><span class="st ${cls}">${chase ? "Chase &middot; " : ""}${x.status}</span><div class="muted">updated ${fmtDate(x.updated)}</div></td>
+        <td><div class="muted">Updated ${fmtDate(x.updated)} &middot; ${age(x.updated, S.as_of)} days ago</div><span class="pill ${x.status === "Credit received" ? "done" : chase ? "late" : "prog"}">${chase ? "Chase &middot; " : ""}${x.status}</span></td>
         <td class="num">${aud(x.value)}</td><td class="num">${age(x.opened, S.as_of)}</td>
         <td style="white-space:nowrap">${i >= 0 && i < 3 ? `<button class="alt sm" data-adv="${x.id}">Advance</button> ` : ""}${!closed(x) ? `<button class="alt sm" data-lbl="${x.id}">Return label</button> <button class="alt sm" data-prn="${x.id}">Print</button>` : ""}</td></tr>`; }).join("")
       : '<tr><td colspan="9" class="muted">Nothing here.</td></tr>');
@@ -2624,19 +2630,25 @@ function labelPdf() {                           // hand-built PDF, page = exactl
 function downloadPdf() { const a = document.createElement("a"); a.href = URL.createObjectURL(labelPdf()); a.download = "label-" + labelData().ref + "-100x150mm.pdf"; a.click(); }
 function openPrint() {
   $("mbox").innerHTML = `<h3>Print label</h3>
-    <dl class="pset"><dt>Printer</dt><dd>${PRINTER}</dd><dt>Paper size</dt><dd>100 x 150 mm (4 x 6 in) thermal label</dd><dt>Orientation</dt><dd>Portrait</dd>
-      <dt>Scale</dt><dd>100% (actual size, no fit to page)</dd><dt>Margins</dt><dd>None</dd><dt>Copies</dt><dd><input id="pcopies" type="number" min="1" max="5" value="1" style="width:60px"></dd></dl>
+    <dl class="pset"><dt>Printer</dt><dd>${PRINTER}</dd><dt>Stock</dt><dd>Die-Cut Labels, 100 x 150 mm (3.9 x 5.9 in)</dd><dt>Orientation</dt><dd>Portrait</dd>
+      <dt>Scale</dt><dd>None (100%, actual size)</dd><dt>Paper source</dt><dd><label><input type="checkbox" disabled> Choose paper source by PDF page size</label></dd>
+      <dt>Printer settings</dt><dd><label><input type="checkbox" id="pcur"> Use current printer settings</label></dd>
+      <dt>Darkness</dt><dd><input id="pdark" type="range" min="0" max="30" value="15" style="vertical-align:middle;width:140px"> <span id="pdv">15</span> / 30</dd>
+      <dt>Print speed</dt><dd><select id="pspd"><option>25.4 mm/sec (1 ips)</option><option selected>50.8 mm/sec (2 ips)</option><option>101.6 mm/sec (4 ips)</option><option>177.8 mm/sec (7 ips)</option></select></dd>
+      <dt>Copies</dt><dd><input id="pcopies" type="number" min="1" max="5" value="1" style="width:60px"></dd></dl>
     <div class="prn"><div class="tray"><div class="out" id="pout"><div class="mini" id="pmini"></div></div></div><div class="slot"></div><div class="body"><span>${PRINTER}</span><span class="led on" id="pled"></span></div></div>
     <div id="pstatus" class="muted">Ready. Nothing is sent to a real printer.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button class="go" id="pgo">Print</button><button class="alt" id="ppdf">Download PDF (100 x 150 mm)</button><button class="alt" id="mclose">Close</button></div>`;
-  $("pmini").innerHTML = $("label").innerHTML; $("modal").classList.remove("hidden");
+  $("pmini").innerHTML = $("label").innerHTML;
+  $("pdark").oninput = () => { $("pdv").textContent = $("pdark").value; };
+  $("pcur").onchange = () => { const on = $("pcur").checked; $("pdark").disabled = on; $("pspd").disabled = on; }; $("modal").classList.remove("hidden");
   $("mclose").onclick = () => { pjob++; $("modal").classList.add("hidden"); };
   $("ppdf").onclick = downloadPdf;
   $("pgo").onclick = () => {
     const my = ++pjob, n = Math.max(1, Math.min(5, +$("pcopies").value || 1)), out = $("pout"), st = $("pstatus"), led = $("pled");
     $("pgo").disabled = true; out.classList.remove("go", "done"); void out.offsetWidth; led.className = "led busy";
     st.textContent = `Sending ${n} label${n > 1 ? "s" : ""} to ${PRINTER}...`;
-    setTimeout(() => { if (my !== pjob) return; st.textContent = "Printing... (label 1 of " + n + ")"; out.classList.add("go"); }, 700);
+    setTimeout(() => { if (my !== pjob) return; st.textContent = "Printing... (label 1 of " + n + ", darkness " + ($("pcur").checked ? "printer default" : $("pdark").value) + ", " + ($("pcur").checked ? "printer default" : $("pspd").value.split(" (")[0]) + ")"; out.classList.add("go"); }, 700);
     setTimeout(() => { if (my !== pjob) return; out.classList.remove("go"); out.classList.add("done"); led.className = "led on"; st.textContent = `Done. ${n} label${n > 1 ? "s" : ""} printed (100 x 150 mm).`; $("pgo").disabled = false; $("pgo").textContent = "Print again"; }, 700 + 3300);
   };
 }
