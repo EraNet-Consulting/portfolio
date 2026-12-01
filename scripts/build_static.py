@@ -90,7 +90,7 @@ BRIEFS = {
     "campaign-desk": {"p-find": ["Find clients", "Lists clients who have not had a service for a while. Choose who to contact."],
         "p-text": ["Personal paragraph", "Write one personal line per client. It goes into the email in bold so each message reads as individual."],
         "p-send": ["Review and send", "Check each email, then send in batches of 25 so mail providers do not treat it as bulk mail. This demo only simulates sending."],
-        "p-results": ["Results", "Shows who opened, clicked and booked. Follow up by phone with people who clicked but did not book."]},
+        "p-results": ["Results", "Shows who opened, clicked and booked. Follow up by phone with people who clicked but did not book. In production an email service such as Mailchimp supplies the open and click data; here the numbers are simulated."]},
 }
 BRIEF_CSS = "<style>.brief{display:flex;gap:10px;align-items:flex-start;background:#eef4ff;border:1px solid #cfe0fb;border-left:4px solid #1b64be;border-radius:8px;padding:8px 12px;margin:0 0 12px;font:13px/1.45 system-ui,sans-serif;color:#1f2a37;max-width:100%}.brief b{display:block;margin-bottom:1px}.brief .i{flex:none;width:18px;height:18px;border-radius:50%;background:#1b64be;color:#fff;font-size:12px;line-height:18px;text-align:center;font-weight:700}.brief.min{padding:5px 12px;align-items:center}.brief.min div span{display:none}.brief.min b{margin:0}.brief button{margin-left:auto;flex:none;border:0;background:none;color:#1b64be;cursor:pointer;font-size:12px;padding:0 0 0 8px}@media(min-width:1100px){#p-newjob>.brief,#p-calendar>.brief{max-width:760px}}</style>"
 def brief_js(folder):
