@@ -13,6 +13,8 @@
   h2 { font-size:14px; margin:0 0 10px; }
   .pdfs { display:flex; flex-wrap:wrap; gap:8px; }
   .pdfs a { border:1px solid var(--line); border-radius:8px; padding:6px 10px; text-decoration:none; color:var(--blue); font-size:13px; }
+  .brief { display:flex; gap:10px; align-items:flex-start; background:#eef4ff; border:1px solid #cfe0fb; border-left:4px solid #1b64be; border-radius:8px; padding:8px 12px; margin:0 0 12px; font-size:13px; line-height:1.45; color:#1f2a37; } .brief b { display:block; margin-bottom:1px; } .brief .i { flex:none; width:18px; height:18px; border-radius:50%; background:#1b64be; color:#fff; font-size:12px; line-height:18px; text-align:center; font-weight:700; } .brief button { margin-left:auto; flex:none; border:0; background:none; color:#1b64be; cursor:pointer; font:inherit; font-size:12px; padding:0 0 0 8px; }
+  .xl .brief { margin:8px 16px 4px; }
   .xl { padding:0; overflow:hidden; } .xl h2 { padding:12px 16px 0; }
   .xlbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#217346; color:#fff; padding:8px 14px; font-size:13px; margin-top:8px; }
   .xlbar .xlsub { opacity:.8; margin-left:6px; } .xldl { background:#fff; color:#217346; text-decoration:none; font-weight:600; border-radius:5px; padding:5px 12px; font-size:13px; }
@@ -55,14 +57,14 @@
       <div><b>3. One master workbook</b>A tab per report type. Re-running skips rows it already has.</div>
       <div><b>4. Dashboard reads the master</b>The Site Health demo is built on exactly this layout.</div>
     </div></section>
-  <section class="card"><h2>Sample input PDFs <span class="sub">(3 of the 22 shown)</span></h2><div class="pdfs" id="pdfs"></div></section>
-  <section class="card xl"><h2>Output: the master Excel workbook</h2>
+  <section class="card"><div class="brief"><span class="i">i</span><div><b>Sample input PDFs</b><span>These are the daily reports as monitoring companies send them: one PDF per report type per day. Open one to see what the script has to read.</span></div><button type="button" onclick="this.parentNode.remove()">Hide</button></div><h2>Sample input PDFs <span class="sub">(3 of the 22 shown)</span></h2><div class="pdfs" id="pdfs"></div></section>
+  <section class="card xl"><h2>Output: the master Excel workbook</h2><div class="brief"><span class="i">i</span><div><b>Master workbook</b><span>The result of running convert.py over all the PDFs. Each worksheet is one report type with one row per event and a severity score, which the Site Health demo reads. Download it to open in Excel.</span></div><button type="button" onclick="this.parentNode.remove()">Hide</button></div>
     <div class="xlbar"><span class="xlname"><b>master.xlsx</b> <span class="xlsub" id="xlsub"></span></span><a class="xldl" href="master.xlsx" download>Download master.xlsx</a></div>
     <div class="scroll xlgrid"><table id="t" class="stack"></table></div>
     <div class="xltabs" id="tabs" role="tablist" aria-label="Worksheets"></div>
     <p class="xlnote">This is the same file the script writes: one worksheet per report type, one row per event. The table above and the download hold the same sample data (21&ndash;26 Nov 2026).</p></section>
 </main>
-<footer>All names, codes and reports are generated. Run it yourself: see the project README on GitHub.</footer>
+<footer>All names, codes and reports are generated.</footer>
 <script>
 const $ = id => document.getElementById(id);
 fetch("data.json").then(r => r.json()).then(d => {
