@@ -2858,6 +2858,7 @@ fetch("data.json").then(r => r.json()).then(d => {
   $("l-from").textContent = [S.sender.company, S.sender.address + ", " + S.sender.suburb, S.sender.state + ", " + S.sender.postcode].join(" · ");
   if (innerWidth > 700) $("r-det").open = true;
   rReset(); render();
+  $("l-random").onclick();
 });
 </script>
 </body>

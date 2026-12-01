@@ -197,7 +197,7 @@ function mailFor(o) {
   return `Subject: A quick note from Kestrel Bay Systems\n\nHi ${first} team,\n\n${body}\n\nWould a short call this week suit you? [PHONE]\n\nKind regards,\n[YOUR NAME]\nKestrel Bay Systems`;
 }
 function opps(s) {
-  const done = {}, list = s.opps; let cur = 0, ft = "All";
+  const done = {}, list = s.opps; let cur = Math.floor(Math.random() * list.length), ft = "All";
   $("okpis").innerHTML = [["Open opportunities", list.length, "from the job history"], ["Estimated value", aud(s.opp_total), "ex GST"], ["Service plans to offer", list.filter(o => o.type !== "Lost quote").length, "clients with none"]]
     .map(([l, v, sub]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l} &middot; ${sub}</div></div>`).join("");
   function table() {

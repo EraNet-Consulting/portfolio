@@ -667,7 +667,8 @@ fetch("/api/data").then(r => r.json()).then(d => {
   $("nj-cmenu").onchange = () => { njClient = $("nj-cmenu").value || null; renderClients(); suggest(); };
   $("nj-rand").onclick = () => { const pool = S.clients.filter(c => c.name !== njClient); njClient = pool[Math.floor(Math.random() * pool.length)].name; renderClients(); suggest(); };
   $("nj-clear").onclick = () => { njClient = null; njOpts = []; $("nj-title").value = "Fault finding"; ["nj-skill", "nj-tech", "nj-day", "nj-prio"].forEach(id => { $(id).selectedIndex = 0; }); $("nj-hours").value = "1"; renderClients(); suggest(); njViews(); };
-  renderClients(); whoFree();
+  njClient = S.clients[Math.floor(Math.random() * S.clients.length)].name;
+  renderClients(); whoFree(); suggest();
   render();
 });
 </script>

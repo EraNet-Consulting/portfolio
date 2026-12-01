@@ -239,7 +239,7 @@ function mailHtml(c) {
     `Because we installed your system, we already know it and can usually do this quickly. Reply to this email or call us on 1300 000 000 to book.\n\nKind regards,\nThe Kestrel Bay Systems service team\n12 Example Rd, Sampleton VIC 9999\n\nUnsubscribe from service reminders</pre><div class="note2" style="margin-top:8px"><b>Bold</b> = the personal part, written for this client.</div>`;
 }
 function renderSend() {
-  const rec = recipients(); if (!sel || !rec.find(c => c.code === sel)) sel = rec[0] && rec[0].code;
+  const rec = recipients(); if (!sel || !rec.find(c => c.code === sel)) sel = rec.length ? rec[Math.floor(Math.random() * rec.length)].code : undefined;
   const n = k => rec.filter(c => st(c) === k).length;
   $("send-stat").innerHTML = ["Draft", "Ready", "N/A", "Sent"].map(k => `<div><b>${n(k)}</b><span>${k}</span></div>`).join("");
   $("send-table").innerHTML = "<tr><th>Client</th><th>Status</th><th></th></tr>" + rec.map(c => `<tr style="${c.code === sel ? "outline:2px solid var(--blue);outline-offset:-2px" : ""}"><td data-label="Client"><a href="#" data-p="${c.code}" style="color:var(--blue)">${c.client}</a></td>` +
