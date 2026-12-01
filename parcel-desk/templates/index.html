@@ -19,6 +19,7 @@
   .hidden { display:none !important; } .muted { color:var(--text-secondary); font-size:12px; }
   input, select, textarea, button { font:inherit; font-size:13px; }
   input, select, textarea { padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--text-primary); min-width:0; max-width:100%; }
+  button.alt.rnd { background:#dcf5e3; border-color:#9fd8b0; color:#14532d; } button.alt.rnd:hover { background:#c9efd4; }
   button.go, button.alt { padding:6px 10px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--text-primary); cursor:pointer; }
   button.go { background:var(--blue); border-color:var(--blue); color:#fff; } button.sm { font-size:12px; padding:3px 9px; }
   button:disabled { opacity:.5; cursor:default; }
@@ -2736,13 +2737,13 @@ function rReset() {
 }
 function rButtons() {
   $("r-btns").innerHTML = R.edit ? '<button class="go" id="b1">💾 Update</button><button class="alt" id="b2">🏷️ Update &amp; print</button><button class="alt" id="b3">✕ Cancel</button><button class="alt" id="b4">🗑 Delete</button><button class="alt" id="b5">🔔 RMA</button>'
-    : '<button class="go" id="b1">🏷️ Save &amp; print label</button><button class="alt" id="b2">💾 Save</button><button class="alt" id="b3">✕ Clear</button><button class="alt" id="b5">🔔 RMA</button><button class="alt" id="b6" title="Fill every box with random sample data">🎲 Random</button>';
+    : '<button class="go" id="b1">🏷️ Save &amp; print label</button><button class="alt" id="b2">💾 Save</button><button class="alt" id="b3">✕ Clear</button><button class="alt" id="b5">🔔 RMA</button><button class="alt rnd" id="b6" title="Fill every box with random sample data">🎲 Random</button>';
   const save = print => { const v = rget(); if (!v.item.trim()) { $("r-msg").textContent = "Enter the item returned first."; return; }
     if (!v.status) v.status = S.actions[3];
     let rec; if (R.edit) { rec = S.returns.find(x => x.id === R.edit); Object.assign(rec, v); } else { rec = Object.assign({id: R.nextId++, qty: 1, history: []}, v); S.returns.push(rec); }
     $("r-msg").textContent = (R.edit ? "Updated." : "Saved.") + " Changes stay in this browser."; const p = Object.assign({}, rec); rReset(); renderReturns(); if (print) showPrint(returnLabel(p), `Returned label - ${p.item}.pdf`); };
   if ($("b6")) $("b6").onclick = rRandom; $("b1").onclick = () => save(!R.edit); $("b2").onclick = () => R.edit ? save(true) : save(false); $("b3").onclick = rReset;
-  if ($("b4")) $("b4").onclick = () => confirmDelete(R.edit); $("b5").onclick = () => { $("r-action").value = S.actions[5]; rPreview(); toast("Action set to Arrange RMA. The office is notified by email or phone to action the RMA (demo, nothing is sent)."); };
+  if ($("b4")) $("b4").onclick = () => confirmDelete(R.edit); $("b5").onclick = () => { $("r-action").value = S.actions[5]; rPreview(); toast("Action set to Arrange RMA. The office gets a text notification on their phone to action the RMA (demo, nothing is sent)."); };
 }
 const R_ITEMS = ["4MP dome camera, Model DC-4, 2.8mm", "12V 7Ah battery, Model PB-7A", "8-port PoE switch, Model SW-8P", "Wireless keypad, Model KP-W1", "Door reader, Model RD-20", "WiFi access point, Model AP-AC6", "Intercom handset, Model IC-H3", "Power supply 12V 5A, Model PS-125", "Video recorder 16ch, Model NV-16"];
 const R_NOTES = ["Existing login details on the box", "Customer changed their mind", "Reset to factory settings", "Power lead missing", "Original box kept", "IP address 192.0.2.40"];
