@@ -264,7 +264,7 @@
 function label(t){const hs=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>{c.dataset.label=hs[i]||"";}));}
 const $ = id => document.getElementById(id);
 const DAY_START = 7.5, DAY_END = 17, DAY_LIMIT = 8, LEVELS = ["–", "●", "●●", "●●●"];
-let S, tab = "today", nextId = 9000;
+let S, tab = "newjob", nextId = 9000;
 const status = {};
 const h = t => { const [a,b] = t.split(":").map(Number); return a + b/60; };
 const fmt = x => String(Math.floor(x)).padStart(2,"0") + ":" + String(Math.round((x%1)*60)).padStart(2,"0");
