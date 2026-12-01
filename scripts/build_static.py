@@ -75,7 +75,7 @@ BRIEFS = {
         "stale": ["Stale tasks", "Lists tasks whose status has not changed for too long. Open it to find jobs that were forgotten and need a nudge or a call."],
         "all": ["All tasks", "A searchable list of every task. Use it to look up a job by client, number or status."]},
     "site-health": {"main": ["Site Health queue", "Turns the daily monitoring reports into a short list of client sites that need attention. Each card shows the repeating faults. Raise a task to send a technician, or dismiss it with a reason. Nothing leaves this page. The Event guide tab explains each event type."],
-        "guide": ["Event guide", "A reference for every event type in the monitoring reports: what it indicates, the recommended action, and how often it has occurred. Select Show sites to see the clients affected."]},
+        "guide": ["Event guide", "A reference for every event type in the monitoring reports: what it indicates, the recommended action, and how often it has occurred. Press View clients to see who is affected, or open them in the queue."]},
     "management-dashboard": {"main": ["Management dashboard", "Three tabs: Summary shows where the money comes from and which quotes have gone quiet. Opportunities finds follow-up work in the job history. Outreach drafts a personal message for each."],
         "p-opp": ["Opportunities", "Finds clients with no service plan, repeat call-outs, and old lost quotes worth revisiting. Value is an estimate. Lost quotes count at 20 percent of their price."],
         "p-out": ["Outreach", "Pick a client to see a ready-to-edit message. Mark it contacted to track progress. This demo does not send anything."]},

@@ -56,6 +56,7 @@
   @media (prefers-color-scheme: dark) { mark.hl { background:#5c4a00; color:#fff; } }
   .evbar { background:var(--surface-1); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .gt { width:100%; border-collapse:collapse; } .gt th, .gt td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top; } .gt th { color:var(--text-secondary); font-weight:500; font-size:12px; }
+  .gt tr.ex td { background:var(--surface-0); } .exb { font-size:13px; line-height:1.55; text-align:left; }
   .lv { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px; background:var(--surface-0); } .lv.visit { color:var(--visit); } .lv.watch { color:var(--watch); }
   .empty { text-align:center; color:var(--text-secondary); padding:30px; }
   footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
@@ -138,9 +139,17 @@ addEventListener("hashchange", route);
 function guide() {
   $("gwin").textContent = data.window;
   $("gt").innerHTML = "<tr><th>Event</th><th>Report</th><th>What it indicates</th><th>Recommended action</th><th>Seen</th><th></th></tr>" + data.guide.map((g, i) =>
-    `<tr><td><b>${g.event}</b></td><td>${g.report}</td><td>${g.meaning}</td><td><span class="lv ${g.level}">${g.action}</span></td><td>${g.count}&times; at ${g.sites} site${g.sites === 1 ? "" : "s"}</td><td><button class="act" data-i="${i}">Show sites</button></td></tr>`).join("");
+    `<tr><td><b>${g.event}</b></td><td>${g.report}</td><td>${g.meaning}</td><td><span class="lv ${g.level}">${g.action}</span></td><td>${g.count}&times; at ${g.sites} site${g.sites === 1 ? "" : "s"}</td><td><button class="act" data-i="${i}">View clients</button></td></tr>`).join("");
   label($("gt"));
-  $("gt").querySelectorAll("button.act").forEach(b => b.onclick = () => { evf = data.guide[+b.dataset.i].event; showView("queue"); render(); scrollTo({top: 0, behavior: "smooth"}); });
+  $("gt").querySelectorAll("button.act").forEach(b => b.onclick = () => {
+    const tr = b.closest("tr"), nx = tr.nextElementSibling, ev = data.guide[+b.dataset.i].event;
+    if (nx && nx.classList.contains("ex")) { nx.remove(); b.textContent = "View clients"; return; }
+    const hit = data.cards.filter(c => c.breakdown.some(x => x.event === ev)).map(c => `${c.client} (${c.breakdown.find(x => x.event === ev).n}&times;)`);
+    const row = document.createElement("tr"); row.className = "ex";
+    row.innerHTML = `<td colspan="6" data-label=""><div class="exb"><b>${hit.length} client${hit.length === 1 ? "" : "s"} in the queue had this event:</b><br>${hit.join(", ")}<br><button class="act primary" style="margin-top:8px">Open these in the queue</button></div></td>`;
+    tr.after(row); b.textContent = "Hide clients";
+    row.querySelector("button").onclick = () => { evf = ev; showView("queue"); render(); scrollTo({top: 0, behavior: "smooth"}); };
+  });
 }
 function render() {
   $("evbar").classList.toggle("hid", !evf);
