@@ -4,190 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[YOUR NAME] — Operations tooling &amp; automation</title>
-<meta name="description" content="Portfolio of internal tools and dashboards built to turn messy operational data into clear daily actions.">
+<meta name="description" content="Dashboards and automation for service and operations teams, each with a live demo that runs in your browser on made-up data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: light dark;
-    --bg:#fafafa; --surface:#fff; --line:#e4e4e4; --text:#191919; --muted:#666; --accent:#257de0; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#111; --surface:#191919; --line:#2e2e2e; --text:#efefef; --muted:#9c9c9c; --accent:#338ced; } }
+  :root { color-scheme:light; --ink:#0F1E2B; --panel:#E8EDF1; --paper:#fff; --tape:#F5C518; --blue:#1B4FD8; --line:#C3CFD8; --muted:#465766; }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
-  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
-  a { color:var(--accent); }
-  .wrap { max-width:960px; margin:auto; padding:0 24px; }
-  nav { display:flex; justify-content:space-between; padding:20px 0; font-size:14px; }
-  nav a { white-space:nowrap; text-decoration:none; margin-left:18px; color:var(--muted); }
-  nav a:first-child { margin:0; color:var(--text); font-weight:600; }
-  .hero { padding:56px 0 40px; }
-  .hero h1 { font-size:clamp(30px,5vw,46px); line-height:1.15; margin:0 0 16px; letter-spacing:-.02em; }
-  .hero p { font-size:18px; color:var(--muted); max-width:640px; margin:0 0 24px; }
-  .hero p.cc { font-size:15px; max-width:640px; border-left:3px solid var(--accent); padding-left:12px; margin:0 0 22px; }
-  .btn { display:inline-block; padding:10px 18px; border-radius:8px; background:var(--accent); color:#fff; text-decoration:none; font-size:15px; margin-right:10px; }
-  .jump { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 14px; font-size:14px; }
-  .jump span { color:var(--text-secondary); }
-  .jump a { padding:6px 12px; border:1px solid var(--line); border-radius:999px; color:var(--text); text-decoration:none; }
-  .jump a:hover { border-color:var(--accent); }
-  .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
-  h2 { font-size:24px; margin:56px 0 8px; letter-spacing:-.01em; }
-  .lead { color:var(--muted); margin:0 0 24px; }
-  .project { background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin:0 0 32px; }
-  .project img { display:block; width:100%; border-bottom:1px solid var(--line); }
-  .body { padding:24px 28px 28px; }
-  .body h3 { margin:0 0 6px; font-size:21px; }
-  .tags { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; padding:0; list-style:none; }
-  .tags li { font-size:12px; border:1px solid var(--line); border-radius:99px; padding:2px 10px; color:var(--muted); }
-  dl { display:grid; grid-template-columns:110px 1fr; gap:8px 16px; margin:16px 0; }
-  dt { font-weight:600; font-size:14px; color:var(--muted); }
-  dd { margin:0; }
-  pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow:auto; font-size:13px; }
-  .project img { display:block; }
-  .note { background:var(--surface); border:1px dashed var(--line); border-radius:12px; padding:18px 22px; color:var(--muted); font-size:14px; }
-  footer { padding:48px 0 56px; color:var(--muted); font-size:13px; }
-  @media (max-width:560px) { dl { grid-template-columns:1fr; } dt { margin-top:6px; } .body { padding:18px 16px 22px; } .btn { margin-bottom:8px; } nav a { margin-left:8px; font-size:14px; } }
+  body { margin:0; font:17px/1.65 "IBM Plex Sans",system-ui,sans-serif; background:var(--panel); color:var(--ink); }
+  a { color:var(--blue); }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .wrap { max-width:1120px; margin:auto; padding:0 24px; }
+  h1,h2,h3 { font-family:Archivo,"Arial Narrow",sans-serif; font-stretch:75%; font-weight:800; letter-spacing:-.01em; line-height:1.05; margin:0; }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:18px 0; font-size:15px; gap:12px; }
+  nav .me { font:800 20px/1 Archivo,sans-serif; font-stretch:75%; color:var(--ink); text-decoration:none; }
+  nav span a { margin-left:20px; color:var(--ink); text-decoration:none; font-weight:500; } nav span a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .hero { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:48px; align-items:start; padding:40px 0 64px; }
+  .hero h1 { font-size:clamp(44px,7.4vw,96px); line-height:.95; text-wrap:balance; }
+  .hero .lede { font-size:19px; max-width:34em; margin:24px 0 0; color:var(--muted); }
+  .hero .cc { margin:18px 0 0; max-width:34em; font-size:16px; }
+  .btn { display:inline-block; padding:11px 18px; background:var(--ink); color:#fff; text-decoration:none; font-weight:600; font-size:15px; border:2px solid var(--ink); border-radius:3px; }
+  .btn:hover { background:var(--blue); border-color:var(--blue); }
+  .btn.ghost { background:transparent; color:var(--ink); } .btn.ghost:hover { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .launch { background:var(--ink); color:#fff; border-radius:3px; overflow:hidden; }
+  .launch::before { content:""; display:block; height:14px; background:repeating-linear-gradient(-45deg,var(--tape) 0 14px,var(--ink) 14px 28px); }
+  .launch .in { padding:20px 22px 24px; }
+  .launch h2 { font-size:26px; margin:0 0 4px; } .launch p { margin:0 0 14px; font-size:14px; color:#B9C6D0; }
+  .lg { display:grid; grid-template-columns:118px 1fr; gap:10px; padding:11px 0; border-top:1px solid #2C4052; align-items:baseline; }
+  .lg b { font-weight:600; font-size:15px; } .lg span { display:flex; flex-wrap:wrap; gap:6px 8px; }
+  .lg a { color:#fff; text-decoration:none; background:#1D3447; padding:3px 10px; border-radius:2px; font-size:14px; } .lg a:hover { background:var(--tape); color:var(--ink); }
+  .work { padding:8px 0 24px; }
+  .work > h2 { font-size:clamp(34px,5vw,56px); } .work > p { max-width:42em; color:var(--muted); margin:12px 0 32px; }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+  .proj { background:var(--paper); border:1.5px solid var(--ink); border-radius:3px; display:flex; flex-direction:column; min-width:0; }
+  .proj .shot { display:block; border-bottom:1.5px solid var(--ink); background:#fff; overflow:hidden; }
+  .proj img { display:block; width:100%; height:auto; }
+  .pbody { padding:22px 24px 24px; display:flex; flex-direction:column; gap:12px; flex:1; }
+  .proj h3 { font-size:30px; } .one { margin:0; font-size:17px; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; } .tags li { font-size:13px; background:var(--panel); padding:1px 9px; border-radius:2px; color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; font-size:14px; } .chips span { color:var(--muted); margin-right:2px; }
+  .chips a { padding:3px 10px; border:1.5px solid var(--line); border-radius:2px; color:var(--ink); text-decoration:none; } .chips a:hover { border-color:var(--ink); background:var(--tape); }
+  .acts { display:flex; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:6px; }
+  details { border-top:1.5px solid var(--line); padding-top:12px; }
+  summary { cursor:pointer; font-weight:600; font-size:15px; }
+  dl { display:grid; grid-template-columns:110px 1fr; gap:10px 18px; margin:14px 0 0; font-size:15.5px; }
+  dt { font-weight:600; color:var(--muted); } dd { margin:0; max-width:64ch; }
+  .feat { grid-column:1/-1; flex-direction:row; } .feat .shot { flex:1.35; border-bottom:0; border-right:1.5px solid var(--ink); } .feat .shot img { height:100%; object-fit:cover; object-position:top left; } .feat .pbody { flex:1; padding:28px; } .feat h3 { font-size:40px; }
+  .more { margin:24px 0 0; padding:16px 20px; border:1.5px dashed var(--ink); border-radius:3px; font-size:15px; color:var(--muted); }
+  .build { background:var(--ink); color:#fff; margin-top:72px; padding:64px 0 72px; }
+  .build h2 { font-size:clamp(34px,5vw,56px); } .build .lede { max-width:42em; color:#B9C6D0; margin:14px 0 36px; }
+  .three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; } .three h3 { font-size:24px; color:var(--tape); margin-bottom:8px; } .three p { margin:0; font-size:16px; color:#E3EAF0; }
+  .build a { color:var(--tape); }
+  .plain { padding:56px 0 8px; } .plain h2 { font-size:34px; margin-bottom:12px; } .plain p { max-width:42em; margin:0 0 14px; }
+  pre { background:var(--paper); border:1.5px solid var(--ink); border-radius:3px; padding:14px 16px; overflow:auto; font-size:13.5px; }
+  footer { padding:40px 0 56px; font-size:14px; color:var(--muted); }
+  @media (max-width:900px) { .hero { grid-template-columns:1fr; gap:36px; padding-bottom:40px; } .grid { grid-template-columns:1fr; } .feat { flex-direction:column; } .feat .shot { border-right:0; border-bottom:1.5px solid var(--ink); } .feat .shot img { height:auto; } .three { grid-template-columns:1fr; gap:24px; } }
+  @media (max-width:560px) { body { font-size:16px; } dl { grid-template-columns:1fr; gap:2px; } dt { margin-top:10px; } .pbody { padding:18px 16px 20px; } .lg { grid-template-columns:1fr; gap:6px; } nav span a { margin-left:12px; } .feat h3 { font-size:32px; } }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <nav><a href="#top">[YOUR NAME]</a><span><a href="#work">Work</a><a href="#claude-code">Claude Code</a><a href="#approach">Approach</a><a href="#contact">Contact</a></span></nav>
-
+  <nav><a class="me" href="#top">[YOUR NAME]</a><span><a href="#work">Work</a><a href="#claude-code">Claude Code</a><a href="#contact">Contact</a></span></nav>
   <header class="hero" id="top">
-    <h1>I turn messy operational data into clear daily actions.</h1>
-    <p>Internal dashboards and automation for service and operations teams: less spreadsheet shuffling, fewer things falling through the cracks. Every project below has a live demo that opens right in your browser, on a phone or a computer, using made-up sample data.</p>
-    <p class="cc">Most of what I build is made in <b>Claude Code</b>. I define the problem and what &ldquo;done&rdquo; looks like, Claude Code writes the implementation, and I test it against real work. <a href="#claude-code">How that works</a></p>
-    <a class="btn" href="#work">See the work</a><a class="btn ghost" href="#contact">Get in touch</a>
-    <div class="jump" style="margin-top:22px"><span>Try a demo now:</span><a href="demos/dispatch-desk/#newjob">&#129517; New Job</a><a href="demos/dispatch-desk/#skills">&#127919; Skills</a><a href="demos/dispatch-desk/#calendar">&#128197; Calendar</a><a href="demos/parcel-desk/#deliveries">&#128230; Deliveries</a><a href="demos/parcel-desk/#returns">&#8617;&#65039; Returns</a><a href="demos/parcel-desk/#label">&#128238; Postage Label</a><a href="demos/campaign-desk/#find">&#128231; Campaigns</a><a href="demos/site-health/">Site health</a><a href="demos/management-dashboard/">Management</a></div>
-    
+    <div>
+      <h1>Operations tools that say what to do next.</h1>
+      <p class="lede">I build dashboards and automation for service and operations teams, so fewer jobs fall through the cracks and less time goes on spreadsheet shuffling. Every project has a live demo that runs in your browser, on a phone or a computer, using made-up data.</p>
+      <p class="cc">Most of it is built with <b>Claude Code</b>. I define the problem and what &ldquo;done&rdquo; looks like, Claude Code writes the implementation, and I test it against real work. <a href="#claude-code">How that works</a></p>
+      <p style="margin:26px 0 0"><a class="btn" href="#work">See the work</a> &nbsp;<a class="btn ghost" href="#contact">Get in touch</a></p>
+    </div>
+    <aside class="launch" aria-label="Try a demo">
+      <div class="in"><h2>Try a demo now</h2><p>Each link opens a live screen. Nothing is saved or sent.</p><div class="lg"><b>Dispatch Desk</b><span><a href="demos/dispatch-desk/#newjob">New Job</a><a href="demos/dispatch-desk/#skills">Skills</a><a href="demos/dispatch-desk/#calendar">Calendar</a><a href="demos/dispatch-desk/#dashboard">Dashboard</a></span></div><div class="lg"><b>Parcel Desk</b><span><a href="demos/parcel-desk/#deliveries">Deliveries</a><a href="demos/parcel-desk/#returns">Returns</a><a href="demos/parcel-desk/#label">Postage Label</a></span></div><div class="lg"><b>Campaign Desk</b><span><a href="demos/campaign-desk/#find">Find clients</a><a href="demos/campaign-desk/#send">Review and send</a></span></div><div class="lg"><b>Dashboards</b><span><a href="demos/site-health/">Site Health</a><a href="demos/task-dashboard/">Tasks</a><a href="demos/management-dashboard/">Management</a></span></div></div>
+    </aside>
   </header>
+</div>
 
-  <h2 id="work">Selected work</h2>
-  <p class="lead">Tap <b>Open live demo</b> on any project and click around. Each one runs in your browser on generated data for a fictional company (&ldquo;Kestrel Bay Systems&rdquo;). Nothing is saved or sent anywhere, and no real client information is involved.</p>
-
-  <article class="project">
-    <a href="demos/task-dashboard/"><img src="img/task-dashboard.png" alt="Workflow Task Dashboard showing pipeline by status, technician workload, a status-versus-age heatmap and a list of stale tasks" loading="lazy"></a>
-    <div class="body">
-      <h3>Workflow Task Dashboard</h3>
-      <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
-      <dl>
-        <dt>Problem</dt><dd>Open jobs in a field-service system were spread across status views, so stalled work and uneven technician loads only showed up when someone complained.</dd>
-        <dt>What I built</dt><dd>Four views over one task list. <b>Pipeline by status</b> shows each workflow stage with its count, average days since update and stale count. <b>Tech workload</b> shows each technician&rsquo;s tasks by status, including an Unassigned row. <b>Status vs last updated</b> is a heatmap of how long each status has sat untouched, with the stale tasks listed below. <b>All tasks</b> is the full searchable list with CSV export.</dd>
-        <dt>Design choices</dt><dd>A task is &ldquo;stale&rdquo; when it passes a limit, and the limit is set per status (a quote can wait longer than a job waiting on a client). Click a stage or a technician to filter everything else.</dd>
-        <dt>Data</dt><dd>The original reads a task export or a live API pull. This demo reads a spreadsheet of generated tasks, and it is the same layout I use day to day.</dd>
-        <dt>Try this</dt><dd>Click the <b>Awaiting Client</b> stage, then open <b>Status vs last updated</b> to see how old those tasks are. Tick <b>Stale only</b> and <b>Apply</b> to see just the ones to chase.</dd>
-      </dl>
-      <a class="btn" href="demos/task-dashboard/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
-    </div>
-  </article>
-
-  <article class="project">
-    <a href="demos/site-health/"><img src="img/site-health.png" alt="Site Health queue of flagged sites with a 14-day activity strip, recommended action and a Raise task button" loading="lazy"></a>
-    <div class="body">
-      <h3>Site Health</h3>
-      <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
-      <dl>
-        <dt>Problem</dt><dd>Daily monitoring reports arrive as separate files. Spotting a site that keeps faulting meant scanning many tabs by hand and remembering what had been seen before.</dd>
-        <dt>What I built</dt><dd>A ranked queue of sites that need attention. Each card shows how many of the last 14 days a site was flagged, what keeps recurring, and a plain recommendation: tech visit, keep watching, or nothing.</dd>
-        <dt>Design choices</dt><dd>A card queue replaced a dense table: one site at a time, with a clear next step and a visible &ldquo;reviewed&rdquo; count so the daily pass has an end.</dd>
-        <dt>Data</dt><dd>Reads a master workbook with one tab per report type. Recurrence rules (days flagged, severity) are plain constants at the top of <code>app.py</code>.</dd>
-        <dt>Try this</dt><dd>Tap <b>Raise task</b> or <b>Dismiss</b> on a card and watch the reviewed count change. Use the chips at the top to filter.</dd>
-      </dl>
-      <a class="btn" href="demos/site-health/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
-    </div>
-  </article>
-
-  <article class="project">
-    <a href="demos/management-dashboard/"><img src="img/management-dashboard.png" alt="Management dashboard with pipeline value, won value by month, value by stage, top job types and clients, and a list of quotes gone quiet" loading="lazy"></a>
-    <div class="body">
-      <h3>Management Reporting Dashboard</h3>
-      <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
-      <dl>
-        <dt>Problem</dt><dd>The same handful of weekly questions (what's in the pipeline, what did we win, where does the money come from) were answered by hand from exports.</dd>
-        <dt>What I built</dt><dd>One page with open pipeline, last-30-day wins, win rate, average job and margin, plus won value by month, stage, job type and client. A list of quotes with no decision after three weeks gives the manager someone to chase.</dd>
-        <dt>Design choices</dt><dd>Every figure sits next to its context (a count, a time window). One accent colour throughout, so the eye goes to the red warning markers.</dd>
-        <dt>Data</dt><dd>Reads a jobs spreadsheet. All the calculations live in one readable function, <code>summarise()</code>.</dd>
-        <dt>Try this</dt><dd>Tap any bar to see its value. The red list at the bottom is quotes that have had no decision for weeks.</dd>
-      </dl>
-      <a class="btn" href="demos/management-dashboard/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
-    </div>
-  </article>
-
-  <article class="project">
-    <a href="demos/dispatch-desk/"><img src="img/dispatch-desk.png" alt="Dispatch Desk Today tab showing each technician's runsheet with status buttons" loading="lazy"></a>
-    <div class="body">
+<main class="wrap work" id="work">
+  <h2>Selected work</h2>
+  <p>Open any demo and click around. They run on generated data for a fictional company, Kestrel Bay Systems. No real client information is involved.</p>
+  <div class="grid">
+<article class="proj feat" id="dispatch-desk">
+    <a class="shot" href="demos/dispatch-desk/"><img src="img/dispatch-desk.png" alt="Dispatch Desk New Job screen: client list, best slots, technician's day and a route map" loading="lazy" width="1200" height="868"></a>
+    <div class="pbody">
       <h3>Dispatch Desk: field job scheduling</h3>
-      <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
-      <dl>
-        <dt>Problem</dt><dd>Booking jobs into a plain calendar hides overloaded days, double-bookings and who is actually qualified for the work, until it goes wrong on the day.</dd>
-        <dt>What I built</dt><dd>Five tabs, all driven by a Task Scheduler Python script. <b>New Job</b> runs <b>Find Best Slot</b>: it takes travel time before and after each job into account and returns up to eight ranked slots labelled Likely or Tight. <b>Skills</b> is an editable technician matrix. <b>Today</b> is a runsheet. <b>Calendar</b> is a swimlane day view (technicians as columns, click a job for its task description) plus a week view. <b>Dashboard</b> shows utilisation, idle hours, risk alerts and suburb coverage.</dd>
-        <dt>Design choices</dt><dd>Problems are flagged in place (outline plus text, not colour alone). Rota rules are respected (one technician works Mon to Thu with no starts before 08:00). The same slot logic exists as a command-line script, <code>task_scheduler.py</code>, and the page runs it in the browser.</dd>
-        <dt>Data</dt><dd>Reads a schedule workbook with Schedule, Skills and Clients sheets. Changes stay in the browser, so the demo can't be broken.</dd>
-        <dt>Try this</dt><dd>Open <b>New Job</b>, pick CCTV and 2 hours, tap <b>Find Best Slot</b>, then <b>Confirm</b>. Open <b>Calendar</b> and click the new job, then check <b>Dashboard</b>.</dd>
-      </dl>
-      <div class="jump"><span>Jump straight to:</span><a href="demos/dispatch-desk/#newjob">&#129517; New Job</a><a href="demos/dispatch-desk/#skills">&#127919; Skills</a><a href="demos/dispatch-desk/#today">&#9728;&#65039; Today</a><a href="demos/dispatch-desk/#calendar">&#128197; Calendar</a><a href="demos/dispatch-desk/#dashboard">&#128202; Dashboard</a></div>
-      <a class="btn" href="demos/dispatch-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
-    </div>
-  </article>
-
-  <article class="project">
-    <a href="demos/parcel-desk/"><img src="img/parcel-desk.png" alt="Parcel Desk deliveries tab with overdue deliveries flagged" loading="lazy"></a>
-    <div class="body">
+      <p class="one">Finds the best technician, day and time for a new service call, using travel time, skills and rota rules.</p>
+      <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
+      <div class="chips"><span>Jump to</span><a href="demos/dispatch-desk/#newjob">&#129517; New Job</a><a href="demos/dispatch-desk/#skills">&#127919; Skills</a><a href="demos/dispatch-desk/#today">&#9728;&#65039; Today</a><a href="demos/dispatch-desk/#calendar">&#128197; Calendar</a><a href="demos/dispatch-desk/#dashboard">&#128202; Dashboard</a></div>
+      <div class="acts"><a class="btn" href="demos/dispatch-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Booking jobs into a plain calendar hides overloaded days, double-bookings and who is actually qualified for the work, until it goes wrong on the day.</dd><dt>What I built</dt><dd>Five tabs, all driven by a Task Scheduler Python script. <b>New Job</b> runs <b>Find Best Slot</b>: it takes travel time before and after each job into account and returns up to eight ranked slots labelled Likely or Tight. <b>Skills</b> is an editable technician matrix. <b>Today</b> is a runsheet. <b>Calendar</b> is a swimlane day view (technicians as columns, click a job for its task description) plus a week view. <b>Dashboard</b> shows utilisation, idle hours, risk alerts and suburb coverage.</dd><dt>Design choices</dt><dd>Problems are flagged in place (outline plus text, not colour alone). Rota rules are respected (one technician works Mon to Thu with no starts before 08:00). The same slot logic exists as a command-line script, <code>task_scheduler.py</code>, and the page runs it in the browser.</dd><dt>Data</dt><dd>Reads a schedule workbook with Schedule, Skills and Clients sheets. Changes stay in the browser, so the demo can't be broken.</dd><dt>Try this</dt><dd>Open <b>New Job</b>, pick CCTV and 2 hours, tap <b>Find Best Slot</b>, then <b>Confirm</b>. Open <b>Calendar</b> and click the new job, then check <b>Dashboard</b>.</dd></dl></details>
+    </div></article>
+<article class="proj feat" id="parcel-desk">
+    <a class="shot" href="demos/parcel-desk/"><img src="img/parcel-desk.png" alt="Parcel Desk delivery cards by purchase order with Label buttons" loading="lazy" width="1200" height="688"></a>
+    <div class="pbody">
       <h3>Parcel Desk: deliveries, returns and labels</h3>
-      <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
-      <dl>
-        <dt>Problem</dt><dd>Orders arriving late and supplier returns stalling were only noticed when a job was already waiting on the part.</dd>
-        <dt>What I built</dt><dd><b>Deliveries</b> shows what's on the way and what's overdue, with a one-click <b>Delivery comment</b> (supplier, goods, client, PO, job number and address, ready to copy into the job), a <b>Label</b> button and <b>Open JN</b>. <b>Returns</b> tracks each return from request to credit, and flags any that haven't moved in two weeks. <b>Postage Label</b> is a 100 x 150 mm thermal label, pre-filled from a delivery or a return and printable at that size.</dd>
-        <dt>Design choices</dt><dd>Overdue and stale items sort to the top with a count of days, not just a colour. The label uses a plain layout and says clearly that it is a demo, not any carrier's format.</dd>
-        <dt>Data</dt><dd>Reads a workbook with Deliveries and Returns sheets. All suppliers, items, tracking numbers and addresses are invented.</dd>
-        <dt>Try this</dt><dd>On <b>Deliveries</b>, tap <b>Comment</b> then <b>Copy</b>, or <b>Label</b> to open a pre-filled label. On <b>Returns</b>, tap <b>Return label</b>. Try <b>Advance</b> on a return, or <b>Mark received</b> on a delivery.</dd>
-      </dl>
-      <div class="jump"><span>Jump straight to:</span><a href="demos/parcel-desk/#deliveries">&#128230; Deliveries</a><a href="demos/parcel-desk/#returns">&#8617;&#65039; Returns</a><a href="demos/parcel-desk/#label">&#128238; Postage Label</a></div>
-      <a class="btn" href="demos/parcel-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
-    </div>
-  </article>
-
-  <article class="project">
-    <a href="demos/report-converter/"><img src="img/report-converter.png" alt="A report PDF on the left and the master spreadsheet rows extracted from it on the right" loading="lazy"></a>
-    <div class="body">
-      <h3>Report Converter: PDFs to a master spreadsheet</h3>
-      <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>pdfplumber</li><li>openpyxl</li><li>reportlab</li></ul>
-      <dl>
-        <dt>Problem</dt><dd>Daily reports arrive as one PDF per report type, and someone retyped or pasted them into a master workbook every morning.</dd>
-        <dt>What I built</dt><dd>A script that reads a folder of report PDFs, pulls the tables out, and appends them to a master workbook with a tab per report type. Its output is exactly what the Site Health dashboard reads, so the two chain together.</dd>
-        <dt>Design choices</dt><dd>Safe to re-run: rows already in the master are skipped, so it can run daily on the whole folder. Files it can't read are listed at the end, never silently dropped. Fault severity comes from a small editable table.</dd>
-        <dt>Data</dt><dd>Includes a generator for fake report PDFs, so the whole pipeline can be tried without any real reports.</dd>
-        <dt>Try this</dt><dd>Open one of the sample PDFs, then browse the output tabs to see the same rows as a spreadsheet.</dd>
-      </dl>
-      <a class="btn" href="demos/report-converter/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a>
-    </div>
-  </article>
-
-  <article class="project">
-    <div class="body">
+      <p class="one">Tracks supplier deliveries and returned stock, and prints 100 x 150 mm labels with QR codes.</p>
+      <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
+      <div class="chips"><span>Jump to</span><a href="demos/parcel-desk/#deliveries">&#128230; Deliveries</a><a href="demos/parcel-desk/#returns">&#8617;&#65039; Returns</a><a href="demos/parcel-desk/#label">&#128238; Postage Label</a></div>
+      <div class="acts"><a class="btn" href="demos/parcel-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Orders arriving late and supplier returns stalling were only noticed when a job was already waiting on the part.</dd><dt>What I built</dt><dd><b>Deliveries</b> shows what's on the way and what's overdue, with a one-click <b>Delivery comment</b> (supplier, goods, client, PO, job number and address, ready to copy into the job), a <b>Label</b> button and <b>Open JN</b>. <b>Returns</b> tracks each return from request to credit, and flags any that haven't moved in two weeks. <b>Postage Label</b> is a 100 x 150 mm thermal label, pre-filled from a delivery or a return and printable at that size.</dd><dt>Design choices</dt><dd>Overdue and stale items sort to the top with a count of days, not just a colour. The label uses a plain layout and says clearly that it is a demo, not any carrier's format.</dd><dt>Data</dt><dd>Reads a workbook with Deliveries and Returns sheets. All suppliers, items, tracking numbers and addresses are invented.</dd><dt>Try this</dt><dd>On <b>Deliveries</b>, tap <b>Comment</b> then <b>Copy</b>, or <b>Label</b> to open a pre-filled label. On <b>Returns</b>, tap <b>Return label</b>. Try <b>Advance</b> on a return, or <b>Mark received</b> on a delivery.</dd></dl></details>
+    </div></article>
+<article class="proj" id="task-dashboard">
+    <a class="shot" href="demos/task-dashboard/"><img src="img/task-dashboard.png" alt="Workflow Task Dashboard with pipeline by status, technician workload and a status-versus-age heatmap" loading="lazy" width="1200" height="688"></a>
+    <div class="pbody">
+      <h3>Workflow Task Dashboard</h3>
+      <p class="one">Shows where open jobs are stuck, which stage is stale, and who is overloaded.</p>
+      <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
+      
+      <div class="acts"><a class="btn" href="demos/task-dashboard/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Open jobs in a field-service system were spread across status views, so stalled work and uneven technician loads only showed up when someone complained.</dd><dt>What I built</dt><dd>Four views over one task list. <b>Pipeline by status</b> shows each workflow stage with its count, average days since update and stale count. <b>Tech workload</b> shows each technician&rsquo;s tasks by status, including an Unassigned row. <b>Status vs last updated</b> is a heatmap of how long each status has sat untouched, with the stale tasks listed below. <b>All tasks</b> is the full searchable list with CSV export.</dd><dt>Design choices</dt><dd>A task is &ldquo;stale&rdquo; when it passes a limit, and the limit is set per status (a quote can wait longer than a job waiting on a client). Click a stage or a technician to filter everything else.</dd><dt>Data</dt><dd>The original reads a task export or a live API pull. This demo reads a spreadsheet of generated tasks, and it is the same layout I use day to day.</dd><dt>Try this</dt><dd>Click the <b>Awaiting Client</b> stage, then open <b>Status vs last updated</b> to see how old those tasks are. Tick <b>Stale only</b> and <b>Apply</b> to see just the ones to chase.</dd></dl></details>
+    </div></article>
+<article class="proj" id="site-health">
+    <a class="shot" href="demos/site-health/"><img src="img/site-health.png" alt="Site Health queue of flagged sites with activity strip and recommended action" loading="lazy" width="1200" height="688"></a>
+    <div class="pbody">
+      <h3>Site Health</h3>
+      <p class="one">A ranked daily queue of sites that keep faulting, each with a clear next step.</p>
+      <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
+      
+      <div class="acts"><a class="btn" href="demos/site-health/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Daily monitoring reports arrive as separate files. Spotting a site that keeps faulting meant scanning many tabs by hand and remembering what had been seen before.</dd><dt>What I built</dt><dd>A ranked queue of sites that need attention. Each card shows how many of the last 14 days a site was flagged, what keeps recurring, and a plain recommendation: tech visit, keep watching, or nothing.</dd><dt>Design choices</dt><dd>A card queue replaced a dense table: one site at a time, with a clear next step and a visible &ldquo;reviewed&rdquo; count so the daily pass has an end.</dd><dt>Data</dt><dd>Reads a master workbook with one tab per report type. Recurrence rules (days flagged, severity) are plain constants at the top of <code>app.py</code>.</dd><dt>Try this</dt><dd>Tap <b>Raise task</b> or <b>Dismiss</b> on a card and watch the reviewed count change. Use the chips at the top to filter.</dd></dl></details>
+    </div></article>
+<article class="proj" id="campaign-desk">
+    <a class="shot" href="demos/campaign-desk/"><img src="img/campaign-desk.png" alt="Campaign Desk review and send step with a preview of the personalised email" loading="lazy" width="1200" height="688"></a>
+    <div class="pbody">
       <h3>Campaign Desk: &ldquo;it&rsquo;s been a while&rdquo; client re-engagement</h3>
-      <ul class="tags"><li>Built with Claude Code</li><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
-      <dl>
-        <dt>Problem</dt><dd>Clients who had a system installed, then quietly stopped calling, were being lost with no process to spot them and no personal touch when reaching out.</dd>
-        <dt>What I built</dt><dd>A four-step campaign process. <b>Find clients</b> picks out lapsed clients from the job history and holds back anyone with a business-risk flag (outstanding debt, sold property, removed system, no email, opted out). <b>Personal text</b> drafts one paragraph per client from what was actually done for them, warmer or firmer by how long it has been, and every one can be edited. <b>Review &amp; send</b> tracks each email as Draft, Ready, N/A or Sent, previews the exact email, has a test mode and sends in batches. <b>Results</b> shows opens, clicks and booked visits, and who to ring.</dd>
-        <dt>Design choices</dt><dd>Nothing goes out without a human approving it. Every exclusion shows its reason. Test mode is on by default. Batching protects deliverability.</dd>
-        <dt>Data</dt><dd>Reads a workbook with Clients and Outreach sheets. All clients, jobs and addresses are generated, and the demo never emails anyone.</dd>
-        <dt>Try this</dt><dd>On <b>Find clients</b> change the gap to 36 months and watch the list change. Edit one paragraph on <b>Personal text</b>, then on <b>Review &amp; send</b> tap <b>Mark all ready</b>, untick Test mode and send. On <b>Results</b> tap <b>Fast-forward 3 days</b>.</dd>
-      </dl>
-      <div class="jump"><span>Jump straight to:</span><a href="demos/campaign-desk/#find">&#128269; Find clients</a><a href="demos/campaign-desk/#text">&#9997;&#65039; Personal text</a><a href="demos/campaign-desk/#send">&#9989; Review &amp; send</a><a href="demos/campaign-desk/#results">&#128200; Results</a></div>
-      <a class="btn" href="demos/campaign-desk/">Open live demo</a><a class="btn ghost" href="https://github.com/EraNetGit/portfolio/tree/main/campaign-desk">Source on GitHub</a>
-    </article>
+      <p class="one">Finds clients who have gone quiet and sends each a personal, human-approved email.</p>
+      <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
+      <div class="chips"><span>Jump to</span><a href="demos/campaign-desk/#find">&#128269; Find clients</a><a href="demos/campaign-desk/#text">&#9997;&#65039; Personal text</a><a href="demos/campaign-desk/#send">&#9989; Review &amp; send</a><a href="demos/campaign-desk/#results">&#128200; Results</a></div>
+      <div class="acts"><a class="btn" href="demos/campaign-desk/">Open live demo</a><a class="btn ghost" href="https://github.com/EraNetGit/portfolio/tree/main/campaign-desk">Source on GitHub</a></div>
+      <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Clients who had a system installed, then quietly stopped calling, were being lost with no process to spot them and no personal touch when reaching out.</dd><dt>What I built</dt><dd>A four-step campaign process. <b>Find clients</b> picks out lapsed clients from the job history and holds back anyone with a business-risk flag (outstanding debt, sold property, removed system, no email, opted out). <b>Personal text</b> drafts one paragraph per client from what was actually done for them, warmer or firmer by how long it has been, and every one can be edited. <b>Review &amp; send</b> tracks each email as Draft, Ready, N/A or Sent, previews the exact email, has a test mode and sends in batches. <b>Results</b> shows opens, clicks and booked visits, and who to ring.</dd><dt>Design choices</dt><dd>Nothing goes out without a human approving it. Every exclusion shows its reason. Test mode is on by default. Batching protects deliverability.</dd><dt>Data</dt><dd>Reads a workbook with Clients and Outreach sheets. All clients, jobs and addresses are generated, and the demo never emails anyone.</dd><dt>Try this</dt><dd>On <b>Find clients</b> change the gap to 36 months and watch the list change. Edit one paragraph on <b>Personal text</b>, then on <b>Review &amp; send</b> tap <b>Mark all ready</b>, untick Test mode and send. On <b>Results</b> tap <b>Fast-forward 3 days</b>.</dd></dl></details>
+    </div></article>
+<article class="proj" id="management-dashboard">
+    <a class="shot" href="demos/management-dashboard/"><img src="img/management-dashboard.png" alt="Management dashboard with pipeline value, wins by month and quotes gone quiet" loading="lazy" width="1200" height="688"></a>
+    <div class="pbody">
+      <h3>Management Reporting Dashboard</h3>
+      <p class="one">The weekly pipeline, wins and quotes-gone-quiet questions answered on one page.</p>
+      <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
+      
+      <div class="acts"><a class="btn" href="demos/management-dashboard/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>The same handful of weekly questions (what's in the pipeline, what did we win, where does the money come from) were answered by hand from exports.</dd><dt>What I built</dt><dd>One page with open pipeline, last-30-day wins, win rate, average job and margin, plus won value by month, stage, job type and client. A list of quotes with no decision after three weeks gives the manager someone to chase.</dd><dt>Design choices</dt><dd>Every figure sits next to its context (a count, a time window). One accent colour throughout, so the eye goes to the red warning markers.</dd><dt>Data</dt><dd>Reads a jobs spreadsheet. All the calculations live in one readable function, <code>summarise()</code>.</dd><dt>Try this</dt><dd>Tap any bar to see its value. The red list at the bottom is quotes that have had no decision for weeks.</dd></dl></details>
+    </div></article>
+<article class="proj" id="report-converter">
+    <a class="shot" href="demos/report-converter/"><img src="img/report-converter.png" alt="Report Converter turning daily report PDFs into master spreadsheet tabs" loading="lazy" width="1200" height="688"></a>
+    <div class="pbody">
+      <h3>Report Converter: PDFs to a master spreadsheet</h3>
+      <p class="one">Turns a folder of daily report PDFs into one master workbook, safely re-runnable.</p>
+      <ul class="tags"><li>Python</li><li>pdfplumber</li><li>openpyxl</li><li>reportlab</li></ul>
+      
+      <div class="acts"><a class="btn" href="demos/report-converter/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Daily reports arrive as one PDF per report type, and someone retyped or pasted them into a master workbook every morning.</dd><dt>What I built</dt><dd>A script that reads a folder of report PDFs, pulls the tables out, and appends them to a master workbook with a tab per report type. Its output is exactly what the Site Health dashboard reads, so the two chain together.</dd><dt>Design choices</dt><dd>Safe to re-run: rows already in the master are skipped, so it can run daily on the whole folder. Files it can't read are listed at the end, never silently dropped. Fault severity comes from a small editable table.</dd><dt>Data</dt><dd>Includes a generator for fake report PDFs, so the whole pipeline can be tried without any real reports.</dd><dt>Try this</dt><dd>Open one of the sample PDFs, then browse the output tabs to see the same rows as a spreadsheet.</dd></dl></details>
+    </div></article>
+  </div>
+  <p class="more">More projects are coming. Each gets the same treatment: synthetic data, a live demo and a short write-up of the problem it solved.</p>
+</main>
 
-  <div class="note">More projects coming. Each one gets the same treatment: synthetic data, a one-click local demo, and a short write-up of the problem it solved.</div>
+<section class="build" id="claude-code">
+  <div class="wrap">
+    <h2>Building with Claude Code</h2>
+    <p class="lede">Claude Code is Anthropic&rsquo;s AI coding tool. It works in a project folder, writes and runs code, and tests what it builds. I use it for most of my development.</p>
+    <div class="three">
+      <div><h3>What I do</h3><p>Work out the real problem with the people who have it. Write down what the tool must do and what &ldquo;done&rdquo; means. Decide the design and what to leave out. Keep real data out of anything shareable.</p></div>
+      <div><h3>What Claude Code does</h3><p>Writes the code, runs it, checks it in a browser, and fixes what breaks. In these demos it caught its own bugs, such as a scheduling error that only showed up when a job was assigned.</p></div>
+      <div><h3>What I check</h3><p>That the tool answers the question it was built for, that the numbers are right, and that it is safe to put in front of other people. A leak check runs on every change.</p></div>
+    </div>
+  </div>
+</section>
 
-  <h2 id="claude-code">Building with Claude Code</h2>
-  <p class="lead">Claude Code is Anthropic&rsquo;s AI coding tool. It works in a project folder, writes and runs code, and tests what it builds. I use it for most of my development.</p>
-  <dl>
-    <dt>What I do</dt><dd>Work out the real problem with the people who have it. Write down what the tool must do and what &ldquo;done&rdquo; means. Decide the design and what to leave out. Keep real data out of anything shareable.</dd>
-    <dt>What Claude Code does</dt><dd>Writes the code, runs it, checks it in a browser, and fixes what breaks. In these demos it also caught its own bugs, for example a scheduling error that only showed up when a job was assigned, found by clicking through the finished page.</dd>
-    <dt>What I check</dt><dd>That the tool answers the question it was built for, that the numbers are right, and that it is safe to put in front of other people.</dd>
-    <dt>These demos</dt><dd>Rebuilt from scratch with Claude Code on generated data, so the originals and their client data stay private. The leak check in the repo runs on every change.</dd>
-  </dl>
-
-  <h2 id="run">Run them on your own computer</h2>
-  <p class="lead">Optional. The live demos above need nothing installed. To run the real Flask apps yourself you need Python 3.10+ on Windows, macOS or Linux.</p>
-  <pre>git clone https://github.com/[YOUR-GITHUB]/[REPO].git
+<div class="wrap">
+  <section class="plain" id="approach">
+    <h2>How I work</h2>
+    <p>Start from the daily question the person is trying to answer, then cut everything that doesn&rsquo;t help answer it. Prefer plain, readable code and spreadsheets people already use over heavy infrastructure. Design demos around generated data from the start, so real data never ends up in anything shareable.</p>
+  </section>
+  <section class="plain" id="run">
+    <details><summary style="font-size:20px">Run them on your own computer</summary>
+    <p style="margin-top:12px">Optional. The live demos need nothing installed. To run the real Flask apps you need Python 3.10+ on Windows, macOS or Linux.</p>
+    <pre>git clone https://github.com/[YOUR-GITHUB]/[REPO].git
 cd [REPO]/task-dashboard      # or any project folder below
 pip install -r requirements.txt
 python app.py
@@ -203,15 +193,13 @@ report-converter:  pip install -r requirements.txt
                    python make_sample_pdfs.py &amp;&amp; python convert.py
 
 On Windows you can double-click run.bat in a project folder instead.</pre>
-  <p>To try your own data, set <code>DEMO_XLSX</code> to a spreadsheet with the same columns as the sample file in <code>data/</code>.</p>
-
-  <h2 id="approach">How I work</h2>
-  <p class="lead">Start from the daily question the person is trying to answer, then cut everything that doesn&rsquo;t help answer it. Prefer plain, readable code and spreadsheets people already use over heavy infrastructure. Keep real data out of anything shareable by designing demos around generated data from the start.</p>
-
-  <h2 id="contact">Contact</h2>
-  <p class="lead">[YOUR EMAIL] &middot; <a href="#">LinkedIn</a> &middot; <a href="#">GitHub</a></p>
-
-  <footer>&copy; 2026 [YOUR NAME]. All demo data is synthetic. Company and people shown are fictional. Built with Claude Code.</footer>
+    <p>To try your own data, set <code>DEMO_XLSX</code> to a spreadsheet with the same columns as the sample file in <code>data/</code>.</p></details>
+  </section>
+  <section class="plain" id="contact">
+    <h2>Contact</h2>
+    <p>[YOUR EMAIL] &middot; <a href="#">LinkedIn</a> &middot; <a href="#">GitHub</a></p>
+  </section>
+  <footer>&copy; 2026 [YOUR NAME]. All demo data is synthetic. Companies and people shown are fictional. Built with Claude Code.</footer>
 </div>
 </body>
 </html>
