@@ -52,7 +52,8 @@
   button.act.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
   button.act:hover { filter:brightness(1.08); }
   .seg { display:flex; gap:6px; } .seg button { font:inherit; font-size:13px; padding:7px 14px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:8px; cursor:pointer; } .seg button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
-  .hid { display:none !important; }
+  .hid { display:none !important; } mark.hl { background:#fff1a8; color:#191919; border-radius:3px; padding:1px 4px; } mark.hl b { font-weight:700; }
+  @media (prefers-color-scheme: dark) { mark.hl { background:#5c4a00; color:#fff; } }
   .evbar { background:var(--surface-1); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .gt { width:100%; border-collapse:collapse; } .gt th, .gt td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top; } .gt th { color:var(--text-secondary); font-weight:500; font-size:12px; }
   .lv { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px; background:var(--surface-0); } .lv.visit { color:var(--visit); } .lv.watch { color:var(--watch); }
@@ -110,7 +111,7 @@
   <div id="queue"></div>
   </div>
   <div id="guide" class="hid card" style="padding:14px 16px">
-    <div class="muted" style="margin-bottom:8px">A reference for every event type in the reports: what it indicates and the recommended action. Counts are for the last <span id="gwin"></span> days.</div>
+    <div class="muted" style="margin-bottom:8px">A reference for every event type in the reports: what it indicates and the recommended action. Counts cover the sites in the queue over the last <span id="gwin"></span> days.</div>
     <table class="gt stack" id="gt"></table>
   </div>
 </main>
@@ -151,11 +152,11 @@ function guide() {
   $("gt").innerHTML = "<tr><th>Event</th><th>Report</th><th>What it indicates</th><th>Recommended action</th><th>Seen</th><th></th></tr>" + data.guide.map((g, i) =>
     `<tr><td><b>${g.event}</b></td><td>${g.report}</td><td>${g.meaning}</td><td><span class="lv ${g.level}">${g.action}</span></td><td>${g.count}&times; at ${g.sites} site${g.sites === 1 ? "" : "s"}</td><td><button class="act" data-i="${i}">Show sites</button></td></tr>`).join("");
   label($("gt"));
-  $("gt").querySelectorAll("button.act").forEach(b => b.onclick = () => { evf = data.guide[+b.dataset.i].event; showView("queue"); render(); });
+  $("gt").querySelectorAll("button.act").forEach(b => b.onclick = () => { evf = data.guide[+b.dataset.i].event; showView("queue"); render(); scrollTo({top: 0, behavior: "smooth"}); });
 }
 function render() {
   $("evbar").classList.toggle("hid", !evf);
-  if (evf) { $("evbar").innerHTML = `Showing sites flagged for <b>${evf}</b> <button class="act" id="evx">Show all</button>`; $("evx").onclick = () => { evf = ""; render(); }; }
+  if (evf) { $("evbar").innerHTML = `Showing the ${data.cards.filter(c => c.breakdown.some(b => b.event === evf)).length} of ${data.cards.length} sites in the queue with <b>${evf}</b>, highlighted below. <button class="act" id="evx">Show all</button>`; $("evx").onclick = () => { evf = ""; render(); }; }
   const list = data.cards.filter(c => (filter === "all" || c.level === filter) && (!evf || c.breakdown.some(b => b.event === evf)));
   const total = data.cards.length;
   const R = Object.values(resolved), nt = R.filter(x => x.type === "task").length, nd = R.length - nt;
@@ -177,7 +178,7 @@ function render() {
           `<i class="${n ? "" : "zero"}" style="height:${n ? 8 + n/max*92 : 6}%" title="${data.day_labels[i]}: ${n} event${n===1?"":"s"}"></i>`).join("")}</div>
         <div class="spark-l"><span>${data.day_labels[0]}</span><span>${data.day_labels[data.day_labels.length-1]}</span></div>
       </div>
-      <div class="rows">${c.breakdown.map(b => `<b>${b.n}&times;</b> ${b.event}`).join(" &nbsp;&middot;&nbsp; ")}</div>
+      <div class="rows">${c.breakdown.map(b => b.event === evf ? `<mark class="hl"><b>${b.n}&times;</b> ${b.event}</mark>` : `<b>${b.n}&times;</b> ${b.event}`).join(" &nbsp;&middot;&nbsp; ")}</div>
       <div class="actions">
         ${done ? `<span class="res ${rs.type}">${rs.type === "task" ? "&#10003; Task raised " + rs.no + " &middot; " + rs.tech : "Dismissed: " + rs.reason}</span><button class="act" data-a="undo">Undo</button>` : `<button class="act primary" data-a="task">Raise task</button><button class="act" data-a="dismiss">Dismiss</button>`}
       </div>`;

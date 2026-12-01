@@ -92,7 +92,10 @@ def build_queue():
             "level": level,
         })
     seen = defaultdict(lambda: [0, set()])
+    queued = {c["code"] for c in cards if c["level"] != "ok"}
     for code, items in per_site.items():
+        if code not in queued:
+            continue
         for _, e in items:
             seen[e["event"]][0] += 1
             seen[e["event"]][1].add(code)
