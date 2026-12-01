@@ -87,7 +87,7 @@
   <span class="badge">Demo build &mdash; no live connection</span>
 </header>
 <main>
-  <div class="seg" id="seg"><button class="on" data-v="queue">Queue</button><button data-v="guide">What does this event mean?</button></div>
+  <div class="seg" id="seg"><button class="on" data-v="queue">Queue</button><button data-v="guide">Event guide</button></div>
   <div id="v-queue" style="display:grid;gap:14px">
   <div class="evbar hid" id="evbar"></div>
   <div class="toolbar" id="toolbar">
@@ -99,7 +99,7 @@
   <div id="queue"></div>
   </div>
   <div id="guide" class="hid card" style="padding:14px 16px">
-    <div class="muted" style="margin-bottom:8px">Every event type in the reports, in plain words, with what to do about it. Counts are for the last <span id="gwin"></span> days.</div>
+    <div class="muted" style="margin-bottom:8px">A reference for every event type in the reports: what it indicates and the recommended action. Counts are for the last <span id="gwin"></span> days.</div>
     <table class="gt stack" id="gt"></table>
   </div>
 </main>
@@ -135,7 +135,7 @@ function showView(v) {
 document.querySelectorAll("#seg button").forEach(b => b.onclick = () => showView(b.dataset.v));
 function guide() {
   $("gwin").textContent = data.window;
-  $("gt").innerHTML = "<tr><th>Event</th><th>Report</th><th>What it means</th><th>What to do</th><th>Seen</th><th></th></tr>" + data.guide.map((g, i) =>
+  $("gt").innerHTML = "<tr><th>Event</th><th>Report</th><th>What it indicates</th><th>Recommended action</th><th>Seen</th><th></th></tr>" + data.guide.map((g, i) =>
     `<tr><td><b>${g.event}</b></td><td>${g.report}</td><td>${g.meaning}</td><td><span class="lv ${g.level}">${g.action}</span></td><td>${g.count}&times; at ${g.sites} site${g.sites === 1 ? "" : "s"}</td><td><button class="act" data-i="${i}">Show sites</button></td></tr>`).join("");
   label($("gt"));
   $("gt").querySelectorAll("button.act").forEach(b => b.onclick = () => { evf = data.guide[+b.dataset.i].event; showView("queue"); render(); });
