@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[YOUR NAME] — Operations tooling &amp; automation</title>
+<title>Jerry Guershon — Operations tooling &amp; automation</title>
 <meta name="description" content="Dashboards and automation for service and operations teams, each with a live demo that runs in your browser on made-up data.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -65,7 +65,7 @@
 </head>
 <body>
 <div class="wrap">
-  <nav><a class="me" href="#top">[YOUR NAME]</a><span><a href="#work">Work</a><a href="#claude-code">Claude Code</a><a href="#contact">Contact</a></span></nav>
+  <nav><a class="me" href="#top">Jerry Guershon</a><span><a href="#work">Work</a><a href="#claude-code">Claude Code</a><a href="#contact">Contact</a></span></nav>
   <header class="hero" id="top">
     <div>
       <h1>Operations tools that say what to do next.</h1>
@@ -90,7 +90,7 @@
       <p class="one">Finds the best technician, day and time for a new service call, using travel time, skills and rota rules.</p>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
       <div class="chips"><span>Jump to</span><a href="demos/dispatch-desk/#newjob">&#129517; New Job</a><a href="demos/dispatch-desk/#skills">&#127919; Skills</a><a href="demos/dispatch-desk/#today">&#9728;&#65039; Today</a><a href="demos/dispatch-desk/#calendar">&#128197; Calendar</a><a href="demos/dispatch-desk/#dashboard">&#128202; Dashboard</a></div>
-      <div class="acts"><a class="btn" href="demos/dispatch-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <div class="acts"><a class="btn" href="demos/dispatch-desk/">Open live demo</a></div>
       <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Booking jobs into a plain calendar hides overloaded days, double-bookings and who is actually qualified for the work, until it goes wrong on the day.</dd><dt>What I built</dt><dd>Five tabs, all driven by a Task Scheduler Python script. <b>New Job</b> runs <b>Find Best Slot</b>: it takes travel time before and after each job into account and returns up to eight ranked slots labelled Likely or Tight. <b>Skills</b> is an editable technician matrix. <b>Today</b> is a runsheet. <b>Calendar</b> is a swimlane day view (technicians as columns, click a job for its task description) plus a week view. <b>Dashboard</b> shows utilisation, idle hours, risk alerts and suburb coverage.</dd><dt>Design choices</dt><dd>Problems are flagged in place (outline plus text, not colour alone). Rota rules are respected (one technician works Mon to Thu with no starts before 08:00). The same slot logic exists as a command-line script, <code>task_scheduler.py</code>, and the page runs it in the browser.</dd><dt>Data</dt><dd>Reads a schedule workbook with Schedule, Skills and Clients sheets. Changes stay in the browser, so the demo can't be broken.</dd><dt>Try this</dt><dd>Open <b>New Job</b>, pick CCTV and 2 hours, tap <b>Find Best Slot</b>, then <b>Confirm</b>. Open <b>Calendar</b> and click the new job, then check <b>Dashboard</b>.</dd></dl></details>
     </div></article>
 <article class="proj feat" id="parcel-desk">
@@ -100,7 +100,7 @@
       <p class="one">Tracks supplier deliveries and returned stock, and prints 100 x 150 mm labels with QR codes.</p>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
       <div class="chips"><span>Jump to</span><a href="demos/parcel-desk/#deliveries">&#128230; Deliveries</a><a href="demos/parcel-desk/#returns">&#8617;&#65039; Returns</a><a href="demos/parcel-desk/#label">&#128238; Postage Label</a></div>
-      <div class="acts"><a class="btn" href="demos/parcel-desk/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <div class="acts"><a class="btn" href="demos/parcel-desk/">Open live demo</a></div>
       <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Orders arriving late and supplier returns stalling were only noticed when a job was already waiting on the part.</dd><dt>What I built</dt><dd><b>Deliveries</b> shows what's on the way and what's overdue, with a one-click <b>Delivery comment</b> (supplier, goods, client, PO, job number and address, ready to copy into the job), a <b>Label</b> button and <b>Open JN</b>. <b>Returns</b> tracks each return from request to credit, and flags any that haven't moved in two weeks. <b>Postage Label</b> is a 100 x 150 mm thermal label, pre-filled from a delivery or a return and printable at that size.</dd><dt>Design choices</dt><dd>Overdue and stale items sort to the top with a count of days, not just a colour. The label uses a plain layout and says clearly that it is a demo, not any carrier's format.</dd><dt>Data</dt><dd>Reads a workbook with Deliveries and Returns sheets. All suppliers, items, tracking numbers and addresses are invented.</dd><dt>Try this</dt><dd>On <b>Deliveries</b>, tap <b>Comment</b> then <b>Copy</b>, or <b>Label</b> to open a pre-filled label. On <b>Returns</b>, tap <b>Return label</b>. Try <b>Advance</b> on a return, or <b>Mark received</b> on a delivery.</dd></dl></details>
     </div></article>
 <article class="proj" id="task-dashboard">
@@ -110,7 +110,7 @@
       <p class="one">Shows where open jobs are stuck, which stage is stale, and who is overloaded.</p>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
       
-      <div class="acts"><a class="btn" href="demos/task-dashboard/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <div class="acts"><a class="btn" href="demos/task-dashboard/">Open live demo</a></div>
       <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Open jobs in a field-service system were spread across status views, so stalled work and uneven technician loads only showed up when someone complained.</dd><dt>What I built</dt><dd>Four views over one task list. <b>Pipeline by status</b> shows each workflow stage with its count, average days since update and stale count. <b>Tech workload</b> shows each technician&rsquo;s tasks by status, including an Unassigned row. <b>Status vs last updated</b> is a heatmap of how long each status has sat untouched, with the stale tasks listed below. <b>All tasks</b> is the full searchable list with CSV export.</dd><dt>Design choices</dt><dd>A task is &ldquo;stale&rdquo; when it passes a limit, and the limit is set per status (a quote can wait longer than a job waiting on a client). Click a stage or a technician to filter everything else.</dd><dt>Data</dt><dd>The original reads a task export or a live API pull. This demo reads a spreadsheet of generated tasks, and it is the same layout I use day to day.</dd><dt>Try this</dt><dd>Click the <b>Awaiting Client</b> stage, then open <b>Status vs last updated</b> to see how old those tasks are. Tick <b>Stale only</b> and <b>Apply</b> to see just the ones to chase.</dd></dl></details>
     </div></article>
 <article class="proj" id="site-health">
@@ -120,7 +120,7 @@
       <p class="one">A ranked daily queue of sites that keep faulting, each with a clear next step.</p>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
       
-      <div class="acts"><a class="btn" href="demos/site-health/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <div class="acts"><a class="btn" href="demos/site-health/">Open live demo</a></div>
       <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Daily monitoring reports arrive as separate files. Spotting a site that keeps faulting meant scanning many tabs by hand and remembering what had been seen before.</dd><dt>What I built</dt><dd>A ranked queue of sites that need attention. Each card shows how many of the last 14 days a site was flagged, what keeps recurring, and a plain recommendation: tech visit, keep watching, or nothing.</dd><dt>Design choices</dt><dd>A card queue replaced a dense table: one site at a time, with a clear next step and a visible &ldquo;reviewed&rdquo; count so the daily pass has an end.</dd><dt>Data</dt><dd>Reads a master workbook with one tab per report type. Recurrence rules (days flagged, severity) are plain constants at the top of <code>app.py</code>.</dd><dt>Try this</dt><dd>Tap <b>Raise task</b> or <b>Dismiss</b> on a card and watch the reviewed count change. Use the chips at the top to filter.</dd></dl></details>
     </div></article>
 <article class="proj" id="campaign-desk">
@@ -130,7 +130,7 @@
       <p class="one">Finds clients who have gone quiet and sends each a personal, human-approved email.</p>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
       <div class="chips"><span>Jump to</span><a href="demos/campaign-desk/#find">&#128269; Find clients</a><a href="demos/campaign-desk/#text">&#9997;&#65039; Personal text</a><a href="demos/campaign-desk/#send">&#9989; Review &amp; send</a><a href="demos/campaign-desk/#results">&#128200; Results</a></div>
-      <div class="acts"><a class="btn" href="demos/campaign-desk/">Open live demo</a><a class="btn ghost" href="https://github.com/EraNetGit/portfolio/tree/main/campaign-desk">Source on GitHub</a></div>
+      <div class="acts"><a class="btn" href="demos/campaign-desk/">Open live demo</a></div>
       <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Clients who had a system installed, then quietly stopped calling, were being lost with no process to spot them and no personal touch when reaching out.</dd><dt>What I built</dt><dd>A four-step campaign process. <b>Find clients</b> picks out lapsed clients from the job history and holds back anyone with a business-risk flag (outstanding debt, sold property, removed system, no email, opted out). <b>Personal text</b> drafts one paragraph per client from what was actually done for them, warmer or firmer by how long it has been, and every one can be edited. <b>Review &amp; send</b> tracks each email as Draft, Ready, N/A or Sent, previews the exact email, has a test mode and sends in batches. <b>Results</b> shows opens, clicks and booked visits, and who to ring.</dd><dt>Design choices</dt><dd>Nothing goes out without a human approving it. Every exclusion shows its reason. Test mode is on by default. Batching protects deliverability.</dd><dt>Data</dt><dd>Reads a workbook with Clients and Outreach sheets. All clients, jobs and addresses are generated, and the demo never emails anyone.</dd><dt>Try this</dt><dd>On <b>Find clients</b> change the gap to 36 months and watch the list change. Edit one paragraph on <b>Personal text</b>, then on <b>Review &amp; send</b> tap <b>Mark all ready</b>, untick Test mode and send. On <b>Results</b> tap <b>Fast-forward 3 days</b>.</dd></dl></details>
     </div></article>
 <article class="proj" id="management-dashboard">
@@ -140,7 +140,7 @@
       <p class="one">The weekly pipeline, wins and quotes-gone-quiet questions answered on one page.</p>
       <ul class="tags"><li>Python</li><li>Flask</li><li>openpyxl</li><li>Vanilla JS</li></ul>
       
-      <div class="acts"><a class="btn" href="demos/management-dashboard/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <div class="acts"><a class="btn" href="demos/management-dashboard/">Open live demo</a></div>
       <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>The same handful of weekly questions (what's in the pipeline, what did we win, where does the money come from) were answered by hand from exports.</dd><dt>What I built</dt><dd>One page with open pipeline, last-30-day wins, win rate, average job and margin, plus won value by month, stage, job type and client. A list of quotes with no decision after three weeks gives the manager someone to chase.</dd><dt>Design choices</dt><dd>Every figure sits next to its context (a count, a time window). One accent colour throughout, so the eye goes to the red warning markers.</dd><dt>Data</dt><dd>Reads a jobs spreadsheet. All the calculations live in one readable function, <code>summarise()</code>.</dd><dt>Try this</dt><dd>Tap any bar to see its value. The red list at the bottom is quotes that have had no decision for weeks.</dd></dl></details>
     </div></article>
 <article class="proj" id="report-converter">
@@ -150,7 +150,7 @@
       <p class="one">Turns a folder of daily report PDFs into one master workbook, safely re-runnable.</p>
       <ul class="tags"><li>Python</li><li>pdfplumber</li><li>openpyxl</li><li>reportlab</li></ul>
       
-      <div class="acts"><a class="btn" href="demos/report-converter/">Open live demo</a><a class="btn ghost" href="#">Source on GitHub</a></div>
+      <div class="acts"><a class="btn" href="demos/report-converter/">Open live demo</a></div>
       <details><summary>Problem, design and what to try</summary><dl><dt>Problem</dt><dd>Daily reports arrive as one PDF per report type, and someone retyped or pasted them into a master workbook every morning.</dd><dt>What I built</dt><dd>A script that reads a folder of report PDFs, pulls the tables out, and appends them to a master workbook with a tab per report type. Its output is exactly what the Site Health dashboard reads, so the two chain together.</dd><dt>Design choices</dt><dd>Safe to re-run: rows already in the master are skipped, so it can run daily on the whole folder. Files it can't read are listed at the end, never silently dropped. Fault severity comes from a small editable table.</dd><dt>Data</dt><dd>Includes a generator for fake report PDFs, so the whole pipeline can be tried without any real reports.</dd><dt>Try this</dt><dd>Open one of the sample PDFs, then browse the output tabs to see the same rows as a spreadsheet.</dd></dl></details>
     </div></article>
   </div>
@@ -174,32 +174,11 @@
     <h2>How I work</h2>
     <p>Start from the daily question the person is trying to answer, then cut everything that doesn&rsquo;t help answer it. Prefer plain, readable code and spreadsheets people already use over heavy infrastructure. Design demos around generated data from the start, so real data never ends up in anything shareable.</p>
   </section>
-  <section class="plain" id="run">
-    <details><summary style="font-size:20px">Run them on your own computer</summary>
-    <p style="margin-top:12px">Optional. The live demos need nothing installed. To run the real Flask apps you need Python 3.10+ on Windows, macOS or Linux.</p>
-    <pre>git clone https://github.com/[YOUR-GITHUB]/[REPO].git
-cd [REPO]/task-dashboard      # or any project folder below
-pip install -r requirements.txt
-python app.py
-
-task-dashboard        http://127.0.0.1:5001
-site-health           http://127.0.0.1:5002
-management-dashboard  http://127.0.0.1:5003
-dispatch-desk         http://127.0.0.1:5004
-parcel-desk           http://127.0.0.1:5005
-campaign-desk         http://127.0.0.1:5006
-
-report-converter:  pip install -r requirements.txt
-                   python make_sample_pdfs.py &amp;&amp; python convert.py
-
-On Windows you can double-click run.bat in a project folder instead.</pre>
-    <p>To try your own data, set <code>DEMO_XLSX</code> to a spreadsheet with the same columns as the sample file in <code>data/</code>.</p></details>
-  </section>
   <section class="plain" id="contact">
     <h2>Contact</h2>
-    <p>[YOUR EMAIL] &middot; <a href="#">LinkedIn</a> &middot; <a href="#">GitHub</a></p>
+    <p><a href="https://www.linkedin.com/in/eranguershon" target="_blank" rel="noopener">Connect with Jerry on LinkedIn</a></p>
   </section>
-  <footer>&copy; 2026 [YOUR NAME]. All demo data is synthetic. Companies and people shown are fictional. Built with Claude Code.</footer>
+  <footer>&copy; 2026 Jerry Guershon. All demo data is synthetic. Companies and people shown are fictional. Built with Claude Code.</footer>
 </div>
 </body>
 </html>
