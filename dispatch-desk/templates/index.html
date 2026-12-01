@@ -162,6 +162,18 @@
   .pin.hl path { stroke:#111; stroke-width:3; } .mpop { margin-top:6px; font-size:12.5px; }
   #nj-map svg { width:100%; height:auto; border:1px solid var(--line); border-radius:8px; background:#eef3ef; display:block; } .pin { cursor:pointer; } 
   @media (max-width:700px) { .slot { grid-template-columns:40px minmax(0,1fr) auto; } .slot .mid { grid-column:2 / -1; } }
+  /* app-bar look, matched to the real tool's layout */
+  :root { --surface-0:#f1f3f6; --blue:#d9480f; --tint:#fff1e8; }
+  header { background:#fff; border-bottom:1px solid var(--line); align-items:center; padding:12px 28px; }
+  h1 { font-weight:800; font-size:22px; letter-spacing:-.02em; color:var(--blue); display:flex; align-items:center; gap:8px; }
+  h1::after { content:"v.4"; font-size:12px; font-weight:600; color:var(--text-secondary); }
+  header .sub { margin-top:2px; }
+  .badge { background:#e7f6ec; border-color:#9bd3ad; color:#12602b; font-weight:600; }
+  nav.tabs { background:#fff; width:100%; max-width:none; padding:6px 28px 0; margin:0; }
+  nav.tabs button[aria-selected="true"] { background:var(--tint); color:var(--blue); border-radius:8px 8px 0 0; }
+  nav.tabs button:hover { color:var(--blue); }
+  a { color:var(--blue); }
+  @media (max-width:700px) { header { padding:10px 14px; } nav.tabs { padding:6px 14px 0; width:100%; } }
 </style>
 </head>
 <body>
