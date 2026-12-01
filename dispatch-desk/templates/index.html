@@ -154,6 +154,7 @@
   .ftab { width:100%; border-collapse:collapse; font-size:13px; } .ftab td, .ftab th { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
   .nj4 { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr); gap:12px; margin-top:12px; align-items:start; }
   @media (max-width:1100px) { .nj4 { grid-template-columns:1fr 1fr; } } @media (max-width:700px) { .nj4 { grid-template-columns:1fr; } }
+  button.alt.rnd { background:#dcf5e3; border-color:#9fd8b0; color:#14532d; } button.alt.rnd:hover { background:#c9efd4; }
   .ccard { display:block; width:100%; text-align:left; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:6px; background:var(--surface-1); cursor:pointer; font:inherit; color:inherit; }
   .ccard[aria-pressed="true"] { border-color:#2563eb; background:#eff6ff; } .ccard small { display:block; color:var(--text-secondary); }
   .slot.sel { outline:2px solid #2563eb; } .slot { cursor:pointer; }
@@ -200,8 +201,7 @@
 
   <section id="p-newjob" class="hidden">
     <div class="njtop"><div class="card">
-      <div class="nj-bar"><input id="nj-q" type="search" placeholder="Find client: name, suburb or job #" aria-label="Find client"><button class="go" id="nj-search">Search</button><button class="alt" id="nj-clear">&#10005; Clear</button></div>
-      <div class="form" style="margin-top:10px">
+      <div class="form">
         <label>What&rsquo;s needed <input id="nj-title" value="Fault finding" maxlength="60"></label>
         <label>Skill required <select id="nj-skill"></select></label>
         <label>Duration <select id="nj-hours"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option><option>4</option></select></label>
@@ -212,7 +212,7 @@
     </div>
     <div class="card" id="nj-free"></div></div>
     <div class="nj4">
-      <div class="card"><h2>1 &middot; Clients</h2><div id="nj-clients"></div></div>
+      <div class="card"><h2>1 &middot; Client</h2><div id="nj-clients"><select id="nj-cmenu" aria-label="Choose a client" style="width:100%"></select><div class="row" style="margin:8px 0"><button class="alt rnd" id="nj-rand" title="Pick a random client">&#127922; Random client</button><button class="alt" id="nj-clear">&#10005; Clear</button></div><div id="nj-cinfo"></div></div></div>
       <div class="card"><h2 id="nj-h">2 &middot; Best slots</h2><div id="nj-results"><div class="empty">Pick a client to see the best slots.</div></div></div>
       <div class="card"><h2>3 &middot; Technician&rsquo;s day</h2><div id="nj-day-view"><div class="empty">Pick a slot to see that technician&rsquo;s day.</div></div></div>
       <div class="card"><h2>4 &middot; Route map</h2><div id="nj-map"><div class="empty">The day&rsquo;s jobs appear here, with the new job as a green star.</div></div></div>
@@ -416,11 +416,12 @@ function findSlots(suburb, hours, skill, day, tech) {                // port of 
 const GEO = {Northfield: [150, 40], Eastvale: [330, 95], "Port Alder": [345, 235], Westmoor: [55, 120], Southbrook: [215, 262], Midhaven: [190, 140]};
 const pos = (suburb, key) => { let k = 0; for (const c of String(key)) k = (k * 31 + c.charCodeAt(0)) % 997; const [x, y] = GEO[suburb] || [190, 140]; return [x + (k % 41) - 20, y + (Math.floor(k / 41) % 25) - 10]; };
 let njClient = null, njOpts = [], njSel = 0, njSearch = "";
-const njOpen = () => $("nj-q").value.trim();
 function renderClients() {
-  const q = njOpen().toLowerCase(), list = S.clients.filter(c => !q || (c.name + " " + c.suburb).toLowerCase().includes(q) || S.jobs.some(j => j.client === c.name && j.id.toLowerCase().includes(q)));
-  $("nj-clients").innerHTML = list.length ? list.slice(0, 12).map(c => `<button class="ccard" aria-pressed="${njClient === c.name}" data-c="${c.name.replace(/"/g, "&quot;")}"><b>${c.name}</b><small>${c.suburb} &middot; ${S.jobs.filter(j => j.client === c.name).length} jobs on the books</small></button>`).join("") + (list.length > 12 ? `<div class="muted">${list.length - 12} more, refine the search</div>` : "") : '<div class="empty">No client matches.</div>';
-  $("nj-clients").querySelectorAll(".ccard").forEach(b => b.onclick = () => { njClient = b.dataset.c; renderClients(); suggest(); });
+  const m = $("nj-cmenu");
+  if (!m.options.length) m.innerHTML = '<option value="">Choose a client\u2026</option>' + S.clients.slice().sort((x, y) => x.name.localeCompare(y.name)).map(c => `<option value="${c.name.replace(/"/g, "&quot;")}">${c.name} \u00b7 ${c.suburb}</option>`).join("");
+  m.value = njClient || "";
+  const c = S.clients.find(x => x.name === njClient), n = c ? S.jobs.filter(j => j.client === c.name).length : 0;
+  $("nj-cinfo").innerHTML = c ? `<div class="ccard" aria-pressed="true" style="cursor:default"><b>${c.name}</b><small>${c.suburb} &middot; ${n} job${n === 1 ? "" : "s"} on the books</small></div>` : '<div class="empty">Choose a client from the menu, or press Random.</div>';
 }
 function suggest() {
   const res = $("nj-results"); if (!njClient) { res.innerHTML = '<div class="empty">Pick a client to see the best slots.</div>'; return; }
@@ -621,8 +622,9 @@ fetch("/api/data").then(r => r.json()).then(d => {
   $("nj-day").innerHTML = '<option value="any">Any day from today</option>' + openDays().map(x => `<option value="${x}">${dayLabel(x)}</option>`).join("");
   $("nj-tech").innerHTML = '<option value="">All technicians</option>' + S.techs.map(t => `<option>${t}</option>`).join("");
   ["nj-skill", "nj-hours", "nj-tech", "nj-day", "nj-prio"].forEach(id => $(id).onchange = suggest);
-  $("nj-q").oninput = renderClients; $("nj-search").onclick = renderClients;
-  $("nj-clear").onclick = () => { $("nj-q").value = ""; njClient = null; njOpts = []; $("nj-title").value = "Fault finding"; renderClients(); suggest(); njViews(); };
+  $("nj-cmenu").onchange = () => { njClient = $("nj-cmenu").value || null; renderClients(); suggest(); };
+  $("nj-rand").onclick = () => { const pool = S.clients.filter(c => c.name !== njClient); njClient = pool[Math.floor(Math.random() * pool.length)].name; renderClients(); suggest(); };
+  $("nj-clear").onclick = () => { njClient = null; njOpts = []; $("nj-title").value = "Fault finding"; renderClients(); suggest(); njViews(); };
   renderClients(); whoFree();
   render();
 });

@@ -79,7 +79,7 @@ BRIEFS = {
     "management-dashboard": {"main": ["Management dashboard", "Three tabs: Summary shows where the money comes from and which quotes have gone quiet. Opportunities finds follow-up work in the job history. Outreach drafts a personal message for each."],
         "p-opp": ["Opportunities", "Finds clients with no service plan, repeat call-outs, and old lost quotes worth revisiting. Value is an estimate. Lost quotes count at 20 percent of their price."],
         "p-out": ["Outreach", "Pick a client to see a ready-to-edit message. Mark it contacted to track progress. This demo does not send anything."]},
-    "dispatch-desk": {"p-newjob": ["New Job", "Finds the best technician and time for a new job. Pick a client, then compare slots. The score weighs fit, travel time, a 30 minute gap between jobs and skills. The map shows that day's route. Confirm to book a demo task."],
+    "dispatch-desk": {"p-newjob": ["New Job", "Finds the best technician and time for a new job. Choose a client from the menu, or press Random, then compare slots. The score weighs fit, travel time, a 30 minute gap between jobs and skills. The map shows that day's route. Confirm to book a demo task."],
         "p-skills": ["Skills", "Shows who can do which type of job: first choice, backup and others. The scheduler uses this to match a job to the right technician."],
         "p-today": ["Today", "Each technician's day at a glance, with overlaps flagged. Use it to check the day is workable before the first job."],
         "p-calendar": ["Calendar", "Day and week view by technician. Free time lists gaps, All jobs lists the day, and the arrows jump between days."],
