@@ -290,8 +290,9 @@ const st = j => status[j.id] ?? (status[j.id] = initialStatus(j));
 
 function strip() {
   let over = 0, clash = 0, booked = 0;
+  const wd = (new Date(S.today + "T00:00:00").getDay() + 6) % 7, wkStart = addDays(S.today, -wd), wkEnd = addDays(S.today, 4 - wd);
   S.techs.forEach(t => S.days.forEach(d => { const l = cellJobs(t, d); const hrs = l.reduce((s,j) => s + j.hours, 0);
-    booked += hrs; if (hrs > DAY_LIMIT) over++; clash += clashes(l).pairs; }));
+    if (d >= wkStart && d <= wkEnd) booked += hrs; if (hrs > DAY_LIMIT) over++; clash += clashes(l).pairs; }));
   const un = S.jobs.filter(j => !j.tech).length;
   const todays = S.jobs.filter(j => j.day === S.today), done = todays.filter(j => st(j) === "Done").length;
   $("strip").innerHTML = [
@@ -637,6 +638,20 @@ fetch("/api/data").then(r => r.json()).then(d => {
   { const have = new Set(S.days); let x = S.today; const last = addDays(S.today, 14);
     while (x <= last) { const w = new Date(x + "T00:00:00").getDay(); if (w !== 0 && w !== 6) have.add(x); x = addDays(x, 1); }
     S.days = [...have].sort(); }
+  { // fill the days after the sample data with a realistic spread: full days, split days (morning + late afternoon) and light days
+    const last = S.jobs.reduce((m, j) => j.day && j.day > m ? j.day : m, "");
+    const TITLES = [["Annual service","General"],["NVR health check","CCTV"],["Camera realignment","CCTV"],["Door controller swap","Access control"],["Intercom repair","AV & intercom"],["Keypad replacement","Alarm"],["Panel battery swap","Alarm"],["Reader install","Access control"],["Switch install","Network"],["WiFi survey","Network"],["Fault finding","General"],["Site walk for quote","General"]];
+    const PAT = [[[7.5,2],[10,1.5],[15,2]], [[8,1],[9.5,2],[13,1.5],[16,1]], [[7.5,2.5],[15.5,1.5]], [[7.5,2],[10,1.5],[12,1.5],[14,1.5],[16,1]], [[8,1.5],[11,0.5],[15.5,1.5]], [[7.5,1],[9,1.5],[14,2]]];
+    let n = 0;
+    S.days.filter(d => d > last).forEach((d, k) => S.techs.forEach((t, ti) => {
+      const e = earliest(t, d); if (e === null) return;
+      PAT[(k * 2 + ti * 3 + (k > 2 ? 1 : 0)) % PAT.length].forEach(([st, hrs], i) => {
+        let c = 0, tt; do { tt = TITLES[(k * 5 + ti * 3 + i * 7 + c) % TITLES.length]; c++; } while (c < 12 && !(tt[1] === "General" || (S.skills[t][tt[1]] || 0) > 0));
+        const cl = S.clients[(k * 7 + ti * 4 + i * 5) % S.clients.length], start = Math.max(st, e), hh = Math.floor(start), mm = Math.round((start - hh) * 60);
+        S.jobs.push({id: "G" + (++n), client: cl.name, suburb: cl.suburb, title: tt[0], skill: tt[1], tech: t, day: d, start: String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0"), hours: hrs, priority: (n % 6 === 0) ? "High" : "Normal"});
+      });
+    }));
+  }
   { const h = location.hash.slice(1); if (['newjob', 'skills', 'today', 'calendar', 'dashboard'].includes(h)) tab = h; }
   $("nj-skill").innerHTML = ["General", ...S.skill_list].map(s => `<option>${s}</option>`).join("");
   $("nj-day").innerHTML = '<option value="any">Any day from today</option>' + openDays().map(x => `<option value="${x}">${dayLabel(x)}</option>`).join("");
