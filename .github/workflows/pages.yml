@@ -12,6 +12,8 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
+      - name: Stamp build time
+        run: sed -i "s|BUILD_STAMP|$(TZ=Australia/Melbourne date '+%-d %B %Y, %H:%M') (build ${GITHUB_SHA::7})|" site/index.html
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - id: d
