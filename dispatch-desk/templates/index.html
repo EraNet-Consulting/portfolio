@@ -565,13 +565,20 @@ function renderCalendar() {
 function whoFree() {
   if (!njOpts[njSel] && !njClient && $("nj-tech").selectedIndex === 0 && $("nj-day").selectedIndex === 0) {
     $("nj-free").innerHTML = '<div><b>Who&rsquo;s free</b></div><div class="empty" style="padding:14px 0 4px">Choose a client or press Random, and each technician&rsquo;s free days appear here.</div>'; return; }
-  const o = njOpts[njSel], tech = o ? o.t : (S.techs[0]), pick = o ? o.d : ($("nj-day").value !== "any" ? $("nj-day").value : null);
+  const o = njOpts[njSel], tech = o ? o.t : ($("nj-tech").value || S.techs[0]), pick = o ? o.d : ($("nj-day").value !== "any" ? $("nj-day").value : null);
   const tiles = S.days.filter(d => { const w = new Date(d + "T00:00:00").getDay(); return d >= S.today && w !== 0 && w !== 6; }).slice(0, 7).map(d => { const e = earliest(tech, d);
     if (d < S.today) return {d, cls: "o", txt: "Past"};
     if (e === null) return {d, cls: "o", txt: "Off"};
-    const booked = cellJobs(tech, d).reduce((s, j) => s + j.hours, 0), free = Math.max(0, (S.cfg.day_end - e) - booked), cls = free >= 5 ? "g" : free >= 1.5 ? "y" : "r";
-    return {d, cls, txt: free <= 0.2 ? "Full" : (Math.round(free * 2) / 2) + "h"}; });
-  $("nj-free").innerHTML = `<div><b>Who&rsquo;s free</b> <span class="muted">click a day to pick that person on that day</span></div><div style="font-size:12.5px;color:var(--blue);margin-top:2px">&#9733; ${tech}${o ? " &middot; picked in Best slots" : ""}</div><div class="wf">${tiles.map(x => `<button class="${x.cls}" data-d="${x.d}" aria-pressed="${x.d === pick}"><b>${dayLabel(x.d).replace(/ \w+$/, "")}</b>${x.txt}</button>`).join("")}</div><div id="wf-hint" style="margin-top:6px;font-size:12.5px;color:var(--blue);min-height:1.2em"></div><div class="muted" style="margin-top:8px;font-size:12px">Green: plenty of time &middot; yellow: some &middot; red: full &middot; grey: off</div>`;
+    const js = cellJobs(tech, d); let pe = e, pv = null, free = 0;
+    const sub = njClient ? S.clients.find(c => c.name === njClient).suburb : null;
+    const win = (b, g0, g1, a2) => Math.max(0, g1 - g0
+      - (b ? (sub ? Math.max(travelMin(b.suburb, sub), S.cfg.buffer_min) : S.cfg.buffer_min) : S.cfg.depot_min) / 60
+      - (a2 ? (sub ? Math.max(travelMin(sub, a2.suburb), S.cfg.buffer_min) : S.cfg.buffer_min) : 0) / 60);
+    js.forEach(j => { free = Math.max(free, win(pv, pe, h(j.start), j)); pe = Math.max(pe, h(j.start) + j.hours); pv = j; });
+    free = Math.max(free, win(pv, pe, S.cfg.day_end, null));
+    const cls = free >= 3 ? "g" : free >= 1.5 ? "y" : "r";
+    return {d, cls, txt: free < 0.5 ? "Full" : (Math.round(free * 2) / 2) + "h"}; });
+  $("nj-free").innerHTML = `<div><b>Who&rsquo;s free</b> <span class="muted">click a day to pick that person on that day</span></div><div style="font-size:12.5px;color:var(--blue);margin-top:2px">&#9733; ${tech}${o ? " &middot; picked in Best slots" : ""}</div><div class="wf">${tiles.map(x => `<button class="${x.cls}" data-d="${x.d}" aria-pressed="${x.d === pick}"><b>${dayLabel(x.d).replace(/ \w+$/, "")}</b>${x.txt}</button>`).join("")}</div><div id="wf-hint" style="margin-top:6px;font-size:12.5px;color:var(--blue);min-height:1.2em"></div><div class="muted" style="margin-top:8px;font-size:12px">Number = longest free stretch between jobs &middot; green: plenty &middot; yellow: some &middot; red: full &middot; grey: off</div>`;
   $("nj-free").querySelectorAll("button").forEach(b => b.onclick = () => {
     if (b.classList.contains("o")) { $("wf-hint").textContent = b.textContent.includes("Past") ? "That day has already passed. Pick today or later." : tech + " is not working that day. Pick another day."; return; }
     $("nj-day").value = b.dataset.d; $("nj-tech").value = tech; if (njClient) suggest(); else whoFree(); });
