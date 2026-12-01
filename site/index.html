@@ -63,6 +63,18 @@
   @media (max-width:900px) { .hero { grid-template-columns:1fr; gap:36px; padding-bottom:40px; } .grid { grid-template-columns:1fr; } .feat { flex-direction:column; } .feat .shot { border-right:0; border-bottom:1.5px solid var(--ink); } .feat .shot img { height:auto; } .three { grid-template-columns:1fr; gap:24px; } }
   @media (max-width:560px) { nav { flex-wrap:wrap; row-gap:8px; padding:14px 0 6px; } nav .me .nm { white-space:nowrap; } nav span { white-space:nowrap; } nav span a { margin-left:0; margin-right:16px; } body { font-size:16px; } dl { grid-template-columns:1fr; gap:2px; } dt { margin-top:10px; } .pbody { padding:18px 16px 20px; } .lg { grid-template-columns:1fr; gap:6px; }  .feat h3 { font-size:32px; } }
   @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  .bcard { display:grid; grid-template-columns:1fr auto; gap:0; background:var(--paper); border:1.5px solid var(--ink); border-radius:4px; box-shadow:6px 6px 0 var(--ink); max-width:640px; position:relative; overflow:hidden; margin:18px 0 8px; }
+  .bcard::before { content:""; position:absolute; left:0; top:0; bottom:0; width:10px; background:repeating-linear-gradient(-45deg,var(--tape) 0 10px,var(--ink) 10px 20px); }
+  .bc-main { padding:22px 22px 20px 34px; min-width:0; }
+  .bc-name { font:800 28px/1.1 Archivo,sans-serif; font-stretch:75%; letter-spacing:-.01em; }
+  .bc-role { font-weight:600; color:var(--blue); margin-top:4px; font-size:15px; }
+  .bc-line { margin:12px 0 10px; font-size:15px; line-height:1.5; color:var(--muted); max-width:36ch; }
+  .bc-meta { font-size:13.5px; color:var(--muted); }
+  .bc-side { display:flex; flex-direction:column; justify-content:center; gap:8px; padding:20px 22px; background:var(--panel); border-left:1.5px solid var(--ink); }
+  .bc-btn { display:inline-flex; align-items:center; gap:8px; background:var(--ink); color:#fff; text-decoration:none; font-weight:600; font-size:14.5px; padding:10px 14px; border-radius:3px; white-space:nowrap; }
+  .bc-btn:hover { background:var(--blue); } .bc-btn .in { background:#0a66c2; color:#fff; font:700 12px/1 Archivo,sans-serif; padding:3px 4px; border-radius:2px; }
+  .bc-note { font-size:12.5px; color:var(--muted); }
+  @media (max-width:560px) { .bcard { grid-template-columns:1fr; box-shadow:4px 4px 0 var(--ink); } .bc-side { border-left:0; border-top:1.5px solid var(--ink); } .bc-name { font-size:25px; } }
 </style>
 </head>
 <body>
@@ -166,7 +178,18 @@
   </section>
   <section class="plain" id="contact">
     <h2>Contact</h2>
-    <p><a href="https://www.linkedin.com/in/eranguershon" target="_blank" rel="noopener">Connect with Jerry on LinkedIn</a></p>
+    <div class="bcard">
+      <div class="bc-main">
+        <div class="bc-name">Jerry Guershon</div>
+        <div class="bc-role">Service and Operations Coordinator</div>
+        <p class="bc-line">Turns scattered job, monitoring and sales data into daily screens people actually use.</p>
+        <div class="bc-meta"><span>Melbourne, Australia</span></div>
+      </div>
+      <div class="bc-side">
+        <a class="bc-btn" href="https://www.linkedin.com/in/eranguershon" target="_blank" rel="noopener"><span class="in" aria-hidden="true">in</span>Connect on LinkedIn</a>
+        <span class="bc-note">Happy to walk through any demo.</span>
+      </div>
+    </div>
   </section>
   <footer>&copy; 2026 Jerry Guershon. All demo data is synthetic. Companies and people shown are fictional. Built with Claude Code.</footer>
 </div>
