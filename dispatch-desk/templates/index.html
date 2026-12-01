@@ -557,7 +557,7 @@ function whoFree() {
   if (!njOpts[njSel] && !njClient && $("nj-tech").selectedIndex === 0 && $("nj-day").selectedIndex === 0) {
     $("nj-free").innerHTML = '<div><b>Who&rsquo;s free</b></div><div class="empty" style="padding:14px 0 4px">Choose a client or press Random, and each technician&rsquo;s free days appear here.</div>'; return; }
   const o = njOpts[njSel], tech = o ? o.t : (S.techs[0]), pick = o ? o.d : ($("nj-day").value !== "any" ? $("nj-day").value : null);
-  const tiles = S.days.filter(d => d >= S.today && d <= addDays(S.today, 6)).filter(d => { const w = new Date(d + "T00:00:00").getDay(); return w !== 0 && w !== 6; }).map(d => { const e = earliest(tech, d);
+  const tiles = S.days.filter(d => { const w = new Date(d + "T00:00:00").getDay(); return d >= S.today && w !== 0 && w !== 6; }).slice(0, 7).map(d => { const e = earliest(tech, d);
     if (d < S.today) return {d, cls: "o", txt: "Past"};
     if (e === null) return {d, cls: "o", txt: "Off"};
     const booked = cellJobs(tech, d).reduce((s, j) => s + j.hours, 0), free = Math.max(0, (S.cfg.day_end - e) - booked), cls = free >= 5 ? "g" : free >= 1.5 ? "y" : "r";
@@ -626,7 +626,7 @@ function render() {
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, "", "#" + tab); render(); });
 fetch("/api/data").then(r => r.json()).then(d => {
   S = d;
-  { const have = new Set(S.days); let x = S.today; const last = addDays(S.today, 7);
+  { const have = new Set(S.days); let x = S.today; const last = addDays(S.today, 14);
     while (x <= last) { const w = new Date(x + "T00:00:00").getDay(); if (w !== 0 && w !== 6) have.add(x); x = addDays(x, 1); }
     S.days = [...have].sort(); }
   { const h = location.hash.slice(1); if (['newjob', 'skills', 'today', 'calendar', 'dashboard'].includes(h)) tab = h; }
