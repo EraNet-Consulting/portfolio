@@ -218,7 +218,7 @@ function opps(s) {
   function flyAway(count, text) {
   const wrap = document.createElement("div"); wrap.className = "fly"; wrap.setAttribute("aria-hidden", "true");
   const svg = `<svg viewBox="0 0 84 64"><path class="wl" d="M30 30C20 4 4 8 0 14c6 2 10 8 14 14-5-1-9 0-12 3 8 4 18 5 28 4z" fill="#fff" stroke="#93c5fd" stroke-width="2" stroke-linejoin="round"/><path class="wr" d="M54 30C64 4 80 8 84 14c-6 2-10 8-14 14 5-1 9 0 12 3-8 4-18 5-28 4z" fill="#fff" stroke="#93c5fd" stroke-width="2" stroke-linejoin="round"/><rect x="24" y="26" width="36" height="26" rx="3" fill="#fff" stroke="#2563eb" stroke-width="2.5"/><path d="M25 28l17 13 17-13" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
-  const W = innerWidth, H = innerHeight, n = Math.max(10, Math.min(36, count)), R = (a, b) => a + Math.random() * (b - a), pi = Math.PI;
+  const W = innerWidth, H = innerHeight, n = Math.max(1, Math.min(36, count)), R = (a, b) => a + Math.random() * (b - a), pi = Math.PI;
   // Each pattern returns [x, y] at progress u (0..1), relative to its start, in px (y up is negative).
   const PATTERNS = [
     (u, s) => [s.dx * u, -s.dy * u],                                              // diagonal climb
@@ -249,7 +249,7 @@ function opps(s) {
   setTimeout(() => wrap.remove(), 5400);
 }
   $("mdone").onclick = () => { const sending = !done[cur]; if (done[cur]) delete done[cur]; else done[cur] = 1; $("mnote").textContent = ""; pick();
-    if (sending && !matchMedia("(prefers-reduced-motion: reduce)").matches) flyAway(14, "Marked as contacted"); };
+    if (sending && !matchMedia("(prefers-reduced-motion: reduce)").matches) flyAway(1, "Marked as contacted"); };
   $("mcopy").onclick = () => { try { navigator.clipboard.writeText($("mail").textContent); $("mnote").textContent = "Copied. Demo only: nothing is sent."; } catch (e) { $("mnote").textContent = "Select the text and copy it. Nothing is sent from this demo."; } };
   pick();
 }
