@@ -47,6 +47,31 @@ SHIFT_JS = """<script>
 </script>"""
 
 
+
+BRIEFS = {
+    "task-dashboard": {"pipe": ["Pipeline", "Shows every open task by status, so you can see where work is piling up. Use it each morning to spot stages that are filling faster than they clear."],
+        "work": ["Technician workload", "Compares how many tasks each technician holds and how old they are. Use it to rebalance work before someone is overloaded."],
+        "stale": ["Stale tasks", "Lists tasks whose status has not changed for too long. Open it to find jobs that were forgotten and need a nudge or a call."],
+        "all": ["All tasks", "A searchable list of every task. Use it to look up a job by client, number or status."]},
+    "site-health": {"main": ["Site Health queue", "Turns the daily monitoring reports into a short list of client sites that need attention. Each card shows the repeating faults. Raise a task to send a technician, or dismiss it with a reason. Nothing leaves this page."]},
+    "management-dashboard": {"main": ["Management summary", "One page for the owner: won value by month, stage, job type and client, plus quotes that have gone quiet. Use it to decide who to chase and where the work is coming from."]},
+    "dispatch-desk": {"p-newjob": ["New Job", "Finds the best technician and time for a new job. Pick a client, then compare slots. The score weighs fit, travel time, a 30 minute gap between jobs and skills. The map shows that day's route. Confirm to book a demo task."],
+        "p-skills": ["Skills", "Shows who can do which type of job: first choice, backup and others. The scheduler uses this to match a job to the right technician."],
+        "p-today": ["Today", "Each technician's day at a glance, with overlaps flagged. Use it to check the day is workable before the first job."],
+        "p-calendar": ["Calendar", "Day and week view by technician. Free time lists gaps, All jobs lists the day, and the arrows jump between days."],
+        "p-dashboard": ["Dashboard", "Workload and capacity across the week, so overloaded days and unscheduled jobs are easy to spot."]},
+    "parcel-desk": {"p-deliveries": ["Deliveries", "Tracks purchase orders as parcels arrive. Tick items off, then print a label so stock goes to the right job."],
+        "p-returns": ["Returns", "Records faulty or unwanted stock and the action to take, such as an RMA. Fill in the form and print the return label."],
+        "p-label": ["Postage label", "Makes a label for outgoing parcels. The preview shows exactly what the label printer receives."]},
+    "campaign-desk": {"p-find": ["Find clients", "Lists clients who have not had a service for a while. Choose who to contact."],
+        "p-text": ["Personal paragraph", "Write one personal line per client. It goes into the email in bold so each message reads as individual."],
+        "p-send": ["Review and send", "Check each email, then send in batches of 25 so mail providers do not treat it as bulk mail. This demo only simulates sending."],
+        "p-results": ["Results", "Shows who opened, clicked and booked. Follow up by phone with people who clicked but did not book."]},
+}
+BRIEF_CSS = "<style>.brief{display:flex;gap:10px;align-items:flex-start;background:#eef4ff;border:1px solid #cfe0fb;border-left:4px solid #1b64be;border-radius:8px;padding:8px 12px;margin:0 0 12px;font:13px/1.45 system-ui,sans-serif;color:#1f2a37;max-width:100%}.brief b{display:block;margin-bottom:1px}.brief .i{flex:none;width:18px;height:18px;border-radius:50%;background:#1b64be;color:#fff;font-size:12px;line-height:18px;text-align:center;font-weight:700}.brief button{margin-left:auto;flex:none;border:0;background:none;color:#1b64be;cursor:pointer;font-size:12px;padding:0 0 0 8px}@media(min-width:1100px){#p-newjob>.brief,#p-calendar>.brief{max-width:760px}}</style>"
+def brief_js(folder):
+    return "<script>(function(){var B=" + json.dumps(BRIEFS[folder]) + ";var hide={};function add(el,k){var b=B[k];if(!el||!b||hide[k])return;if(el.firstElementChild&&el.firstElementChild.classList.contains('brief'))return;var d=document.createElement('div');d.className='brief';d.innerHTML='<span class=\"i\">i</span><div><b></b><span></span></div><button type=\"button\">Hide</button>';d.querySelector('b').textContent=b[0];d.querySelector('span:not(.i)').textContent=b[1];d.querySelector('button').onclick=function(){hide[k]=1;d.remove();};el.insertBefore(d,el.firstChild);}function run(){Object.keys(B).forEach(function(k){add(k==='main'?document.querySelector('main'):document.getElementById(k),k);});}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true});});})();</script>"
+
 def load_app(folder):
     spec = importlib.util.spec_from_file_location(f"app_{folder.replace('-', '_')}", ROOT / folder / "app.py")
     mod = importlib.util.module_from_spec(spec)
@@ -60,7 +85,8 @@ def build_app(folder, func):
     html = (ROOT / folder / "templates" / "index.html").read_text()
     html, n = re.subn(r'fetch\("/api/[a-z]+"\)', 'fetch("data.json")', html)
     assert n == 1, f"{folder}: expected one fetch() call, found {n}"
-    html = html.replace("<body>", "<body>\n" + SHIFT_JS + BANNER, 1)
+    html = html.replace("</head>", BRIEF_CSS + "</head>", 1)
+    html = html.replace("<body>", "<body>\n" + SHIFT_JS + BANNER + brief_js(folder), 1)
     dest = OUT / folder
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "index.html").write_text(html)

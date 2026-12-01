@@ -68,7 +68,7 @@
   a { color:var(--blue); }
   @media (max-width:700px) { header { padding:10px 14px; } nav.tabs { padding:6px 14px 0; width:100%; } }
 </style>
-</head>
+<style>.brief{display:flex;gap:10px;align-items:flex-start;background:#eef4ff;border:1px solid #cfe0fb;border-left:4px solid #1b64be;border-radius:8px;padding:8px 12px;margin:0 0 12px;font:13px/1.45 system-ui,sans-serif;color:#1f2a37;max-width:100%}.brief b{display:block;margin-bottom:1px}.brief .i{flex:none;width:18px;height:18px;border-radius:50%;background:#1b64be;color:#fff;font-size:12px;line-height:18px;text-align:center;font-weight:700}.brief button{margin-left:auto;flex:none;border:0;background:none;color:#1b64be;cursor:pointer;font-size:12px;padding:0 0 0 8px}@media(min-width:1100px){#p-newjob>.brief,#p-calendar>.brief{max-width:760px}}</style></head>
 <body>
 <script>
 (() => {
@@ -81,7 +81,7 @@
   const f = window.fetch.bind(window);
   window.fetch = (u, o) => /data\.json$/.test(String(u)) && delta ? f(u, o).then(r => r.text()).then(t => new Response(shift(t), {headers: {"Content-Type": "application/json"}})) : f(u, o);
 })();
-</script><div style="background:#1b64be;color:#fff;font:13px system-ui,sans-serif;padding:8px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Live demo &middot; runs in your browser on made-up sample data &middot; nothing is saved or sent</span><a style="color:#fff" href="../../">&larr; Back to portfolio</a></div>
+</script><div style="background:#1b64be;color:#fff;font:13px system-ui,sans-serif;padding:8px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Live demo &middot; runs in your browser on made-up sample data &middot; nothing is saved or sent</span><a style="color:#fff" href="../../">&larr; Back to portfolio</a></div><script>(function(){var B={"p-deliveries": ["Deliveries", "Tracks purchase orders as parcels arrive. Tick items off, then print a label so stock goes to the right job."], "p-returns": ["Returns", "Records faulty or unwanted stock and the action to take, such as an RMA. Fill in the form and print the return label."], "p-label": ["Postage label", "Makes a label for outgoing parcels. The preview shows exactly what the label printer receives."]};var hide={};function add(el,k){var b=B[k];if(!el||!b||hide[k])return;if(el.firstElementChild&&el.firstElementChild.classList.contains('brief'))return;var d=document.createElement('div');d.className='brief';d.innerHTML='<span class="i">i</span><div><b></b><span></span></div><button type="button">Hide</button>';d.querySelector('b').textContent=b[0];d.querySelector('span:not(.i)').textContent=b[1];d.querySelector('button').onclick=function(){hide[k]=1;d.remove();};el.insertBefore(d,el.firstChild);}function run(){Object.keys(B).forEach(function(k){add(k==='main'?document.querySelector('main'):document.getElementById(k),k);});}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true});});})();</script>
 <header><div><h1>Parcel Desk</h1><div class="sub">Kestrel Bay Systems (fictional) &middot; synthetic demo data &middot; as of <span id="asof"></span></div></div>
   <span class="badge">Demo build &mdash; changes stay in your browser</span></header>
 <nav class="tabs" id="tabs">
