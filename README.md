@@ -15,7 +15,7 @@ Small internal-tool demos for service and operations teams. Everything here runs
 | [`campaign-desk`](campaign-desk) | Lapsed-client health check campaign: find clients, personal text, review and send, results | `python app.py` -> http://127.0.0.1:5006 |
 | [`report-converter`](report-converter) | Report PDFs into a master workbook (feeds `site-health`) | `python make_sample_pdfs.py && python convert.py` |
 
-**Live demos** run in the browser on any device (no install): <https://portfolio.titanstone.com.au/>.
+**Live demos** run in the browser on any device (no install): <https://eranetgit.github.io/portfolio/>.
 They are static copies of the apps below, built by `python scripts/build_static.py` into `site/demos/`. Re-run it after changing an app or the sample data.
 
 Windows: double-click `run.bat` inside either folder (creates a venv on first run).
