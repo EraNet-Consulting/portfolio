@@ -307,7 +307,10 @@ function renderToday() {
         <span class="tm">${j.start}&ndash;${fmt(h(j.start) + j.hours)}</span>
         <span><span class="nm">${j.client}</span><br><span class="muted">${j.title} &middot; ${j.suburb}${j.priority !== "Normal" ? " &middot; " + j.priority : ""}</span></span>
         <button class="chip" data-id="${j.id}" data-s="${st(j)}" title="Click to advance">${st(j)}</button></div>`).join("")
-        : '<div class="empty">Nothing booked today.</div>');
+        : '<div class="empty">Nothing booked today.</div>') +
+      (list.length ? '<div class="tmap" style="margin-top:12px"></div>' : "");
+    if (list.length) { const pts = list.slice().sort((a, b) => h(a.start) - h(b.start)).map((j, i) => ({j, i, p: pos(j.suburb, j.id + j.client)})), M = {pts, o: {t, d: S.today}, newj: null, today: true};
+      col.querySelector(".tmap").innerHTML = mapHtml(false, M); wireMap(col.querySelector(".tmap"), pts, M); }
     col.querySelectorAll(".chip").forEach(b => b.onclick = () => {
       const order = ["Scheduled", "En route", "On site", "Done"]; status[b.dataset.id] = order[(order.indexOf(b.dataset.s) + 1) % 4]; render();
     });
@@ -458,8 +461,8 @@ function njViews() {
 }
 let njMap = null;
 const PIN = "M0 0C-9-12-14-18-14-25a14 14 0 1 1 28 0C14-18 9-12 0 0z";
-function mapHtml(big) {
-  const {pts, o, newj} = njMap, col = tcol(o.t); let drive = 0, legs = "";
+function mapHtml(big, M = njMap) {
+  const {pts, o, newj} = M, col = tcol(o.t); let drive = 0, legs = "";
   const line = pts.map(q => q.p.join(",")).join(" ");
   for (let i = 1; i < pts.length; i++) { const A = pts[i - 1], B = pts[i], m = travelMin(A.j.suburb, B.j.suburb); drive += m; const mx = (A.p[0] + B.p[0]) / 2, my = (A.p[1] + B.p[1]) / 2;
     legs += `<g transform="translate(${mx},${my})"><rect x="-17" y="-8" width="34" height="16" rx="8" fill="#fff" stroke="#9ca3af"/><text y="4" text-anchor="middle" font-size="9.5" fill="#374151">${m} min</text></g>`; }
@@ -472,12 +475,12 @@ function mapHtml(big) {
   <g font-size="10" font-weight="600" fill="#6b7280" letter-spacing="1">${Object.entries(GEO).map(([n, [x, y]]) => `<text x="${x}" y="${y + 48}" text-anchor="middle" opacity=".75">${n.toUpperCase()}</text>`).join("")}</g>
   <polyline points="${line}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${legs}
   ${pts.map(({j, i, p}) => `<g class="pin" data-k="${j.id}" transform="translate(${p[0]},${p[1]}) scale(${j === newj ? 1.25 : 1})"><path d="${PIN}" fill="${j === newj ? "#16a34a" : col}" stroke="#fff" stroke-width="2"/><text y="-19" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${j === newj ? "&#9733;" : i + 1}</text></g>`).join("")}</svg></div>
-  <div class="mpop muted">${pts.length - 1} existing job${pts.length === 2 ? "" : "s"} &middot; ${drive} min driving between stops (road times from the suburb matrix). Click a pin for details, drag to pan, scroll or +/&minus; to zoom. Fictional map.</div>`;
+  <div class="mpop muted">${M.today ? pts.length + " job" + (pts.length === 1 ? "" : "s") + " today" : (pts.length - 1) + " existing job" + (pts.length === 2 ? "" : "s")} &middot; ${drive} min driving between stops (road times from the suburb matrix). Click a pin for details, drag to pan, scroll or +/&minus; to zoom. Fictional map.</div>`;
 }
-function wireMap(root, pts) {
+function wireMap(root, pts, M = njMap) {
   const svg = root.querySelector("svg"); let vb = [0, 0, 400, 320]; const set = () => svg.setAttribute("viewBox", vb.map(x => +x.toFixed(1)).join(" "));
   const zoom = (f, cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2) => { const w = Math.max(80, Math.min(400, vb[2] / f)), k = w / vb[2], hh = vb[3] * k; vb = [Math.max(0, Math.min(400 - w, cx - (cx - vb[0]) * k)), Math.max(0, Math.min(320 - hh, cy - (cy - vb[1]) * k)), w, hh]; set(); };
-  root.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { const z = b.dataset.z; if (z === "x") return bigMap(); if (z === "0") { vb = [0, 0, 400, 320]; set(); } else zoom(z === "1" ? 1.5 : 1 / 1.5); });
+  root.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { const z = b.dataset.z; if (z === "x") return bigMap(M); if (z === "0") { vb = [0, 0, 400, 320]; set(); } else zoom(z === "1" ? 1.5 : 1 / 1.5); });
   svg.addEventListener("wheel", e => { e.preventDefault(); const r = svg.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.25 : .8, vb[0] + (e.clientX - r.left) / r.width * vb[2], vb[1] + (e.clientY - r.top) / r.height * vb[3]); }, {passive: false});
   let drag = null; svg.onpointerdown = e => { drag = [e.clientX, e.clientY, vb[0], vb[1]]; svg.setPointerCapture(e.pointerId); svg.style.cursor = "grabbing"; };
   svg.onpointermove = e => { if (!drag) return; const r = svg.getBoundingClientRect(); vb[0] = Math.max(0, Math.min(400 - vb[2], drag[2] - (e.clientX - drag[0]) / r.width * vb[2])); vb[1] = Math.max(0, Math.min(320 - vb[3], drag[3] - (e.clientY - drag[1]) / r.height * vb[3])); set(); };
@@ -488,9 +491,9 @@ function wireMap(root, pts) {
       pop.innerHTML = `<b style="color:#111">${isNew ? "&#9733; New job: " : (q.i + 1) + ". "}${j.client}</b><br>${j.suburb} &middot; ${fmt(h(j.start))}&ndash;${fmt(h(j.start) + j.hours)}${isNew ? "" : " &middot; " + j.title}`; };
   });
 }
-function bigMap() {
-  $("mbox").style.maxWidth = "900px"; $("mbox").innerHTML = `<h3>Route map &middot; ${njMap.o.t}, ${dayLabel(njMap.o.d)}</h3><div id="bigmap">${mapHtml(true)}</div><div style="margin-top:8px"><button class="alt" id="mclose">Close</button></div>`;
-  $("modal").classList.remove("hidden"); wireMap($("bigmap"), njMap.pts); $("mclose").onclick = () => { $("modal").classList.add("hidden"); $("mbox").style.maxWidth = ""; };
+function bigMap(M = njMap) {
+  $("mbox").style.maxWidth = "900px"; $("mbox").innerHTML = `<h3>Route map &middot; ${M.o.t}, ${dayLabel(M.o.d)}</h3><div id="bigmap">${mapHtml(true, M)}</div><div style="margin-top:8px"><button class="alt" id="mclose">Close</button></div>`;
+  $("modal").classList.remove("hidden"); wireMap($("bigmap"), M.pts, M); $("mclose").onclick = () => { $("modal").classList.add("hidden"); $("mbox").style.maxWidth = ""; };
 }
 let taskNo = 10480;
 function book(o) {

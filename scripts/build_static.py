@@ -81,7 +81,7 @@ BRIEFS = {
         "p-out": ["Outreach", "Pick a client to see a ready-to-edit message. Mark it contacted to track progress. This demo does not send anything."]},
     "dispatch-desk": {"p-newjob": ["New Job", "Finds the best technician and time for a new job. Choose a client from the menu, or press Random, then compare slots. The score weighs fit, travel time, a 30 minute gap between jobs and skills. The map shows that day's route. Confirm to book a demo task."],
         "p-skills": ["Skills", "Shows who can do which type of job: first choice, backup and others. The scheduler uses this to match a job to the right technician."],
-        "p-today": ["Today", "Each technician's day at a glance, with overlaps flagged. Use it to check the day is workable before the first job."],
+        "p-today": ["Today", "Each technician's day at a glance, with a route map of the day's jobs. Tap a status to move a job along, or a pin for details. Use it to check the day is workable before the first job."],
         "p-calendar": ["Calendar", "Day and week view by technician. Free time lists gaps, All jobs lists the day, and the arrows jump between days."],
         "p-dashboard": ["Dashboard", "Workload and capacity across the week, so overloaded days and unscheduled jobs are easy to spot."]},
     "parcel-desk": {"p-deliveries": ["Deliveries", "Tracks purchase orders as parcels arrive. Tick items off, then print a label so stock goes to the right job."],
