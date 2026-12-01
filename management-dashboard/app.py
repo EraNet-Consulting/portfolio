@@ -64,7 +64,7 @@ def opportunities(jobs, as_of):
             if j["stage"] == "Lost" and j["closed_d"] and (as_of - j["closed_d"]).days >= LOST_WAIT \
                and j["category"] not in ("Maintenance call-out", "Service contract"):
                 out.append({"type": "Lost quote", "client": name, "code": code, "value": round(j["value_ex_gst"] * LOST_CHANCE / 10) * 10,
-                            "why": f"{j['category']} quote (${round(j['value_ex_gst']):,}) lost {(as_of - j['closed_d']).days} days ago"})
+                            "why": f"{j['category']} quote ${round(j['value_ex_gst']):,}, lost {(as_of - j['closed_d']).days} days ago"})
     seen, ranked = set(), []
     for o in sorted(out, key=lambda o: -o["value"]):
         k = (o["code"], o["type"])

@@ -210,11 +210,11 @@ function mailFor(o) {
 }
 function opps(s) {
   const done = {}, list = s.opps; let cur = Math.floor(Math.random() * list.length), ft = "All";
-  $("okpis").innerHTML = [["Open opportunities", list.length, "from the job history"], ["Estimated value", aud(s.opp_total), "ex GST"], ["Service plans to offer", list.filter(o => o.type !== "Lost quote").length, "clients with none"]]
+  $("okpis").innerHTML = [["Open opportunities", list.length, "from the job history"], ["Estimated value", aud(s.opp_total), "ex GST, lost quotes at 20%"], ["Service plans to offer", list.filter(o => o.type !== "Lost quote").length, "clients with none"]]
     .map(([l, v, sub]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l} &middot; ${sub}</div></div>`).join("");
   function table() {
     const rows = list.filter(o => ft === "All" || o.type === ft);
-    $("otab").innerHTML = "<tr><th>Client</th><th>Type</th><th>Why it is flagged</th><th class='num'>Est. value</th></tr>" + rows.map(o => `<tr><td>${o.client}</td><td><span class="pill">${o.type}</span></td><td>${o.why}</td><td class="num">${aud(o.value)}</td></tr>`).join("");
+    $("otab").innerHTML = "<tr><th>Client</th><th>Type</th><th>Why it is flagged</th><th class='num'>Likely value</th></tr>" + rows.map(o => `<tr><td>${o.client}</td><td><span class="pill">${o.type}</span></td><td>${o.why}</td><td class="num"><span>${aud(o.value)}${o.type === "Lost quote" ? " <span class=\"muted\">(20% of quote)</span>" : ""}</span></td></tr>`).join("");
     label($("otab"));
   }
   $("ofilt").innerHTML = ["All"].concat(OT).map(t => `<button class="chip ${t === ft ? "on" : ""}" data-t="${t}">${t}</button>`).join("");
