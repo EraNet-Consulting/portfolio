@@ -2753,7 +2753,7 @@ function rButtons() {
     let rec; if (R.edit) { rec = S.returns.find(x => x.id === R.edit); Object.assign(rec, v); } else { rec = Object.assign({id: R.nextId++, qty: 1, history: []}, v); S.returns.push(rec); }
     $("r-msg").textContent = (R.edit ? "Updated." : "Saved.") + " Changes stay in this browser."; const p = Object.assign({}, rec); rReset(); renderReturns(); if (print) showPrint(returnLabel(p), `Returned label - ${p.item}.pdf`); };
   $("b1").onclick = () => save(!R.edit); $("b2").onclick = () => R.edit ? save(true) : save(false); $("b3").onclick = rReset;
-  if ($("b4")) $("b4").onclick = () => confirmDelete(R.edit); $("b5").onclick = () => { $("r-action").value = S.actions[5]; rPreview(); toast("Action set to Arrange RMA — the office is told (demo)."); };
+  if ($("b4")) $("b4").onclick = () => confirmDelete(R.edit); $("b5").onclick = () => { $("r-action").value = S.actions[5]; rPreview(); toast("Action set to Arrange RMA. The office is notified by email or phone to action the RMA (demo, nothing is sent)."); };
 }
 function confirmDelete(id) {
   $("mbox").innerHTML = `<h3>Delete this item?</h3><p>${esc(S.returns.find(x => x.id === id).item)} will be removed from the list.</p><div class="row"><button class="go" id="y">Delete</button><button class="alt" id="n">Cancel</button></div>`;
