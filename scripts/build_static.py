@@ -38,6 +38,20 @@ BANNER = ('<style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,
           '<span class="msg">Live demo on made-up data. Runs in your browser; nothing is saved or sent.</span>'
           '<a class="all" href="../../">&larr; All demos</a></div>')
 
+def stepper(cur):
+    s1, s2 = ("on", "") if cur == 1 else ("", "on")
+    return ('<style>.avstep{background:#E8EDF1;border-bottom:1px solid #C3CFD8;font:13px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;color:#0F1E2B;padding:8px 16px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}'
+            '.avstep b{font-weight:700}.avstep a,.avstep span.st{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #0F1E2B;border-radius:6px;padding:5px 10px;text-decoration:none;color:#0F1E2B;background:#fff;font-weight:600}'
+            '.avstep .n{background:#F5C518;color:#0F1E2B;border-radius:3px;min-width:18px;height:18px;line-height:18px;text-align:center;font-weight:800;font-size:12px}'
+            '.avstep span.st.on{background:#0F1E2B;color:#fff;cursor:default}.avstep a:hover{background:#fff7d1}.avstep .arr{font-weight:700}'
+            '.avstep .go{margin-left:auto;background:#F5C518}.avstep .go:hover{background:#ffd84a}.avstep a:focus-visible{outline:3px solid #1B4FD8;outline-offset:2px}</style>'
+            '<div class="avstep" role="navigation" aria-label="Site Health steps"><b>Site Health project</b>'
+            '<' + ('span class="st on"' if cur == 1 else 'a href="../report-converter/"') + '><span class="n">1</span>PDFs to Excel master</' + ('span' if cur == 1 else 'a') + '>'
+            '<span class="arr" aria-hidden="true">&rarr;</span>'
+            '<' + ('span class="st on"' if cur == 2 else 'a href="../site-health/"') + '><span class="n">2</span>Monitoring queue</' + ('span' if cur == 2 else 'a') + '>'
+            + ('<a class="go" href="../site-health/">Next: Monitoring queue &rarr;</a>' if cur == 1 else '<a class="go" href="../report-converter/">&larr; Back to step 1</a>') + '</div>')
+
+
 # Slides every date in the sample data so the demo's "today" is the visitor's real today.
 # The data was generated as of 2026-11-26; all gaps (ages, overdue days) stay the same.
 SHIFT_JS = """<script>
@@ -60,7 +74,7 @@ BRIEFS = {
         "work": ["Technician workload", "Compares how many tasks each technician holds and how old they are. Use it to rebalance work before someone is overloaded."],
         "stale": ["Stale tasks", "Lists tasks whose status has not changed for too long. Open it to find jobs that were forgotten and need a nudge or a call."],
         "all": ["All tasks", "A searchable list of every task. Use it to look up a job by client, number or status."]},
-    "site-health": {"main": ["Site Health queue", "Turns the daily monitoring reports into a short list of client sites that need attention. Each card shows the repeating faults. Raise a task to send a technician, or dismiss it with a reason. Nothing leaves this page.", "See where this data comes from: Report Converter", "../report-converter/"]},
+    "site-health": {"main": ["Site Health queue", "Turns the daily monitoring reports into a short list of client sites that need attention. Each card shows the repeating faults. Raise a task to send a technician, or dismiss it with a reason. Nothing leaves this page."]},
     "management-dashboard": {"main": ["Management summary", "One page for the owner: won value by month, stage, job type and client, plus quotes that have gone quiet. Use it to decide who to chase and where the work is coming from."]},
     "dispatch-desk": {"p-newjob": ["New Job", "Finds the best technician and time for a new job. Pick a client, then compare slots. The score weighs fit, travel time, a 30 minute gap between jobs and skills. The map shows that day's route. Confirm to book a demo task."],
         "p-skills": ["Skills", "Shows who can do which type of job: first choice, backup and others. The scheduler uses this to match a job to the right technician."],
@@ -93,7 +107,7 @@ def build_app(folder, func):
     html, n = re.subn(r'fetch\("/api/[a-z]+"\)', 'fetch("data.json")', html)
     assert n == 1, f"{folder}: expected one fetch() call, found {n}"
     html = html.replace("</head>", BRIEF_CSS + "</head>", 1)
-    html = html.replace("<body>", "<body>\n" + SHIFT_JS + BANNER + brief_js(folder), 1)
+    html = html.replace("<body>", "<body>\n" + SHIFT_JS + BANNER + (stepper(2) if folder == "site-health" else "") + brief_js(folder), 1)
     dest = OUT / folder
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "index.html").write_text(html)
@@ -151,7 +165,7 @@ CONVERTER_PAGE = """<!doctype html>
   footer { text-align:center; color:var(--t2); font-size:12px; padding:0 16px 28px; }
 </style></head>
 <body>
-""" + BANNER + """
+""" + BANNER + stepper(1) + """
 <header><h1>Report Converter</h1><div class="sub">Kestrel Bay Systems (fictional) &middot; fake report PDFs &middot; <span id="count"></span></div></header>
 <main>
   <section class="card"><h2>How it works</h2>
@@ -162,7 +176,7 @@ CONVERTER_PAGE = """<!doctype html>
       <div><b>4. Dashboard reads the master</b>The <a href="../site-health/">Site Health demo</a> is built on exactly this layout.</div>
     </div></section>
   <section class="card"><div class="brief"><span class="i">i</span><div><b>Sample input PDFs</b><span>These are the daily reports as monitoring companies send them: one PDF per report type per day. Open one to see what the script has to read.</span></div><button type="button" onclick="var d=this.parentNode,m=d.classList.toggle('min');this.textContent=m?'Show info':'Hide'">Hide</button></div><h2>Sample input PDFs <span class="sub">(3 of the 22 shown)</span></h2><div class="pdfs" id="pdfs"></div></section>
-  <section class="card xl"><h2>Output: the master Excel workbook</h2><div class="brief"><span class="i">i</span><div><b>Master workbook</b><span>The result of running convert.py over all the PDFs. Each worksheet is one report type with one row per event and a severity score, which the Site Health demo reads. Download it to open in Excel.</span><a href="../site-health/" style="display:block;margin-top:3px;color:#1b64be;font-weight:600;text-decoration:none">See what Site Health does with it &rarr;</a></div><button type="button" onclick="var d=this.parentNode,m=d.classList.toggle('min');this.textContent=m?'Show info':'Hide'">Hide</button></div>
+  <section class="card xl"><h2>Output: the master Excel workbook</h2><div class="brief"><span class="i">i</span><div><b>Master workbook</b><span>The result of running convert.py over all the PDFs. Each worksheet is one report type with one row per event and a severity score, which the Site Health demo reads. Download it to open in Excel.</span></div><button type="button" onclick="var d=this.parentNode,m=d.classList.toggle('min');this.textContent=m?'Show info':'Hide'">Hide</button></div>
     <div class="xlbar"><span class="xlname"><b>master.xlsx</b> <span class="xlsub" id="xlsub"></span></span><a class="xldl" href="master.xlsx" download>Download master.xlsx</a></div>
     <div class="scroll xlgrid"><table id="t" class="stack"></table></div>
     <div class="xltabs" id="tabs" role="tablist" aria-label="Worksheets"></div>
