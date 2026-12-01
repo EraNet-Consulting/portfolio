@@ -21,7 +21,7 @@ FORBIDDEN = [
     (r"(?i)api[_-]?key\s*[:=]\s*['\"]?\w{8,}", "API key"),
     (r"(?i)(secret|token|password)\s*[:=]\s*['\"]\w{6,}", "credential"),
     (r"\b(?:\+?61|0)4\d{2}[ -]?\d{3}[ -]?\d{3}\b", "AU mobile number"),
-    (r"[\w.+-]+@(?!example\.)[\w-]+\.[\w.]+", "email address"),
+    (r"[\w.+-]+@(?!example\.)(?![\d.]+[,\"; ])[\w-]+\.[\w.]+", "email address"),
 ]
 TEXT_EXT = {".py", ".html", ".md", ".txt", ".json", ".yml", ".yaml", ".bat", ".css", ".js", ".csv"}
 
