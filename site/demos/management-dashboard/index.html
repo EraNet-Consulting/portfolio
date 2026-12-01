@@ -187,7 +187,7 @@ const OT = ["Service plan", "Repeat call-outs", "Lost quote"];
 function mailFor(o) {
   const first = o.client;
   const body = {
-    "Service plan": `Since we finished your install it has been running well, and this is a good time to look after it. A yearly service plan covers a check of every device, firmware updates and priority booking if anything needs attention.`,
+    "Service plan": `It has been a few months since we finished your install, so now is a good time to have it checked. A yearly service plan covers a visit to test every device, software updates, and priority booking if anything goes wrong.`,
     "Repeat call-outs": `We have been out to you more than once this year, and I'd like to save you the repeat visits. A service plan covers regular checks and fixes small faults before they become call-outs.`,
     "Lost quote": `Earlier this year we quoted on your project and it did not go ahead. If timing or budget was the reason, I can re-price it, split it into stages, or just keep the quote on file for when you are ready.`
   }[o.type];
