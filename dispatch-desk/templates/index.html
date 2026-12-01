@@ -432,7 +432,12 @@ function suggest() {
   const skill = $("nj-skill").value, hours = +$("nj-hours").value, day = $("nj-day").value === "any" ? null : $("nj-day").value, tech = $("nj-tech").value || null;
   const suburb = S.clients.find(c => c.name === njClient).suburb; njOpts = findSlots(suburb, hours, skill, day, tech); njSel = 0;
   $("nj-h").innerHTML = `2 &middot; Best slots <span class="muted" style="font-weight:400">${njClient}, ${suburb}</span>`;
-  if (!njOpts.length) { res.innerHTML = '<div class="empty">No slot fits. Try another day or technician, or add it to the unscheduled queue.</div><div style="padding-top:10px"><button class="alt" id="nj-q2">Add to unscheduled queue instead</button></div>'; $("nj-q2").onclick = () => book(null); njViews(); return; }
+  if (!njOpts.length) {
+    const nx = day ? findSlots(suburb, hours, skill, null, tech) : [], f = nx[0];
+    const why = day ? `${tech || "Nobody"} has no ${hours}h slot on ${dayLabel(day)}: today's time left, the 30 minute gap between jobs and the travel time leave no room.` : "No technician has a slot that fits.";
+    res.innerHTML = `<div class="empty">${why}</div><div style="padding-top:10px;display:flex;gap:8px;flex-wrap:wrap">` + (f ? `<button id="nj-nx">Next free: ${dayLabel(f.d)} ${f.t === tech ? "" : "with " + f.t}</button>` : "") + `<button class="alt" id="nj-q2">Add to unscheduled queue instead</button></div>`;
+    if (f) $("nj-nx").onclick = () => { $("nj-day").value = f.d; $("nj-tech").value = f.t; suggest(); };
+    $("nj-q2").onclick = () => book(null); njViews(); return; }
   res.innerHTML = '<div class="cards" id="slotlist"></div><div id="nj-strip" style="padding-top:10px"></div>';
   njOpts.forEach((o, i) => {
     const el = document.createElement("div"); el.className = "slot" + (i === 0 ? " sel" : ""); el.style.borderLeftColor = tcol(o.t);
