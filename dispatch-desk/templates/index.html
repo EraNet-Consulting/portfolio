@@ -148,6 +148,10 @@
   .rate.Thin { color:var(--bad); } .rate.Thin::before { content:"\25B2 "; font-size:9px; } .rate.OK { color:var(--warn); } .rate.Strong { color:var(--ok); }
   .alert { display:flex; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); } .alert::before { content:"\25B2"; color:var(--bad); font-size:12px; margin-top:2px; }
   .nj-bar { display:flex; gap:8px; flex-wrap:wrap; } .nj-bar input { flex:1 1 220px; min-width:0; }
+  .njtop { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:12px; align-items:start; } @media (max-width:900px) { .njtop { grid-template-columns:1fr; } }
+  .wf { display:grid; grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); gap:6px; margin-top:8px; } .wf button { border:2px solid transparent; border-radius:6px; padding:5px 2px; font:inherit; font-size:12px; cursor:pointer; line-height:1.25; color:#111; }
+  .wf button b { display:block; font-weight:600; } .wf .g { background:#dcf5e3; } .wf .y { background:#fdf3c4; } .wf .r { background:#fbd9d9; } .wf .o { background:#e9ecef; color:#6b7280; } .wf button[aria-pressed="true"] { border-color:#2563eb; }
+  .ftab { width:100%; border-collapse:collapse; font-size:13px; } .ftab td, .ftab th { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
   .nj4 { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr); gap:12px; margin-top:12px; align-items:start; }
   @media (max-width:1100px) { .nj4 { grid-template-columns:1fr 1fr; } } @media (max-width:700px) { .nj4 { grid-template-columns:1fr; } }
   .ccard { display:block; width:100%; text-align:left; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:6px; background:var(--surface-1); cursor:pointer; font:inherit; color:inherit; }
@@ -195,7 +199,7 @@
   <section class="strip" id="strip"></section>
 
   <section id="p-newjob" class="hidden">
-    <div class="card">
+    <div class="njtop"><div class="card">
       <div class="nj-bar"><input id="nj-q" type="search" placeholder="Find client: name, suburb or job #" aria-label="Find client"><button class="go" id="nj-search">Search</button><button class="alt" id="nj-clear">&#10005; Clear</button></div>
       <div class="form" style="margin-top:10px">
         <label>What&rsquo;s needed <input id="nj-title" value="Fault finding" maxlength="60"></label>
@@ -206,6 +210,7 @@
         <label>Priority <select id="nj-prio"><option>Normal</option><option>High</option><option>Urgent</option></select></label>
       </div>
     </div>
+    <div class="card" id="nj-free"></div></div>
     <div class="nj4">
       <div class="card"><h2>1 &middot; Clients</h2><div id="nj-clients"></div></div>
       <div class="card"><h2 id="nj-h">2 &middot; Best slots</h2><div id="nj-results"><div class="empty">Pick a client to see the best slots.</div></div></div>
@@ -226,9 +231,9 @@
   <section id="p-calendar" class="hidden">
     <div class="card"><div class="cbar">
       <span class="seg" id="cv"><button data-v="day" aria-pressed="true">Day</button><button data-v="week" aria-pressed="false">Week</button></span>
-      <button class="nv" id="c-prev" aria-label="Previous day">&#9664;</button><button class="nv" id="c-today">Today</button><button class="nv" id="c-next" aria-label="Next day">&#9654;</button>
+      <button class="nv" id="c-pw" aria-label="Back a week" title="Back a week">&#9664;&#9664;</button><button class="nv" id="c-prev" aria-label="Previous day">&#9664;</button><button class="nv" id="c-today">Today</button><button class="nv" id="c-next" aria-label="Next day">&#9654;</button><button class="nv" id="c-nw" aria-label="Forward a week" title="Forward a week">&#9654;&#9654;</button>
       <b id="c-label"></b><span style="flex:1"></span>
-      <select id="c-tech" aria-label="Technician"></select>
+      <button class="alt" id="c-free">&#128994; Free time</button><button class="alt" id="c-all">&#128203; All jobs</button><button class="alt" id="c-reset">&#8635; Reset</button><select id="c-tech" aria-label="Technician"></select>
     </div>
     <div id="c-day" class="swim"></div>
     <div id="c-week" style="overflow-x:auto"><table class="week" id="week"></table></div></div>
@@ -436,7 +441,7 @@ function suggest() {
   njViews();
 }
 function njViews() {
-  const o = njOpts[njSel]; if (!o) { $("nj-day-view").innerHTML = '<div class="empty">Pick a slot to see that technician&rsquo;s day.</div>'; $("nj-map").innerHTML = '<div class="empty">The day&rsquo;s jobs appear here.</div>'; return; }
+  whoFree(); const o = njOpts[njSel]; if (!o) { $("nj-day-view").innerHTML = '<div class="empty">Pick a slot to see that technician&rsquo;s day.</div>'; $("nj-map").innerHTML = '<div class="empty">The day&rsquo;s jobs appear here.</div>'; return; }
   const strip = $("nj-strip");
   if (strip) { strip.innerHTML = `<div style="font-weight:600">${o.t} &middot; ${dayLabel(o.d)} &middot; ${fmt(o.start)}&ndash;${fmt(o.end)}</div><input id="nj-desc" placeholder="Task description (copied with the booking)" style="width:100%;margin:6px 0"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="nj-conf">Confirm booking</button><button class="alt" id="nj-q2">Add to unscheduled queue instead</button></div>`;
     $("nj-conf").onclick = () => book(o); $("nj-q2").onclick = () => book(null); }
@@ -525,7 +530,7 @@ function renderCalendar() {
   const days = S.days; if (!cDay) cDay = S.today;
   $("cv").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cView));
   $("c-day").classList.toggle("hidden", cView !== "day"); $("c-week").classList.toggle("hidden", cView !== "week");
-  ["c-prev", "c-today", "c-next", "c-label"].forEach(i => $(i).classList.toggle("hidden", cView !== "day"));
+  ["c-pw", "c-prev", "c-today", "c-next", "c-nw", "c-label", "c-free", "c-all"].forEach(i => $(i).classList.toggle("hidden", cView !== "day"));
   $("c-label").textContent = dayLabel(cDay);
   $("c-tech").innerHTML = '<option value="">All technicians</option>' + S.techs.map(t => `<option ${t === cTech ? "selected" : ""}>${t}</option>`).join("");
   const sw = $("c-day"), techs = cTech ? [cTech] : S.techs, PX = 56, nh = Math.ceil(S.cfg.day_end) - Math.floor(S.cfg.day_start);
@@ -542,6 +547,34 @@ function renderCalendar() {
   sw.querySelectorAll(".blk").forEach(b => b.onclick = () => showJob(S.jobs.find(x => x.id === b.dataset.id)));
   renderWeek(); renderQueue();
 }
+
+function whoFree() {
+  const o = njOpts[njSel], tech = o ? o.t : (S.techs[0]), pick = o ? o.d : ($("nj-day").value !== "any" ? $("nj-day").value : null);
+  const tiles = S.days.slice(0, 10).map(d => { const e = earliest(tech, d);
+    if (d < S.today) return {d, cls: "o", txt: "Past"};
+    if (e === null) return {d, cls: "o", txt: "Off"};
+    const booked = cellJobs(tech, d).reduce((s, j) => s + j.hours, 0), free = Math.max(0, (S.cfg.day_end - e) - booked), cls = free >= 5 ? "g" : free >= 1.5 ? "y" : "r";
+    return {d, cls, txt: free <= 0.2 ? "Full" : (Math.round(free * 2) / 2) + "h"}; });
+  $("nj-free").innerHTML = `<div><b>Who&rsquo;s free</b> <span class="muted">click a day to pick that person on that day</span></div><div style="font-size:12.5px;color:var(--blue);margin-top:2px">&#9733; ${tech}${o ? " &middot; picked in Best slots" : ""}</div><div class="wf">${tiles.map(x => `<button class="${x.cls}" data-d="${x.d}" aria-pressed="${x.d === pick}"><b>${dayLabel(x.d).replace(/ \w+$/, "")}</b>${x.txt}</button>`).join("")}</div><div class="muted" style="margin-top:8px;font-size:12px">Green: plenty of time &middot; yellow: some &middot; red: full &middot; grey: off</div>`;
+  $("nj-free").querySelectorAll("button").forEach(b => b.onclick = () => { $("nj-day").value = b.dataset.d; $("nj-tech").value = tech; if (njClient) suggest(); else whoFree(); });
+}
+function freeDlg() {
+  const rows = S.techs.map(t => { const e = earliest(t, cDay); if (e === null) return `<tr><td>${t}</td><td class="muted">Not working (${S.rules[t].note})</td></tr>`;
+    let cur = e, gaps = []; cellJobs(t, cDay).forEach(j => { if (h(j.start) - cur >= .5) gaps.push([cur, h(j.start)]); cur = Math.max(cur, h(j.start) + j.hours); });
+    if (S.cfg.day_end - cur >= .5) gaps.push([cur, S.cfg.day_end]);
+    return `<tr><td>${t}</td><td>${gaps.length ? gaps.map(([a, b]) => `<span class="fit Likely">${fmt(a)}&ndash;${fmt(b)}</span>`).join(" ") : '<span class="muted">Full</span>'}</td></tr>`; }).join("");
+  $("mbox").innerHTML = `<h3>Free time &middot; ${dayLabel(cDay)}</h3><div class="muted" style="margin-bottom:8px">Gaps of 30 minutes or more, before travel time.</div><table class="ftab">${rows}</table><div style="margin-top:12px"><button class="alt" id="mclose">Close</button></div>`;
+  $("modal").classList.remove("hidden"); $("mclose").onclick = () => $("modal").classList.add("hidden");
+}
+function allJobsDlg() {
+  const js = S.jobs.filter(j => j.day === cDay && (!cTech || j.tech === cTech)).sort((a, b) => h(a.start) - h(b.start));
+  $("mbox").innerHTML = `<h3>All jobs &middot; ${dayLabel(cDay)}</h3><div class="muted" style="margin-bottom:8px">${js.length} job${js.length === 1 ? "" : "s"}${cTech ? " for " + cTech : ""}</div><div style="max-height:60vh;overflow:auto"><table class="ftab"><tr><th>Time</th><th>Client</th><th>Technician</th><th>Job</th></tr>${js.map(j => `<tr><td>${j.start}&ndash;${fmt(h(j.start) + j.hours)}</td><td>${j.client}</td><td>${j.tech}</td><td>${j.title}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">No jobs.</td></tr>'}</table></div><div style="margin-top:12px"><button class="alt" id="mclose">Close</button></div>`;
+  $("modal").classList.remove("hidden"); $("mclose").onclick = () => $("modal").classList.add("hidden");
+}
+$("c-free").onclick = freeDlg; $("c-all").onclick = allJobsDlg;
+$("c-pw").onclick = () => { const i = Math.max(0, S.days.indexOf(cDay) - 5); cDay = S.days[i]; renderCalendar(); };
+$("c-nw").onclick = () => { const i = Math.min(S.days.length - 1, S.days.indexOf(cDay) + 5); cDay = S.days[i]; renderCalendar(); };
+$("c-reset").onclick = () => { cDay = S.today; cTech = ""; cView = "day"; renderCalendar(); };
 $("c-prev").onclick = () => { const i = S.days.indexOf(cDay); if (i > 0) { cDay = S.days[i - 1]; renderCalendar(); } };
 $("c-next").onclick = () => { const i = S.days.indexOf(cDay); if (i < S.days.length - 1) { cDay = S.days[i + 1]; renderCalendar(); } };
 $("c-today").onclick = () => { cDay = S.today; renderCalendar(); };
@@ -590,7 +623,7 @@ fetch("/api/data").then(r => r.json()).then(d => {
   ["nj-skill", "nj-hours", "nj-tech", "nj-day", "nj-prio"].forEach(id => $(id).onchange = suggest);
   $("nj-q").oninput = renderClients; $("nj-search").onclick = renderClients;
   $("nj-clear").onclick = () => { $("nj-q").value = ""; njClient = null; njOpts = []; $("nj-title").value = "Fault finding"; renderClients(); suggest(); njViews(); };
-  renderClients();
+  renderClients(); whoFree();
   render();
 });
 </script>
