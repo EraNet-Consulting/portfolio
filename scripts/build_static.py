@@ -40,17 +40,16 @@ BANNER = ('<style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,
           '<script>(function(){var b=document.querySelector(".avtop");function f(){b.classList.toggle("sm",window.scrollY>40)}addEventListener("scroll",f,{passive:true});f()})()</script>')
 
 def stepper(cur):
-    s1, s2 = ("on", "") if cur == 1 else ("", "on")
-    return ('<style>.avstep{background:#E8EDF1;border-bottom:1px solid #C3CFD8;font:13px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;color:#0F1E2B;padding:8px 16px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}'
-            '.avstep b{font-weight:700}.avstep a,.avstep span.st{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #0F1E2B;border-radius:6px;padding:5px 10px;text-decoration:none;color:#0F1E2B;background:#fff;font-weight:600}'
-            '.avstep .n{background:#F5C518;color:#0F1E2B;border-radius:3px;min-width:18px;height:18px;line-height:18px;text-align:center;font-weight:800;font-size:12px}'
-            '.avstep span.st.on{background:#0F1E2B;color:#fff;cursor:default}.avstep a{background:#F5C518}.avstep a .n{background:#0F1E2B;color:#F5C518}.avstep a:hover{background:#ffd84a}.avstep .arr{font-weight:700}'
-            '.avstep a:focus-visible{outline:3px solid #1B4FD8;outline-offset:2px}</style>'
-            '<div class="avstep" role="navigation" aria-label="Site Health steps"><b>Site Health project</b>'
-            '<' + ('span class="st on"' if cur == 1 else 'a href="../report-converter/"') + '><span class="n">1</span>PDFs to Excel master</' + ('span' if cur == 1 else 'a') + '>'
-            '<span class="arr" aria-hidden="true">&rarr;</span>'
-            '<' + ('span class="st on"' if cur == 2 else 'a href="../site-health/"') + '><span class="n">2</span>Monitoring queue</' + ('span' if cur == 2 else 'a') + '>'
-            + '</div>')
+    def t(n, label, href):
+        return '<a data-s="%d" href="%s"%s><span class="n">%d</span> %s</a>' % (n, href, ' aria-current="page"' if cur == n else '', n, label)
+    return ('<style>.avstep{--l:#e4e4e4;--m:#666;--k:#191919;--b:#257de0;display:flex;align-items:flex-end;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--l);font:14px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:auto;white-space:nowrap}'
+            '@media(prefers-color-scheme:dark){.avstep{--l:#2e2e2e;--m:#9c9c9c;--k:#efefef;--b:#338ced}}'
+            '.avstep em{font-style:normal;color:var(--m);font-size:12px;padding:0 10px 11px 0}'
+            '.avstep a{color:var(--m);text-decoration:none;padding:9px 14px;border-bottom:2px solid transparent;margin-bottom:-1px}'
+            '.avstep a[aria-current]{color:var(--k);font-weight:600;border-bottom-color:var(--b)}.avstep a:hover{color:var(--k)}.avstep a:focus-visible{outline:2px solid var(--b);outline-offset:-2px}'
+            '@media(max-width:560px){.avstep{padding-left:8px;padding-right:8px}.avstep em{display:none}.avstep a{padding:9px 8px;font-size:13px}}</style>'
+            '<nav class="avstep" aria-label="Site Health project"><em>Site Health project</em>'
+            + t(1, "PDFs to Excel", "../report-converter/") + t(2, "Monitoring queue", "../site-health/#queue") + t(3, "Event guide", "../site-health/#guide") + '</nav>')
 
 
 # Slides every date in the sample data so the demo's "today" is the visitor's real today.

@@ -87,7 +87,6 @@
   <span class="badge">Demo build &mdash; no live connection</span>
 </header>
 <main>
-  <div class="seg" id="seg"><button class="on" data-v="queue">Queue</button><button data-v="guide">Event guide</button></div>
   <div id="v-queue" style="display:grid;gap:14px">
   <div class="evbar hid" id="evbar"></div>
   <div class="toolbar" id="toolbar">
@@ -129,10 +128,12 @@ function dismissDlg(c) {
 
 let evf = "";
 function showView(v) {
-  document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   $("v-queue").classList.toggle("hid", v !== "queue"); $("guide").classList.toggle("hid", v !== "guide");
+  document.querySelectorAll(".avstep a[data-s]").forEach(a => { if (a.dataset.s === "1") return; if ((a.dataset.s === "3") === (v === "guide")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  try { history.replaceState(null, "", "#" + v); } catch (e) {}
 }
-document.querySelectorAll("#seg button").forEach(b => b.onclick = () => showView(b.dataset.v));
+const route = () => showView(location.hash === "#guide" ? "guide" : "queue");
+addEventListener("hashchange", route);
 function guide() {
   $("gwin").textContent = data.window;
   $("gt").innerHTML = "<tr><th>Event</th><th>Report</th><th>What it indicates</th><th>Recommended action</th><th>Seen</th><th></th></tr>" + data.guide.map((g, i) =>
@@ -180,7 +181,7 @@ document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
   render();
 });
 fetch("/api/queue").then(r => r.json()).then(d => {
-  data = d; guide(); if (location.hash === "#guide") showView("guide"); $("asof").textContent = d.as_of; $("win").textContent = d.window; render();
+  data = d; guide(); route(); $("asof").textContent = d.as_of; $("win").textContent = d.window; render();
 });
 </script>
 </body>
