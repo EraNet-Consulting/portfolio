@@ -270,6 +270,7 @@ const h = t => { const [a,b] = t.split(":").map(Number); return a + b/60; };
 const fmt = x => String(Math.floor(x)).padStart(2,"0") + ":" + String(Math.round((x%1)*60)).padStart(2,"0");
 const dayLabel = d => new Date(d + "T00:00").toLocaleDateString("en-AU", {weekday:"short", day:"numeric", month:"short"});
 const cellJobs = (t, d) => S.jobs.filter(j => j.tech === t && j.day === d).sort((a,b) => h(a.start) - h(b.start));
+const addDays = (d, n) => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
 const openDays = () => S.days.filter(d => d >= S.today);   // no booking into the past
 const skillLevel = (t, sk) => sk === "General" ? 2 : (S.skills[t][sk] ?? 0);
 
@@ -568,7 +569,7 @@ function whoFree() {
   if (!njOpts[njSel] && !njClient && $("nj-tech").selectedIndex === 0 && $("nj-day").selectedIndex === 0) {
     $("nj-free").innerHTML = '<div><b>Who&rsquo;s free</b></div><div class="empty" style="padding:14px 0 4px">Choose a client or press Random, and each technician&rsquo;s free days appear here.</div>'; return; }
   const o = njOpts[njSel], tech = o ? o.t : (S.techs[0]), pick = o ? o.d : ($("nj-day").value !== "any" ? $("nj-day").value : null);
-  const tiles = S.days.slice(0, 10).filter(d => { const w = new Date(d + "T00:00:00").getDay(); return w !== 0 && w !== 6; }).map(d => { const e = earliest(tech, d);
+  const tiles = S.days.filter(d => d >= S.today && d <= addDays(S.today, 6)).filter(d => { const w = new Date(d + "T00:00:00").getDay(); return w !== 0 && w !== 6; }).map(d => { const e = earliest(tech, d);
     if (d < S.today) return {d, cls: "o", txt: "Past"};
     if (e === null) return {d, cls: "o", txt: "Off"};
     const booked = cellJobs(tech, d).reduce((s, j) => s + j.hours, 0), free = Math.max(0, (S.cfg.day_end - e) - booked), cls = free >= 5 ? "g" : free >= 1.5 ? "y" : "r";
@@ -636,7 +637,11 @@ function render() {
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; history.replaceState(null, "", "#" + tab); render(); });
 fetch("data.json").then(r => r.json()).then(d => {
-  S = d; { const h = location.hash.slice(1); if (['newjob', 'skills', 'today', 'calendar', 'dashboard'].includes(h)) tab = h; }
+  S = d;
+  { const have = new Set(S.days); let x = S.today; const last = addDays(S.today, 7);
+    while (x <= last) { const w = new Date(x + "T00:00:00").getDay(); if (w !== 0 && w !== 6) have.add(x); x = addDays(x, 1); }
+    S.days = [...have].sort(); }
+  { const h = location.hash.slice(1); if (['newjob', 'skills', 'today', 'calendar', 'dashboard'].includes(h)) tab = h; }
   $("nj-skill").innerHTML = ["General", ...S.skill_list].map(s => `<option>${s}</option>`).join("");
   $("nj-day").innerHTML = '<option value="any">Any day from today</option>' + openDays().map(x => `<option value="${x}">${dayLabel(x)}</option>`).join("");
   $("nj-tech").innerHTML = '<option value="">All technicians</option>' + S.techs.map(t => `<option>${t}</option>`).join("");
