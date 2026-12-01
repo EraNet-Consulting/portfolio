@@ -573,8 +573,10 @@ function whoFree() {
     if (e === null) return {d, cls: "o", txt: "Off"};
     const booked = cellJobs(tech, d).reduce((s, j) => s + j.hours, 0), free = Math.max(0, (S.cfg.day_end - e) - booked), cls = free >= 5 ? "g" : free >= 1.5 ? "y" : "r";
     return {d, cls, txt: free <= 0.2 ? "Full" : (Math.round(free * 2) / 2) + "h"}; });
-  $("nj-free").innerHTML = `<div><b>Who&rsquo;s free</b> <span class="muted">click a day to pick that person on that day</span></div><div style="font-size:12.5px;color:var(--blue);margin-top:2px">&#9733; ${tech}${o ? " &middot; picked in Best slots" : ""}</div><div class="wf">${tiles.map(x => `<button class="${x.cls}" data-d="${x.d}" aria-pressed="${x.d === pick}"><b>${dayLabel(x.d).replace(/ \w+$/, "")}</b>${x.txt}</button>`).join("")}</div><div class="muted" style="margin-top:8px;font-size:12px">Green: plenty of time &middot; yellow: some &middot; red: full &middot; grey: off</div>`;
-  $("nj-free").querySelectorAll("button").forEach(b => b.onclick = () => { $("nj-day").value = b.dataset.d; $("nj-tech").value = tech; if (njClient) suggest(); else whoFree(); });
+  $("nj-free").innerHTML = `<div><b>Who&rsquo;s free</b> <span class="muted">click a day to pick that person on that day</span></div><div style="font-size:12.5px;color:var(--blue);margin-top:2px">&#9733; ${tech}${o ? " &middot; picked in Best slots" : ""}</div><div class="wf">${tiles.map(x => `<button class="${x.cls}" data-d="${x.d}" aria-pressed="${x.d === pick}"><b>${dayLabel(x.d).replace(/ \w+$/, "")}</b>${x.txt}</button>`).join("")}</div><div id="wf-hint" style="margin-top:6px;font-size:12.5px;color:var(--blue);min-height:1.2em"></div><div class="muted" style="margin-top:8px;font-size:12px">Green: plenty of time &middot; yellow: some &middot; red: full &middot; grey: off</div>`;
+  $("nj-free").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (b.classList.contains("o")) { $("wf-hint").textContent = b.textContent.includes("Past") ? "That day has already passed. Pick today or later." : tech + " is not working that day. Pick another day."; return; }
+    $("nj-day").value = b.dataset.d; $("nj-tech").value = tech; if (njClient) suggest(); else whoFree(); });
 }
 function freeDlg() {
   const rows = S.techs.map(t => { const e = earliest(t, cDay); if (e === null) return `<tr><td>${t}</td><td class="muted">Not working (${S.rules[t].note})</td></tr>`;
