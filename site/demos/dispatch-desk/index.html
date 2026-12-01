@@ -565,6 +565,8 @@ function renderCalendar() {
 }
 
 function whoFree() {
+  if (!njOpts[njSel] && !njClient && $("nj-tech").selectedIndex === 0 && $("nj-day").selectedIndex === 0) {
+    $("nj-free").innerHTML = '<div><b>Who&rsquo;s free</b></div><div class="empty" style="padding:14px 0 4px">Choose a client or press Random, and each technician&rsquo;s free days appear here.</div>'; return; }
   const o = njOpts[njSel], tech = o ? o.t : (S.techs[0]), pick = o ? o.d : ($("nj-day").value !== "any" ? $("nj-day").value : null);
   const tiles = S.days.slice(0, 10).map(d => { const e = earliest(tech, d);
     if (d < S.today) return {d, cls: "o", txt: "Past"};
@@ -639,7 +641,7 @@ fetch("data.json").then(r => r.json()).then(d => {
   ["nj-skill", "nj-hours", "nj-tech", "nj-day", "nj-prio"].forEach(id => $(id).onchange = suggest);
   $("nj-cmenu").onchange = () => { njClient = $("nj-cmenu").value || null; renderClients(); suggest(); };
   $("nj-rand").onclick = () => { const pool = S.clients.filter(c => c.name !== njClient); njClient = pool[Math.floor(Math.random() * pool.length)].name; renderClients(); suggest(); };
-  $("nj-clear").onclick = () => { njClient = null; njOpts = []; $("nj-title").value = "Fault finding"; renderClients(); suggest(); njViews(); };
+  $("nj-clear").onclick = () => { njClient = null; njOpts = []; $("nj-title").value = "Fault finding"; ["nj-skill", "nj-tech", "nj-day", "nj-prio"].forEach(id => { $(id).selectedIndex = 0; }); $("nj-hours").value = "1"; renderClients(); suggest(); njViews(); };
   renderClients(); whoFree();
   render();
 });
