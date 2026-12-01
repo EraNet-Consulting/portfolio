@@ -27,9 +27,16 @@ APPS = {
     "campaign-desk": "build",
 }
 
-BANNER = ('<div style="background:#1b64be;color:#fff;font:13px system-ui,sans-serif;padding:8px 16px;display:flex;'
-          'justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Live demo &middot; runs in your browser on made-up '
-          'sample data &middot; nothing is saved or sent</span><a style="color:#fff" href="../../">&larr; Back to portfolio</a></div>')
+BANNER = ('<style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 16px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}'
+          '.avtop a{text-decoration:none}.avtop .nm{color:#fff;font-weight:800;font-size:15px;box-shadow:inset 0 -5px 0 #F5C518;display:inline-flex;align-items:center;gap:8px}'
+          '.avtop .in{background:#0A66C2;color:#fff;border-radius:3px;width:19px;height:19px;line-height:19px;text-align:center;font-weight:800;font-size:11px;box-shadow:none}'
+          '.avtop .msg{color:#b7c3cf;flex:1 1 220px}.avtop .all{background:#F5C518;color:#0F1E2B;font-weight:700;border-radius:6px;padding:6px 12px;margin-left:auto}'
+          '.avtop .all:hover{background:#ffd84a}.avtop a:focus-visible{outline:3px solid #fff;outline-offset:2px}'
+          '@media(max-width:560px){.avtop .msg{order:3;flex-basis:100%}}</style>'
+          '<div class="avtop"><a class="nm" href="https://www.linkedin.com/in/eranguershon" target="_blank" rel="noopener" aria-label="Jerry Guershon on LinkedIn (opens in a new tab)">'
+          '<span>Jerry Guershon</span><span class="in" aria-hidden="true">in</span></a>'
+          '<span class="msg">Live demo on made-up data. Runs in your browser; nothing is saved or sent.</span>'
+          '<a class="all" href="../../">&larr; All demos</a></div>')
 
 # Slides every date in the sample data so the demo's "today" is the visitor's real today.
 # The data was generated as of 2026-11-26; all gaps (ages, overdue days) stay the same.
