@@ -51,6 +51,11 @@
   button.act { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); padding:6px 12px; border-radius:6px; cursor:pointer; }
   button.act.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
   button.act:hover { filter:brightness(1.08); }
+  .seg { display:flex; gap:6px; } .seg button { font:inherit; font-size:13px; padding:7px 14px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:8px; cursor:pointer; } .seg button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .hid { display:none !important; }
+  .evbar { background:var(--surface-1); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .gt { width:100%; border-collapse:collapse; } .gt th, .gt td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top; } .gt th { color:var(--text-secondary); font-weight:500; font-size:12px; }
+  .lv { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px; background:var(--surface-0); } .lv.visit { color:var(--visit); } .lv.watch { color:var(--watch); }
   .empty { text-align:center; color:var(--text-secondary); padding:30px; }
   footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
   main { grid-template-columns:minmax(0,1fr); }
@@ -82,6 +87,9 @@
   <span class="badge">Demo build &mdash; no live connection</span>
 </header>
 <main>
+  <div class="seg" id="seg"><button class="on" data-v="queue">Queue</button><button data-v="guide">What does this event mean?</button></div>
+  <div id="v-queue" style="display:grid;gap:14px">
+  <div class="evbar hid" id="evbar"></div>
   <div class="toolbar" id="toolbar">
     <button class="chip" data-f="all" aria-pressed="true">All</button>
     <button class="chip" data-f="visit" aria-pressed="false">Recommend visit</button>
@@ -89,6 +97,11 @@
     <span class="progress" id="progress"></span>
   </div>
   <div id="queue"></div>
+  </div>
+  <div id="guide" class="hid card" style="padding:14px 16px">
+    <div class="muted" style="margin-bottom:8px">Every event type in the reports, in plain words, with what to do about it. Counts are for the last <span id="gwin"></span> days.</div>
+    <table class="gt stack" id="gt"></table>
+  </div>
 </main>
 <div class="modal hidden" id="modal"><div class="box" id="mbox"></div></div>
 <footer>Sample data is generated and entirely fictional. Source: data/demo_monitoring_master.xlsx</footer>
@@ -114,8 +127,23 @@ function dismissDlg(c) {
   $("dok").onclick = () => { resolved[c.code] = {type: "dismiss", reason: REASONS[+document.querySelector("input[name=rs]:checked").value]}; closeM(); render(); };
 }
 
+let evf = "";
+function showView(v) {
+  document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("v-queue").classList.toggle("hid", v !== "queue"); $("guide").classList.toggle("hid", v !== "guide");
+}
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => showView(b.dataset.v));
+function guide() {
+  $("gwin").textContent = data.window;
+  $("gt").innerHTML = "<tr><th>Event</th><th>Report</th><th>What it means</th><th>What to do</th><th>Seen</th><th></th></tr>" + data.guide.map((g, i) =>
+    `<tr><td><b>${g.event}</b></td><td>${g.report}</td><td>${g.meaning}</td><td><span class="lv ${g.level}">${g.action}</span></td><td>${g.count}&times; at ${g.sites} site${g.sites === 1 ? "" : "s"}</td><td><button class="act" data-i="${i}">Show sites</button></td></tr>`).join("");
+  label($("gt"));
+  $("gt").querySelectorAll("button.act").forEach(b => b.onclick = () => { evf = data.guide[+b.dataset.i].event; showView("queue"); render(); });
+}
 function render() {
-  const list = data.cards.filter(c => filter === "all" || c.level === filter);
+  $("evbar").classList.toggle("hid", !evf);
+  if (evf) { $("evbar").innerHTML = `Showing sites flagged for <b>${evf}</b> <button class="act" id="evx">Show all</button>`; $("evx").onclick = () => { evf = ""; render(); }; }
+  const list = data.cards.filter(c => (filter === "all" || c.level === filter) && (!evf || c.breakdown.some(b => b.event === evf)));
   const total = data.cards.length;
   const R = Object.values(resolved), nt = R.filter(x => x.type === "task").length, nd = R.length - nt;
   $("progress").textContent = `${nt} task${nt === 1 ? "" : "s"} raised \u00b7 ${nd} dismissed \u00b7 ${total - R.length} to review`;
@@ -152,7 +180,7 @@ document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
   render();
 });
 fetch("/api/queue").then(r => r.json()).then(d => {
-  data = d; $("asof").textContent = d.as_of; $("win").textContent = d.window; render();
+  data = d; guide(); $("asof").textContent = d.as_of; $("win").textContent = d.window; render();
 });
 </script>
 </body>

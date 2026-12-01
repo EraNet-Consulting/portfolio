@@ -21,6 +21,17 @@ WATCH_DAYS = 2      # ...or this many -> keep watching
 
 app = Flask(__name__)
 
+# Plain-language guide to each event type: what it means and what to do.
+EVENT_GUIDE = {
+    "Zone Isolate": ("Alarm Events", "A zone was left out when the system was armed, usually a faulty or open sensor.", "Visit if the same zone repeats over several days", "visit"),
+    "Sensor Battery Low": ("Alarm Events", "A wireless sensor battery is running down.", "Batch into one visit and replace the batteries", "watch"),
+    "Alarm Repeated Loss of Polling": ("Delinquency", "The link drops in and out: network, SIM, router or power.", "Visit if it repeats", "visit"),
+    "No Signals Received from Client": ("Delinquency", "The panel has gone completely quiet: link down, power loss or device failure.", "Visit if it repeats", "visit"),
+    "TICKET FOR DEALER": ("Incident", "The monitoring centre has passed on a non-emergency fault.", "Read the incident to find the specific fault", "watch"),
+    "Battery Test Failure": ("System Trouble", "The panel battery failed its automatic test.", "Book a visit to replace it", "visit"),
+    "Panel Serial Connection Issue": ("System Trouble", "The panel's internal data connection is unreliable.", "Visit if it repeats for the same client", "visit"),
+}
+
 
 def load_events():
     wb = load_workbook(DATA, read_only=True, data_only=True)
@@ -80,6 +91,14 @@ def build_queue():
             "action": action,
             "level": level,
         })
+    seen = defaultdict(lambda: [0, set()])
+    for code, items in per_site.items():
+        for _, e in items:
+            seen[e["event"]][0] += 1
+            seen[e["event"]][1].add(code)
+    guide = [{"event": k, "report": v[0], "meaning": v[1], "action": v[2], "level": v[3],
+              "count": seen[k][0], "sites": len(seen[k][1])} for k, v in EVENT_GUIDE.items() if k in seen]
+    guide.sort(key=lambda g: -g["count"])
     cards.sort(key=lambda c: (c["level"] != "visit", c["level"] != "watch", -c["score"]))
     return {
         "as_of": as_of.strftime("%d %b %Y"),
@@ -87,6 +106,7 @@ def build_queue():
         "day_labels": [d.strftime("%d %b") for d in days],
         "counts": Counter(c["level"] for c in cards),
         "cards": [c for c in cards if c["level"] != "ok"],
+        "guide": guide,
     }
 
 

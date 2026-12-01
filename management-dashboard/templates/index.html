@@ -48,6 +48,16 @@
   .age-hot { color:var(--bad); font-weight:600; }
   .age-hot::before { content:"\25B2 "; font-size:10px; }
   #tip { position:fixed; pointer-events:none; background:var(--surface-1); border:1px solid var(--line); border-radius:6px; padding:6px 9px; font-size:12px; box-shadow:0 2px 8px rgba(0,0,0,.18); display:none; z-index:5; }
+  .seg { display:flex; gap:6px; flex-wrap:wrap; } .seg button, .chip { font:inherit; font-size:13px; padding:7px 14px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:8px; cursor:pointer; }
+  .seg button.on, .chip.on { background:var(--blue); border-color:var(--blue); color:#fff; } .chip { border-radius:99px; padding:5px 12px; }
+  .hid { display:none !important; } .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:99px; background:var(--surface-0); white-space:nowrap; }
+  .pill.done { background:#e3f4e6; color:#0d6b1f; }
+  .out { display:grid; grid-template-columns:minmax(0,280px) minmax(0,1fr); gap:14px; } @media (max-width:760px) { .out { grid-template-columns:minmax(0,1fr); } }
+  .olist { max-height:300px; overflow-y:auto; padding-right:2px; } .olist button { display:block; width:100%; text-align:left; font:inherit; font-size:13px; padding:8px 10px; margin:0 0 6px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:8px; cursor:pointer; }
+  .olist button.on { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue); } .olist small { display:block; color:var(--text-secondary); }
+  .mail { border:1px solid var(--line); border-radius:8px; padding:12px 14px; white-space:pre-wrap; font-size:13px; line-height:1.55; background:var(--surface-0); }
+  button.act { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); padding:6px 12px; border-radius:6px; cursor:pointer; } button.act.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
   footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
   main { grid-template-columns:minmax(0,1fr); }
   .card { overflow-x:auto; }
@@ -78,6 +88,8 @@
   <span class="badge">Demo build &mdash; no live connection</span>
 </header>
 <main>
+  <div class="seg" id="seg"><button class="on" data-v="p-sum">Summary</button><button data-v="p-opp">Opportunities</button><button data-v="p-out">Outreach</button></div>
+  <div id="p-sum" style="display:grid;gap:16px">
   <section class="kpis" id="kpis"></section>
   <section class="grid2">
     <div class="card"><h2>Won value by month</h2><div class="cols" id="months"></div><div class="axis" id="maxis"></div></div>
@@ -91,6 +103,22 @@
     <h2>Quotes gone quiet &mdash; sent more than <span id="qd"></span> days ago with no decision</h2>
     <table id="quiet" class="stack"></table>
   </section>
+  </div>
+  <div id="p-opp" class="hid" style="display:grid;gap:16px">
+    <section class="kpis" id="okpis"></section>
+    <section class="card">
+      <h2>Follow-up work found in the job history</h2>
+      <div class="row" id="ofilt" style="margin-bottom:10px"></div>
+      <table id="otab" class="stack"></table>
+    </section>
+  </div>
+  <div id="p-out" class="hid">
+    <section class="card">
+      <h2>Draft a personal message <span class="pill" id="oprog"></span></h2>
+      <div class="out"><div class="olist" id="olist"></div>
+      <div><div class="mail" id="mail"></div><div class="row" style="margin-top:10px"><button class="act primary" id="mdone">Mark as contacted</button><button class="act" id="mcopy">Copy text</button><span class="muted" id="mnote" style="color:var(--text-secondary);font-size:12.5px"></span></div></div></div>
+    </section>
+  </div>
 </main>
 <footer>Sample data is generated and entirely fictional. Source: data/demo_jobs.xlsx</footer>
 <div id="tip"></div>
@@ -140,6 +168,44 @@ fetch("/api/summary").then(r => r.json()).then(s => {
   $("quiet").innerHTML = "<tr><th>Job</th><th>Client</th><th>Type</th><th class='num'>Value</th><th class='num'>Days quoted</th></tr>" +
     s.quiet.map(q => `<tr><td>${q.id}</td><td>${q.client}</td><td>${q.category}</td><td class="num">${aud(q.value)}</td><td class="num age-hot">${q.age}</td></tr>`).join("");
   label($("quiet"));
+  opps(s);
+});
+const OT = ["Service plan", "Repeat call-outs", "Lost quote"];
+function mailFor(o) {
+  const first = o.client;
+  const body = {
+    "Service plan": `Since we finished your install it has been running well, and this is a good time to look after it. A yearly service plan covers a check of every device, firmware updates and priority booking if anything needs attention.`,
+    "Repeat call-outs": `We have been out to you more than once this year, and I'd like to save you the repeat visits. A service plan covers regular checks and fixes small faults before they become call-outs.`,
+    "Lost quote": `Earlier this year we quoted on your project and it did not go ahead. If timing or budget was the reason, I can re-price it, split it into stages, or just keep the quote on file for when you are ready.`
+  }[o.type];
+  return `Subject: A quick note from Kestrel Bay Systems\n\nHi ${first} team,\n\n${body}\n\nWould a short call this week suit you? [PHONE]\n\nKind regards,\n[YOUR NAME]\nKestrel Bay Systems`;
+}
+function opps(s) {
+  const done = {}, list = s.opps; let cur = 0, ft = "All";
+  $("okpis").innerHTML = [["Open opportunities", list.length, "from the job history"], ["Estimated value", aud(s.opp_total), "ex GST"], ["Service plans to offer", list.filter(o => o.type !== "Lost quote").length, "clients with none"]]
+    .map(([l, v, sub]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l} &middot; ${sub}</div></div>`).join("");
+  function table() {
+    const rows = list.filter(o => ft === "All" || o.type === ft);
+    $("otab").innerHTML = "<tr><th>Client</th><th>Type</th><th>Why it is flagged</th><th class='num'>Est. value</th></tr>" + rows.map(o => `<tr><td>${o.client}</td><td><span class="pill">${o.type}</span></td><td>${o.why}</td><td class="num">${aud(o.value)}</td></tr>`).join("");
+    label($("otab"));
+  }
+  $("ofilt").innerHTML = ["All"].concat(OT).map(t => `<button class="chip ${t === ft ? "on" : ""}" data-t="${t}">${t}</button>`).join("");
+  $("ofilt").querySelectorAll("button").forEach(b => b.onclick = () => { ft = b.dataset.t; $("ofilt").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); table(); });
+  table();
+  function pick() {
+    $("olist").innerHTML = list.map((o, i) => `<button class="${i === cur ? "on" : ""}" data-i="${i}">${o.client} ${done[i] ? '<span class="pill done">Contacted</span>' : ""}<small>${o.type} &middot; ${aud(o.value)}</small></button>`).join("");
+    $("olist").querySelectorAll("button").forEach(b => b.onclick = () => { cur = +b.dataset.i; pick(); });
+    $("mail").textContent = mailFor(list[cur]);
+    $("mdone").textContent = done[cur] ? "Undo contacted" : "Mark as contacted";
+    $("oprog").textContent = Object.keys(done).length + " of " + list.length + " contacted";
+  }
+  $("mdone").onclick = () => { if (done[cur]) delete done[cur]; else done[cur] = 1; $("mnote").textContent = ""; pick(); };
+  $("mcopy").onclick = () => { try { navigator.clipboard.writeText($("mail").textContent); $("mnote").textContent = "Copied. Demo only: nothing is sent."; } catch (e) { $("mnote").textContent = "Select the text and copy it. Nothing is sent from this demo."; } };
+  pick();
+}
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b));
+  ["p-sum", "p-opp", "p-out"].forEach(id => $(id).classList.toggle("hid", id !== b.dataset.v));
 });
 </script>
 </body>
