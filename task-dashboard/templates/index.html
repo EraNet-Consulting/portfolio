@@ -111,5 +111,5 @@ function tbl(rows){return `<table><tr><th>Job</th><th>Task</th><th>Client</th><t
 $("#exp").onclick=e=>{e.preventDefault();const h=["number","name","client","location","status","tech","created","updated","scheduled","days_since_update","threshold","stale"];
  const csv=[h.join(",")].concat(D.tasks.map(t=>h.map(k=>`"${String(t[k]).replace(/"/g,'""')}"`).join(","))).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="tasks.csv";a.click()};
-fetch("/api/data").then(r=>r.json()).then(j=>{RAW=j;load()}).catch(e=>{$("#err").style.display="block";$("#err").textContent=String(e)});
+fetch("/api/data").then(r=>r.json()).then(j=>{RAW=j;load();{const t=document.querySelector('.tab[data-t="'+location.hash.slice(1)+'"]');if(t)t.click()}}).catch(e=>{$("#err").style.display="block";$("#err").textContent=String(e)});
 </script></body></html>
