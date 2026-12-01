@@ -27,8 +27,8 @@ APPS = {
     "campaign-desk": "build",
 }
 
-BANNER = ('<style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 16px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}'
-          '.avtop a{text-decoration:none}.avtop .nm{color:#fff;font-weight:800;font-size:15px;box-shadow:inset 0 -5px 0 #F5C518;display:inline-flex;align-items:center;gap:8px}'
+BANNER = ('<style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 16px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:60;transition:padding .15s}'
+          '.avtop.sm{padding:5px 16px}.avtop.sm .msg{display:none}.avtop.sm .all{padding:4px 10px}.avtop a{text-decoration:none}.avtop .nm{color:#fff;font-weight:800;font-size:15px;box-shadow:inset 0 -5px 0 #F5C518;display:inline-flex;align-items:center;gap:8px}'
           '.avtop .in{background:#0A66C2;color:#fff;border-radius:3px;width:19px;height:19px;line-height:19px;text-align:center;font-weight:800;font-size:11px;box-shadow:none}'
           '.avtop .msg{color:#b7c3cf;flex:1 1 220px}.avtop .all{background:#F5C518;color:#0F1E2B;font-weight:700;border-radius:6px;padding:6px 12px;margin-left:auto}'
           '.avtop .all:hover{background:#ffd84a}.avtop a:focus-visible{outline:3px solid #fff;outline-offset:2px}'
@@ -36,7 +36,8 @@ BANNER = ('<style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,
           '<div class="avtop"><a class="nm" href="https://www.linkedin.com/in/eranguershon" target="_blank" rel="noopener" aria-label="Jerry Guershon on LinkedIn (opens in a new tab)">'
           '<span>Jerry Guershon</span><span class="in" aria-hidden="true">in</span></a>'
           '<span class="msg">Live demo on made-up data. Runs in your browser; nothing is saved or sent.</span>'
-          '<a class="all" href="../../">&larr; All demos</a></div>')
+          '<a class="all" href="../../">&larr; All demos</a></div>'
+          '<script>(function(){var b=document.querySelector(".avtop");function f(){b.classList.toggle("sm",window.scrollY>40)}addEventListener("scroll",f,{passive:true});f()})()</script>')
 
 def stepper(cur):
     s1, s2 = ("on", "") if cur == 1 else ("", "on")
