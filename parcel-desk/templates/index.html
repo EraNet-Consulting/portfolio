@@ -131,7 +131,7 @@
       <div class="f3"><label>Suburb <input id="l-suburb"></label><label>State <input id="l-state" value="VIC"></label><label>Postcode <input id="l-postcode"></label></div>
       <div class="f2"><label>Phone <input id="l-phone"></label><label>RMA No <input id="l-rma"></label></div>
       <b>From</b><div class="muted" id="l-from"></div>
-      <div class="row"><button class="go" id="l-print">&#128424;&#65039; Print label</button><button class="alt" id="l-clear">&#10005; Clear</button></div>
+      <div class="row"><button class="go" id="l-print">&#128424;&#65039; Print label</button><button class="alt" id="l-clear">&#10005; Clear</button><button class="alt rnd" id="l-random" title="Fill every box with random sample data">&#127922; Random</button></div>
     </div>
     <div class="card"><img class="pv" id="l-prev" alt="Postage label preview"></div>
   </div></section>
@@ -2796,6 +2796,10 @@ PF.forEach(k => $("l-" + k).oninput = lPreview);
 $("l-client").onchange = e => { const j = S.jobs.find(x => x.client === e.target.value); if (!j) return; const [street, sub] = j.addr.split(", ");
   $("l-company").value = j.client; $("l-address").value = street; $("l-suburb").value = sub; $("l-state").value = "VIC"; $("l-postcode").value = "9999"; lPreview(); };
 $("l-clear").onclick = () => { PF.forEach(k => $("l-" + k).value = ""); $("l-state").value = "VIC"; $("l-client").value = ""; lPreview(); };
+const L_NAMES = ["Alex Walsh", "Casey Ng", "Jordan Brandt", "Kai Park", "Morgan Reyes", "Riley Okoye", "Sam Delaney", "Taylor Voss"];
+$("l-random").onclick = () => { const j = S.jobs[Math.floor(Math.random() * S.jobs.length)], [street, sub] = j.addr.split(", "), pick = a => a[Math.floor(Math.random() * a.length)];
+  $("l-client").value = j.client; $("l-name").value = pick(L_NAMES); $("l-company").value = j.client; $("l-address").value = street; $("l-suburb").value = sub; $("l-state").value = "VIC";
+  $("l-postcode").value = "9" + String(Math.floor(Math.random() * 900) + 100); $("l-phone").value = "0400 000 " + String(Math.floor(Math.random() * 900) + 100); $("l-rma").value = "RMA" + (Math.floor(Math.random() * 9000) + 1000); lPreview(); };
 $("l-print").onclick = () => showPrint(postageLabel(pget(), S.sender), "Postage Label" + (pget().company ? " - " + pget().company : "") + ".pdf");
 
 /* ================= Print dialog: label printer driver settings + fake print ================= */

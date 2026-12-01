@@ -69,7 +69,7 @@ BRIEFS = {
         "p-dashboard": ["Dashboard", "Workload and capacity across the week, so overloaded days and unscheduled jobs are easy to spot."]},
     "parcel-desk": {"p-deliveries": ["Deliveries", "Tracks purchase orders as parcels arrive. Tick items off, then print a label so stock goes to the right job."],
         "p-returns": ["Returns", "Records faulty or unwanted stock and the action to take, such as an RMA. Fill in the form and print the return label, or press Random to fill every box with sample data."],
-        "p-label": ["Postage label", "Makes a label for outgoing parcels. The preview shows exactly what the label printer receives."]},
+        "p-label": ["Postage label", "Makes a label for outgoing parcels. The preview shows exactly what the label printer receives. Press Random to fill every box with sample data."]},
     "campaign-desk": {"p-find": ["Find clients", "Lists clients who have not had a service for a while. Choose who to contact."],
         "p-text": ["Personal paragraph", "Write one personal line per client. It goes into the email in bold so each message reads as individual."],
         "p-send": ["Review and send", "Check each email, then send in batches of 25 so mail providers do not treat it as bulk mail. This demo only simulates sending."],
