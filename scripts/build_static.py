@@ -27,7 +27,7 @@ APPS = {
     "campaign-desk": "build",
 }
 
-BANNER = ('<style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 16px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:60;transition:padding .15s}'
+BANNER = ('<style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 16px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:60}'
           '.avtop.sm{padding:5px 16px}.avtop.sm .msg{display:none}.avtop.sm .all{padding:4px 10px}.avtop a{text-decoration:none}.avtop .nm{color:#fff;font-weight:800;font-size:15px;box-shadow:inset 0 -5px 0 #F5C518;display:inline-flex;align-items:center;gap:8px}'
           '.avtop .in{background:#0A66C2;color:#fff;border-radius:3px;width:19px;height:19px;line-height:19px;text-align:center;font-weight:800;font-size:11px;box-shadow:none}'
           '.avtop .msg{color:#b7c3cf;flex:1 1 220px}.avtop .all{background:#F5C518;color:#0F1E2B;font-weight:700;border-radius:6px;padding:6px 12px;margin-left:auto}'
@@ -37,12 +37,12 @@ BANNER = ('<style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,
           '<span>Jerry Guershon</span><span class="in" aria-hidden="true">in</span></a>'
           '<span class="msg">Live demo on made-up data. Runs in your browser; nothing is saved or sent.</span>'
           '<a class="all" href="../../">&larr; All demos</a></div>'
-          '<script>(function(){var b=document.querySelector(".avtop");function f(){b.classList.toggle("sm",window.scrollY>40)}addEventListener("scroll",f,{passive:true});f()})()</script>')
+          '<script>(function(){var b=document.querySelector(".avtop");function h(){document.documentElement.style.setProperty("--avh",b.offsetHeight+"px")}function f(){b.classList.toggle("sm",window.scrollY>40);h()}addEventListener("scroll",f,{passive:true});addEventListener("resize",h);if(window.ResizeObserver)new ResizeObserver(h).observe(b);f()})()</script>')
 
 def stepper(cur):
     def t(n, label, href):
         return '<a data-s="%d" href="%s"%s><span class="n">%d</span> %s</a>' % (n, href, ' aria-current="page"' if cur == n else '', n, label)
-    return ('<style>.avstep{--l:#e4e4e4;--m:#666;--k:#191919;--b:#257de0;display:flex;align-items:flex-end;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--l);font:14px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:auto;white-space:nowrap}'
+    return ('<style>.avstep{position:sticky;top:var(--avh,0px);z-index:45;background:var(--surface-0,var(--s0,#f6f6f6));--l:#e4e4e4;--m:#666;--k:#191919;--b:#257de0;display:flex;align-items:flex-end;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--l);font:14px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:auto;white-space:nowrap}'
             '@media(prefers-color-scheme:dark){.avstep{--l:#2e2e2e;--m:#9c9c9c;--k:#efefef;--b:#338ced}}'
             '.avstep em{font-style:normal;color:var(--m);font-size:12px;padding:0 10px 11px 0}'
             '.avstep a{color:var(--m);text-decoration:none;padding:9px 14px;border-bottom:2px solid transparent;margin-bottom:-1px}'
@@ -96,6 +96,9 @@ BRIEF_CSS = "<style>.brief{display:flex;gap:10px;align-items:flex-start;backgrou
 def brief_js(folder):
     return "<script>(function(){var B=" + json.dumps(BRIEFS[folder]) + ";var hide={};function add(el,k){var b=B[k];if(!el||!b||hide[k])return;if(el.firstElementChild&&el.firstElementChild.classList.contains('brief'))return;var d=document.createElement('div');d.className='brief';d.innerHTML='<span class=\"i\">i</span><div><b></b><span></span></div><button type=\"button\">Hide</button>';d.querySelector('b').textContent=b[0];d.querySelector('span:not(.i)').textContent=b[1];if(b[2]){var a=document.createElement('a');a.href=b[3];a.textContent=b[2]+' \\u2192';a.style.cssText='display:block;margin-top:3px;color:#1b64be;font-weight:600';d.querySelector('div').appendChild(a);}var bt=d.querySelector('button');bt.onclick=function(){var m=d.classList.toggle('min');bt.textContent=m?'Show info':'Hide';};el.insertBefore(d,el.firstChild);}function run(){Object.keys(B).forEach(function(k){add(k==='main'?document.querySelector('main'):document.getElementById(k),k);});}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true});});})();</script>"
 
+STICKY_CSS = "<style>nav.tabs,.tabs,#seg{position:sticky;top:var(--avh,0px);z-index:45}nav.tabs{background:var(--surface-0,#f6f6f6)}.tabs{background:var(--bg,#f5f6f8)}#seg{background:var(--surface-0,#f6f6f6);padding:6px 0}</style>"
+
+
 def load_app(folder):
     spec = importlib.util.spec_from_file_location(f"app_{folder.replace('-', '_')}", ROOT / folder / "app.py")
     mod = importlib.util.module_from_spec(spec)
@@ -110,6 +113,7 @@ def build_app(folder, func):
     html, n = re.subn(r'fetch\("/api/[a-z]+"\)', 'fetch("data.json")', html)
     assert n == 1, f"{folder}: expected one fetch() call, found {n}"
     html = html.replace("</head>", BRIEF_CSS + "</head>", 1)
+    html = html.replace("<head>", "<head>" + STICKY_CSS, 1)
     html = html.replace("<body>", "<body>\n" + SHIFT_JS + BANNER + (stepper(2) if folder == "site-health" else "") + brief_js(folder), 1)
     dest = OUT / folder
     dest.mkdir(parents=True, exist_ok=True)
