@@ -158,13 +158,12 @@
   <div class="grid2">
     <div class="card"><h2>Review</h2>
       <div class="stat" id="send-stat"></div>
-      <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><button class="btng" data-bulk="Ready">Mark all ready</button><button class="btng" data-bulk="Draft">Reset to draft</button><button class="btng" data-bulk="N/A">Mark all N/A</button></p>
+      <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><button class="btng" data-bulk="Ready">Mark all ready</button><button class="btng" data-bulk="Draft">Reset to draft</button><button class="btng" data-bulk="N/A">Mark all N/A</button><button class="btnp" id="do-send-top" style="margin-left:auto"></button></p>
       <div style="overflow-x:auto"><table class="t stack" id="send-table"></table></div></div>
     <div>
       <div class="card"><h2>Preview</h2><div class="mail" id="mail"></div></div>
       <div class="card" style="margin-top:14px"><h2>Send</h2>
-        <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="testmode" checked> Test mode: send to my own inbox first</label>
-        <p class="note2" style="margin:0 0 10px">Real sends go out in batches of 25 so mail providers do not flag it as bulk mail. This demo only simulates it. (Animation v5)</p>
+        <p class="note2" style="margin:0 0 10px">Real sends go out in batches of 25 so mail providers do not flag it as bulk mail. This demo only simulates it.</p>
         <p style="margin:0"><button class="btnp" id="do-send">Send</button></p><div id="send-log" class="note2" style="margin-top:10px"></div></div>
     </div>
   </div>
@@ -248,10 +247,10 @@ function renderSend() {
   $("send-table").querySelectorAll("[data-p]").forEach(x => x.onclick = e => { e.preventDefault(); sel = x.dataset.p; renderSend(); });
   document.querySelectorAll("[data-bulk]").forEach(b => b.onclick = () => { rec.forEach(c => { if (st(c) !== "Sent") status[c.code] = b.dataset.bulk; }); renderSend(); });
   const c = rec.find(x => x.code === sel); $("mail").innerHTML = c ? mailHtml(c) : "No recipients.";
-  $("do-send").textContent = $("testmode").checked ? "Send test to my inbox" : `Send ${n("Ready")} ready emails`;
-  $("do-send").disabled = !$("testmode").checked && n("Ready") === 0;
+  const left = rec.filter(c => st(c) !== "Sent").length;
+  const lab = n("Ready") ? `Send ${n("Ready")} ready email${n("Ready") === 1 ? "" : "s"}` : "Mark all ready and send";
+  ["do-send", "do-send-top"].forEach(id => { $(id).textContent = lab; $(id).disabled = left === 0 && n("Ready") === 0; });
 }
-$("testmode").onchange = renderSend;
 function flyAway(count, text) {
   const wrap = document.createElement("div"); wrap.className = "fly"; wrap.setAttribute("aria-hidden", "true");
   const svg = `<svg viewBox="0 0 84 64"><path class="wl" d="M30 30C20 4 4 8 0 14c6 2 10 8 14 14-5-1-9 0-12 3 8 4 18 5 28 4z" fill="#fff" stroke="#93c5fd" stroke-width="2" stroke-linejoin="round"/><path class="wr" d="M54 30C64 4 80 8 84 14c-6 2-10 8-14 14 5-1 9 0 12 3-8 4-18 5-28 4z" fill="#fff" stroke="#93c5fd" stroke-width="2" stroke-linejoin="round"/><rect x="24" y="26" width="36" height="26" rx="3" fill="#fff" stroke="#2563eb" stroke-width="2.5"/><path d="M25 28l17 13 17-13" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
@@ -285,15 +284,19 @@ function flyAway(count, text) {
   });
   setTimeout(() => wrap.remove(), 5400);
 }
-$("do-send").onclick = () => {
-  const rec = recipients(), ready = rec.filter(c => st(c) === "Ready");
-  if ($("testmode").checked) { testSent = true; flyAway(1, "Test email sent"); $("send-log").textContent = "Test email sent to your own inbox (simulated). Check it looks right, then untick Test mode to send for real."; return; }
+const doSend = () => {
+  const rec = recipients();
+  if (!rec.some(c => st(c) === "Ready")) rec.forEach(c => { if (st(c) !== "Sent") status[c.code] = "Ready"; });
+  const ready = rec.filter(c => st(c) === "Ready");
+  if (!ready.length) return;
   const batches = Math.ceil(ready.length / 25), lines = [];
   for (let i = 0; i < batches; i++) lines.push(`Batch ${i + 1}: ${Math.min(25, ready.length - i * 25)} emails queued`);
   ready.forEach(c => status[c.code] = "Sent");
   mine = { id: "C3", name: "Annual health check: wave 3 (yours)", sent: S.today, codes: ready.map(c => c.code), ff: false }; shown = "C3";
   flyAway(ready.length, ready.length + " email" + (ready.length === 1 ? "" : "s") + " sent"); renderSend(); $("send-log").innerHTML = lines.join("<br>") + "<br><b>Simulated. Nothing was sent.</b> Open Results.";
+  $("send-log").scrollIntoView({block: "nearest", behavior: "smooth"});
 };
+$("do-send").onclick = doSend; $("do-send-top").onclick = doSend;
 
 function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16; return ((h >>> 0) % 1000) / 1000; }
@@ -310,7 +313,7 @@ function campaigns() {
 const rate = (n, d) => d ? Math.round(100 * n / d) + "%" : "-";
 function renderResults() {
   const list = campaigns();
-  $("res-top").innerHTML = '<p class="note2">The first two waves are sample data. Send one from step 3 (untick Test mode, mark clients Ready) and it appears here. Then tap <b>Fast-forward 3 days</b>.</p>';
+  $("res-top").innerHTML = '<p class="note2">The first two waves are sample data. Send one from step 3 (mark clients Ready, then send) and it appears here. Then tap <b>Fast-forward 3 days</b>.</p>';
   $("res-table").innerHTML = "<tr><th>Campaign</th><th>Sent</th><th>Emails</th><th>Opened</th><th>Clicked</th><th>Booked</th><th></th></tr>" +
     list.map(c => { const n = c.rows.length, hid = c.mine && !mine.ff, o = c.rows.filter(r => r.opened === "Yes").length, k = c.rows.filter(r => r.clicked === "Yes").length, b = c.rows.filter(r => r.outcome).length;
       return `<tr><td data-label="Campaign"><b>${c.name}</b></td><td data-label="Sent">${fmtD(c.sent)}</td><td data-label="Emails" class="num">${n}</td><td data-label="Opened" class="num">${hid ? "-" : rate(o, n)}</td>` +
