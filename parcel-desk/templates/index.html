@@ -2736,13 +2736,23 @@ function rReset() {
 }
 function rButtons() {
   $("r-btns").innerHTML = R.edit ? '<button class="go" id="b1">💾 Update</button><button class="alt" id="b2">🏷️ Update &amp; print</button><button class="alt" id="b3">✕ Cancel</button><button class="alt" id="b4">🗑 Delete</button><button class="alt" id="b5">🔔 RMA</button>'
-    : '<button class="go" id="b1">🏷️ Save &amp; print label</button><button class="alt" id="b2">💾 Save</button><button class="alt" id="b3">✕ Clear</button><button class="alt" id="b5">🔔 RMA</button>';
+    : '<button class="go" id="b1">🏷️ Save &amp; print label</button><button class="alt" id="b2">💾 Save</button><button class="alt" id="b3">✕ Clear</button><button class="alt" id="b5">🔔 RMA</button><button class="alt" id="b6" title="Fill every box with random sample data">🎲 Random</button>';
   const save = print => { const v = rget(); if (!v.item.trim()) { $("r-msg").textContent = "Enter the item returned first."; return; }
     if (!v.status) v.status = S.actions[3];
     let rec; if (R.edit) { rec = S.returns.find(x => x.id === R.edit); Object.assign(rec, v); } else { rec = Object.assign({id: R.nextId++, qty: 1, history: []}, v); S.returns.push(rec); }
     $("r-msg").textContent = (R.edit ? "Updated." : "Saved.") + " Changes stay in this browser."; const p = Object.assign({}, rec); rReset(); renderReturns(); if (print) showPrint(returnLabel(p), `Returned label - ${p.item}.pdf`); };
-  $("b1").onclick = () => save(!R.edit); $("b2").onclick = () => R.edit ? save(true) : save(false); $("b3").onclick = rReset;
+  if ($("b6")) $("b6").onclick = rRandom; $("b1").onclick = () => save(!R.edit); $("b2").onclick = () => R.edit ? save(true) : save(false); $("b3").onclick = rReset;
   if ($("b4")) $("b4").onclick = () => confirmDelete(R.edit); $("b5").onclick = () => { $("r-action").value = S.actions[5]; rPreview(); toast("Action set to Arrange RMA. The office is notified by email or phone to action the RMA (demo, nothing is sent)."); };
+}
+const R_ITEMS = ["4MP dome camera, Model DC-4, 2.8mm", "12V 7Ah battery, Model PB-7A", "8-port PoE switch, Model SW-8P", "Wireless keypad, Model KP-W1", "Door reader, Model RD-20", "WiFi access point, Model AP-AC6", "Intercom handset, Model IC-H3", "Power supply 12V 5A, Model PS-125", "Video recorder 16ch, Model NV-16"];
+const R_NOTES = ["Existing login details on the box", "Customer changed their mind", "Reset to factory settings", "Power lead missing", "Original box kept", "IP address 192.0.2.40"];
+const rPickOpt = id => { const o = [...$(id).options].filter(x => x.value); return o.length ? o[Math.floor(Math.random() * o.length)].value : ""; };
+function rRandom() {
+  const j = S.jobs[Math.floor(Math.random() * S.jobs.length)];
+  $("r-jn").value = j.jn; $("r-client").value = j.client; $("r-addr").value = j.addr; $("r-item").value = R_ITEMS[Math.floor(Math.random() * R_ITEMS.length)];
+  $("r-by").value = rPickOpt("r-by") || S.by_default; $("r-date").value = S.as_of; $("r-working").value = rPickOpt("r-working"); $("r-tested").value = S.as_of;
+  $("r-note").value = R_NOTES[Math.floor(Math.random() * R_NOTES.length)]; $("r-cond").value = rPickOpt("r-cond"); $("r-action").value = rPickOpt("r-action");
+  $("r-msg").textContent = "Filled with random sample data. Change anything you like."; rPick(); rPreview(); $("r-det").open = true;
 }
 function confirmDelete(id) {
   $("mbox").innerHTML = `<h3>Delete this item?</h3><p>${esc(S.returns.find(x => x.id === id).item)} will be removed from the list.</p><div class="row"><button class="go" id="y">Delete</button><button class="alt" id="n">Cancel</button></div>`;
