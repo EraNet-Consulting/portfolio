@@ -43,13 +43,13 @@ def stepper(cur):
     return ('<style>.avstep{background:#E8EDF1;border-bottom:1px solid #C3CFD8;font:13px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;color:#0F1E2B;padding:8px 16px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}'
             '.avstep b{font-weight:700}.avstep a,.avstep span.st{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #0F1E2B;border-radius:6px;padding:5px 10px;text-decoration:none;color:#0F1E2B;background:#fff;font-weight:600}'
             '.avstep .n{background:#F5C518;color:#0F1E2B;border-radius:3px;min-width:18px;height:18px;line-height:18px;text-align:center;font-weight:800;font-size:12px}'
-            '.avstep span.st.on{background:#0F1E2B;color:#fff;cursor:default}.avstep a:hover{background:#fff7d1}.avstep .arr{font-weight:700}'
-            '.avstep .go{margin-left:auto;background:#F5C518}.avstep .go:hover{background:#ffd84a}.avstep a:focus-visible{outline:3px solid #1B4FD8;outline-offset:2px}</style>'
+            '.avstep span.st.on{background:#0F1E2B;color:#fff;cursor:default}.avstep a{background:#F5C518}.avstep a .n{background:#0F1E2B;color:#F5C518}.avstep a:hover{background:#ffd84a}.avstep .arr{font-weight:700}'
+            '.avstep a:focus-visible{outline:3px solid #1B4FD8;outline-offset:2px}</style>'
             '<div class="avstep" role="navigation" aria-label="Site Health steps"><b>Site Health project</b>'
             '<' + ('span class="st on"' if cur == 1 else 'a href="../report-converter/"') + '><span class="n">1</span>PDFs to Excel master</' + ('span' if cur == 1 else 'a') + '>'
             '<span class="arr" aria-hidden="true">&rarr;</span>'
             '<' + ('span class="st on"' if cur == 2 else 'a href="../site-health/"') + '><span class="n">2</span>Monitoring queue</' + ('span' if cur == 2 else 'a') + '>'
-            + ('<a class="go" href="../site-health/">Next: Monitoring queue &rarr;</a>' if cur == 1 else '<a class="go" href="../report-converter/">&larr; Back to step 1</a>') + '</div>')
+            + '</div>')
 
 
 # Slides every date in the sample data so the demo's "today" is the visitor's real today.
