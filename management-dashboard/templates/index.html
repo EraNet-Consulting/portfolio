@@ -169,6 +169,7 @@ fetch("/api/summary").then(r => r.json()).then(s => {
     s.quiet.map(q => `<tr><td>${q.id}</td><td>${q.client}</td><td>${q.category}</td><td class="num">${aud(q.value)}</td><td class="num age-hot">${q.age}</td></tr>`).join("");
   label($("quiet"));
   opps(s);
+  const h = location.hash.slice(1); const hb = document.querySelector('#seg button[data-v="' + h + '"]'); if (hb) hb.click();
 });
 const OT = ["Service plan", "Repeat call-outs", "Lost quote"];
 function mailFor(o) {

@@ -192,7 +192,7 @@ document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
   render();
 });
 fetch("data.json").then(r => r.json()).then(d => {
-  data = d; guide(); $("asof").textContent = d.as_of; $("win").textContent = d.window; render();
+  data = d; guide(); if (location.hash === "#guide") showView("guide"); $("asof").textContent = d.as_of; $("win").textContent = d.window; render();
 });
 </script>
 </body>
