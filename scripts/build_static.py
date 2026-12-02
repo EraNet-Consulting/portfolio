@@ -96,6 +96,7 @@ BRIEF_CSS = "<style>.brief{display:flex;gap:10px;align-items:flex-start;backgrou
 def brief_js(folder):
     return "<script>(function(){var B=" + json.dumps(BRIEFS[folder]) + ";var hide={};function add(el,k){var b=B[k];if(!el||!b||hide[k])return;if(el.firstElementChild&&el.firstElementChild.classList.contains('brief'))return;var d=document.createElement('div');d.className='brief';d.innerHTML='<span class=\"i\">i</span><div><b></b><span></span></div><button type=\"button\">Hide</button>';d.querySelector('b').textContent=b[0];d.querySelector('span:not(.i)').textContent=b[1];if(b[2]){var a=document.createElement('a');a.href=b[3];a.textContent=b[2]+' \\u2192';a.style.cssText='display:block;margin-top:3px;color:#1b64be;font-weight:600';d.querySelector('div').appendChild(a);}var bt=d.querySelector('button');bt.onclick=function(){var m=d.classList.toggle('min');bt.textContent=m?'Show info':'Hide';};el.insertBefore(d,el.firstChild);}function run(){Object.keys(B).forEach(function(k){add(k==='main'?document.querySelector('main'):document.getElementById(k),k);});}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true});});})();</script>"
 
+ICONS = '<link rel="icon" href="../../favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16.png"><link rel="apple-touch-icon" href="../../apple-touch-icon.png">'
 STICKY_CSS = "<style>nav.tabs,.tabs,#seg{position:sticky;top:var(--avh,0px);z-index:45}nav.tabs{background:var(--surface-0,#f6f6f6)}.tabs{background:var(--bg,#f5f6f8)}#seg{background:var(--surface-0,#f6f6f6);padding:6px 0}</style>"
 
 
@@ -113,7 +114,7 @@ def build_app(folder, func):
     html, n = re.subn(r'fetch\("/api/[a-z]+"\)', 'fetch("data.json")', html)
     assert n == 1, f"{folder}: expected one fetch() call, found {n}"
     html = html.replace("</head>", BRIEF_CSS + "</head>", 1)
-    html = html.replace("<head>", "<head>" + STICKY_CSS, 1)
+    html = html.replace("<head>", "<head>" + ICONS + STICKY_CSS, 1)
     html = html.replace("<body>", "<body>\n" + SHIFT_JS + BANNER + (stepper(2) if folder == "site-health" else "") + brief_js(folder), 1)
     dest = OUT / folder
     dest.mkdir(parents=True, exist_ok=True)
@@ -125,7 +126,7 @@ def build_app(folder, func):
 CONVERTER_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Report Converter (demo)</title>
-<style>
+@@ICONS@@<style>
   :root { color-scheme: light dark; --s0:#f6f6f6; --s1:#fff; --line:#e4e4e4; --t1:#191919; --t2:#666; --blue:#257de0; --bad:#c62828; }
   @media (prefers-color-scheme: dark) { :root { --s0:#111; --s1:#191919; --line:#2e2e2e; --t1:#efefef; --t2:#9c9c9c; --blue:#338ced; --bad:#eb6263; } }
   * { box-sizing:border-box; }
@@ -226,7 +227,7 @@ def build_converter():
     for name in pdfs:
         shutil.copy(rc / "sample_pdfs" / name, dest / "pdfs" / name)
     shutil.copy(rc / "output" / "master.xlsx", dest / "master.xlsx")
-    (dest / "index.html").write_text(CONVERTER_PAGE)
+    (dest / "index.html").write_text(CONVERTER_PAGE.replace("@@ICONS@@", ICONS))
     total = len(list((rc / "sample_pdfs").glob("*.pdf")))
     (dest / "data.json").write_text(json.dumps({"tabs": tabs, "pdfs": pdfs, "pdf_total": total}, default=str))
     print(f"  report-converter: ok ({len(pdfs)} sample PDFs linked)")
