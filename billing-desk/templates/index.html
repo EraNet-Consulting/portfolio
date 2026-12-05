@@ -69,6 +69,8 @@
   .kv span:nth-child(odd) { color:var(--text-secondary); }
   .ex { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--surface-1); }
   .ex.sent { opacity:.6; }
+  .ex > summary.h b::before { content:"\25B8  "; color:var(--text-secondary); } .ex[open] > summary.h b::before { content:"\25BE  "; }
+  .ex > summary.h { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:baseline; }
   .ex .h { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:baseline; }
   .ex textarea { width:100%; font:inherit; font-size:14px; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-1); color:var(--text-primary); margin-top:8px; }
   .acts2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
@@ -140,7 +142,7 @@
     <p class="note2" style="margin:0">Stripe retries a failed payment and emails the client itself. A demo of the follow-up step. When Stripe cannot recover a payment, it flags it in Stripe and a person follows up. This screen shows how that follow-up could look, with a drafted message to approve. Nothing is sent until you approve it, and in this demo nothing is sent at all.</p>
     <div class="stat" id="ex-stat"></div>
   </div>
-  <div class="card"><h2>Needs a follow-up</h2><div id="ex-list" style="display:grid;gap:10px"></div></div>
+  <div class="card"><details open><summary id="ex-sum"></summary><div id="ex-list" style="display:grid;gap:8px;margin-top:8px"></div></details></div>
   <div class="card"><details><summary id="retry-sum"></summary><div style="overflow-x:auto;margin-top:8px"><table class="t" id="retry-table"></table></div></details></div>
   <div class="card"><details><summary id="soon-sum"></summary><div id="soon-body" style="margin-top:8px"></div></details></div>
 </section>
@@ -163,7 +165,7 @@ const fmtD = s => new Date(s + "T00:00:00").toLocaleDateString("en-AU", { day: "
 const aud = n => "$" + Number(n).toFixed(2);
 const esc = s => String(s).replace(/[&<>]/g, x => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[x]));
 const TABS = ["process", "migrate", "exceptions", "results"];
-let S, tab = "process", view = "cycle", mc = null, mstep = 0, sent = {}, edits = {}, skipped = {};
+let S, tab = "process", view = "cycle", mc = null, mstep = 0, sent = {}, edits = {}, skipped = {}, exOpen = {}, exInit = false;
 const days = (a, b) => Math.round((new Date(a + "T00:00:00") - new Date(b + "T00:00:00")) / 864e5);
 const late = c => days(S.today, c.due_date);
 const per = c => c.frequency === "Quarterly" ? "3 months" : "year";
@@ -284,14 +286,17 @@ function draftMsg(c) {
 function renderExceptions() {
   const n = needs();
   $("ex-stat").innerHTML = `<div><b>${byStatus("Payment failed").length}</b><span>Stripe is retrying</span></div><div><b>${n.length - skippedCount()}</b><span>need a follow-up</span></div><div><b>${byStatus("Overdue").length}</b><span>overdue</span></div><div><b>${byStatus("Awaiting card").length}</b><span>awaiting first card</span></div>`;
+  if (!exInit && n.length) { exInit = true; exOpen[n[Math.floor(Math.random() * n.length)].code] = 1; }
+  $("ex-sum").textContent = `Needs a follow-up (${n.length - skippedCount()})`;
   $("ex-list").innerHTML = n.map(c => {
     const done = sent[c.code], skip = skipped[c.code];
-    return `<div class="ex ${done || skip ? "sent" : ""}"><div class="h"><b>${esc(c.client)}</b><span><span class="pill ${c.status === "Overdue" ? "bad" : "warn"}">${c.status}</span> <span class="pill">${late(c)} days late</span></span></div>` +
-      `<div class="muted">${esc(c.plan)} &middot; ${c.frequency} &middot; ${aud(c.amount_inc_gst)} incl. GST &middot; due ${fmtD(c.due_date)}</div>` +
+    return `<details class="ex ${done || skip ? "sent" : ""}" data-d="${c.code}" ${exOpen[c.code] ? "open" : ""}><summary class="h"><b>${esc(c.client)}</b><span><span class="pill ${c.status === "Overdue" ? "bad" : "warn"}">${c.status}</span> <span class="pill">${late(c)} days late</span>${done ? ' <span class="pill ok">Approved</span>' : skip ? ' <span class="pill">Skipped</span>' : ""}</span></summary>` +
+      `<div class="muted" style="margin-top:6px">${esc(c.plan)} &middot; ${c.frequency} &middot; ${aud(c.amount_inc_gst)} incl. GST &middot; due ${fmtD(c.due_date)}</div>` +
       `<p style="margin:8px 0 0"><b>What Stripe already did:</b> ${stripeDid(c)}</p><p style="margin:4px 0 0"><b>Suggested next action:</b> ${action(c)}</p>` +
       `<textarea rows="11" data-c="${c.code}" ${done || skip ? "disabled" : ""} aria-label="Draft message to ${esc(c.client)}">${esc(edits[c.code] ?? draftMsg(c))}</textarea>` +
-      `<div class="acts2">${done ? '<span class="pill ok">Approved (simulated). Nothing was sent.</span>' : skip ? '<span class="pill">Skipped</span>' : `<button class="btnp" data-ok="${c.code}">Approve and send (simulated)</button><button class="btng" data-skip="${c.code}">Skip</button>`}</div></div>`;
+      `<div class="acts2">${done ? '<span class="pill ok">Approved (simulated). Nothing was sent.</span>' : skip ? '<span class="pill">Skipped</span>' : `<button class="btnp" data-ok="${c.code}">Approve and send (simulated)</button><button class="btng" data-skip="${c.code}">Skip</button>`}</div></details>`;
   }).join("") || '<p class="note2">Nothing needs a person right now.</p>';
+  $("ex-list").querySelectorAll("details.ex").forEach(d => d.addEventListener("toggle", () => { exOpen[d.dataset.d] = d.open ? 1 : 0; }));
   $("ex-list").querySelectorAll("textarea").forEach(x => x.onchange = () => { edits[x.dataset.c] = x.value; });
   $("ex-list").querySelectorAll("[data-ok]").forEach(b => b.onclick = () => { sent[b.dataset.ok] = 1; flyAway(1, "Message approved"); renderExceptions(); });
   $("ex-list").querySelectorAll("[data-skip]").forEach(b => b.onclick = () => { skipped[b.dataset.skip] = 1; renderExceptions(); });
