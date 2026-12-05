@@ -215,21 +215,25 @@ function flowSvg(which) {
         fLab(200, 218, "No") + fLab(268, 162, "Yes") + fLab(100, 360, "often several calls");
     } else if (wide) {
       H = 190;
-      g = fBox(10, 20, 150, 44, "Stripe charges|the saved card", "s") + fDia(250, 42, 44, 30, "Paid?") + fBox(335, 20, 150, 44, "Receipt emailed", "s") + fBox(505, 20, 160, 44, "Synced to Xero", "s") +
+      g = fBox(10, 20, 150, 44, "Stripe charges|the saved card", "s") + fDia(250, 42, 44, 30, "Paid?") + fBox(335, 14, 150, 56, "Payment email with|invoice, sent|periodically", "s") + fBox(505, 20, 160, 44, "Synced to Xero", "s") +
         fBox(175, 110, 150, 44, "Stripe retries and|emails the client", "s") + fDia(410, 132, 44, 30, "Paid?") + fBox(490, 106, 170, 52, "Exceptions queue|a person reviews", "p") +
         fArr(id, [[160, 42], [204, 42]]) + fArr(id, [[294, 42], [333, 42]]) + fArr(id, [[485, 42], [503, 42]]) + fArr(id, [[250, 72], [250, 108]]) + fArr(id, [[325, 132], [364, 132]]) + fArr(id, [[410, 102], [410, 66]]) + fArr(id, [[454, 132], [488, 132]]) +
         fLab(314, 36, "Yes", "middle") + fLab(258, 94, "No") + fLab(418, 88, "Yes") + fLab(471, 126, "No", "middle");
     } else {
-      H = 520;
+      H = 560;
       g = fBox(90, 10, 200, 44, "Stripe charges the saved card", "s") + fDia(190, 106, 62, 32, "Paid?") + fBox(90, 164, 200, 44, "Retries, emails the client", "s") + fDia(190, 262, 62, 32, "Paid?") + fBox(90, 322, 200, 56, "Exceptions queue|a person reviews", "p") +
-        fBox(90, 420, 200, 44, "Receipt emailed", "s") + fBox(90, 474, 200, 40, "Synced to Xero", "s") +
+        fBox(90, 416, 200, 52, "Payment email with invoice|sent periodically", "s") + fBox(90, 494, 200, 44, "Synced to Xero", "s") +
         fArr(id, [[190, 54], [190, 74]]) + fArr(id, [[190, 138], [190, 162]]) + fArr(id, [[190, 208], [190, 230]]) + fArr(id, [[190, 294], [190, 320]]) +
-        fArr(id, [[252, 106], [320, 106], [320, 442], [292, 442]]) + fArr(id, [[252, 262], [320, 262]]) + fArr(id, [[190, 464], [190, 472]]) +
+        fArr(id, [[252, 106], [320, 106], [320, 442], [292, 442]]) + fArr(id, [[252, 262], [320, 262]]) + fArr(id, [[190, 468], [190, 492]]) +
         fLab(200, 150, "No") + fLab(268, 100, "Yes") + fLab(200, 308, "No") + fLab(268, 256, "Yes");
     }
     out.push(`<svg class="flow ${m}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${which === "b" ? "Before: invoice, check, chase, reconcile" : "After: automatic charge, retry, exceptions queue"}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>${g}</svg>`);
   });
   return out.join("");
+}
+function sampleMail() {
+  const c = S.clients.find(x => x.frequency === "Quarterly" && x.status !== "Payment failed") || S.clients[0];
+  return `<div class="mail"><div class="subj">Subject: Payment received: your ${esc(c.plan)} subscription</div><pre>Hi ${esc(c.first_name)},\n\nThank you. We've received your payment of ${aud(c.amount_inc_gst)} (incl. GST). Your invoice is attached for your records. From now on your card is charged automatically every ${per(c)}.\n\nKind regards,\nThe Kestrel Bay Systems accounts team</pre></div><p class="note2">Invoice PDF attached. Sent again after every successful charge.</p>`;
 }
 function renderProcess() {
   const n = S.clients.length, np = needs().length, rt = byStatus("Payment failed").length;
@@ -238,6 +242,7 @@ function renderProcess() {
   if (view === "cycle") {
     $("proc-body").innerHTML = `<div class="lane"><h3>Before</h3><span class="muted">AroFlo sent the invoices, but a person still did the checking, chasing and reconciling every cycle</span>${flowSvg("b")}</div>` +
       `<div class="lane" style="margin-top:12px"><h3>After</h3><span class="muted">No manual steps when the payment succeeds. Only a payment Stripe cannot recover reaches a person.</span>${flowSvg("a")}</div>` +
+      `<div class="lane" style="margin-top:12px"><h3>What the client receives</h3><span class="muted">Stripe sends the payment email and invoice periodically, each time the card is charged.</span>${sampleMail()}</div>` +
       `<p class="muted" style="margin:10px 0 0"><span class="tag s">System does it</span> <span class="tag p">A person does it</span></p>`;
   } else {
     $("proc-body").innerHTML = `<div class="lane"><h3>Setting up a client</h3><span class="muted">Done once per client. Try it on a sample client in the next tab.</span>${stepsList(SETUP.map(x => ({ t: x.t, d: x.d, o: x.o })))}` +
@@ -273,7 +278,7 @@ function renderMigrate() {
   $("m-steps").innerHTML = SETUP.map((s, i) => {
     const st = i < mstep ? "done" : i === mstep ? "cur" : "todo";
     return `<li class="${st}"><span class="n">${i < mstep ? "&#10003;" : i + 1}</span><div><b>${s.t}</b><p>${s.d}</p>${st === "cur" ? stepBody(i, c) + `<div class="acts2"><button class="btnp" id="m-next">${i === 4 ? "Simulate: client adds their card" : i === 6 ? "Send confirmation (simulated)" : "Mark step done"}</button></div>` : ""}</div><span class="tg">${OWN[s.o]}</span></li>`;
-  }).join("") + (mstep >= SETUP.length ? `<li class="done"><span class="n">&#10003;</span><div><b>${esc(c.client)} is set up</b><p>From now on, Stripe charges the card every ${per(c)}, sends the receipt and syncs to Xero. A person is only involved if a payment fails and Stripe cannot recover it.</p></div><span class="tg">${OWN.s}</span></li>` : "");
+  }).join("") + (mstep >= SETUP.length ? `<li class="done"><span class="n">&#10003;</span><div><b>${esc(c.client)} is set up</b><p>From now on, Stripe charges the card every ${per(c)}, emails the payment confirmation and invoice each time, and syncs to Xero. A person is only involved if a payment fails and Stripe cannot recover it.</p></div><span class="tg">${OWN.s}</span></li>` : "");
   const nx = $("m-next"); if (nx) nx.onclick = () => { mstep++; if (mstep === SETUP.length) flyAway(1, "Client migrated"); renderMigrate(); };
 }
 
