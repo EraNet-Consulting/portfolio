@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing Desk (demo)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface-0:#f6f6f6; --surface-1:#ffffff; --line:#e4e4e4;
+    --text-primary:#191919; --text-secondary:#666666;
+    --blue:#257de0; --warn:#b86e00; --bad:#c62828; --ok:#008a17;
+    --tint-a:#fff4d6; --tint-g:#e6f4ea; --tint-b:#e6f0fd; --tint-r:#fdeaea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --surface-0:#111; --surface-1:#191919; --line:#2e2e2e; --text-primary:#efefef; --text-secondary:#9c9c9c;
+            --blue:#338ced; --warn:#f2a600; --bad:#eb6263; --ok:#0aac23;
+            --tint-a:#3a2f12; --tint-g:#12301a; --tint-b:#142a47; --tint-r:#3d1a1a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--surface-0); color:var(--text-primary); }
+  header { display:flex; justify-content:space-between; align-items:baseline; padding:20px 28px 8px; flex-wrap:wrap; gap:8px; }
+  h1 { font-size:20px; margin:0; font-weight:600; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  .sub { color:var(--text-secondary); font-size:13px; }
+  .badge { background:var(--surface-1); border:1px solid var(--line); border-radius:99px; padding:3px 10px; font-size:12px; color:var(--text-secondary); }
+  nav.tabs { display:flex; gap:4px; padding:8px 0 0; width:calc(100% - 56px); max-width:1144px; margin:auto; border-bottom:1px solid var(--line); overflow-x:auto; white-space:nowrap; }
+  nav.tabs button { font:inherit; font-size:14px; border:0; background:none; color:var(--text-secondary); padding:9px 14px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  nav.tabs button[aria-selected="true"] { color:var(--text-primary); font-weight:600; border-bottom-color:var(--blue); }
+  main { padding:16px 28px 40px; display:grid; gap:16px; max-width:1200px; margin:auto; grid-template-columns:minmax(0,1fr); }
+  section { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+  .card { background:var(--surface-1); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; }
+  .grid2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:minmax(0,1fr); } }
+  .note2 { color:var(--text-secondary); font-size:12px; margin:6px 0 0; }
+  .muted { color:var(--text-secondary); font-size:12px; }
+  .hidden { display:none !important; }
+  .stat { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0; }
+  .stat div { border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-width:110px; flex:1 1 110px; background:var(--surface-1); }
+  .stat b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+  .stat span { font-size:12px; color:var(--text-secondary); }
+  .chip { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:99px; padding:4px 12px; cursor:pointer; }
+  .chip[aria-pressed="true"] { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .btnp { font:inherit; font-size:14px; border:0; background:var(--blue); color:#fff; border-radius:8px; padding:9px 16px; cursor:pointer; }
+  .btnp[disabled] { opacity:.45; cursor:default; }
+  .btng { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:8px; padding:7px 12px; cursor:pointer; }
+  select, input[type=text] { font:inherit; font-size:14px; padding:7px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-1); color:var(--text-primary); }
+  label.f { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--text-secondary); }
+  .pill { display:inline-block; padding:2px 8px; border-radius:99px; border:1px solid var(--line); font-size:12px; color:var(--text-secondary); white-space:nowrap; }
+  .pill.bad { color:var(--bad); border-color:var(--bad); } .pill.warn { color:var(--warn); border-color:var(--warn); } .pill.ok { color:var(--ok); border-color:var(--ok); }
+  .tag { display:inline-block; font-size:11px; font-weight:600; border-radius:4px; padding:1px 6px; white-space:nowrap; }
+  .tag.p { background:var(--tint-a); color:var(--warn); } .tag.s { background:var(--tint-g); color:var(--ok); } .tag.c { background:var(--tint-b); color:var(--blue); }
+  .lane { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--surface-1); }
+  .lane h3 { margin:0 0 2px; font-size:14px; }
+  .steps { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; }
+  .steps li { display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:8px; align-items:start; padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
+  .steps li > .n { width:22px; height:22px; border-radius:50%; background:var(--surface-0); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; }
+  .steps li.branch { border-style:dashed; margin-left:18px; }
+  .steps li.cur { border-color:var(--blue); outline:2px solid var(--blue); outline-offset:-2px; }
+  .steps li.done { opacity:.7; } .steps li.done > .n { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .steps li.todo { opacity:.55; }
+  .steps b { font-weight:600; } .steps p { margin:2px 0 0; font-size:12px; color:var(--text-secondary); }
+  .rule { background:var(--tint-a); border-radius:8px; padding:8px 12px; font-size:13px; margin:8px 0 0; }
+  .mail { border:1px solid var(--line); border-radius:8px; padding:12px 14px; background:var(--surface-0); margin-top:8px; }
+  .mail .subj { font-weight:600; margin-bottom:8px; } .mail pre { white-space:pre-wrap; font:inherit; margin:0; }
+  .kv { display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 12px; font-size:13px; margin-top:8px; }
+  .kv span:nth-child(odd) { color:var(--text-secondary); }
+  .ex { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--surface-1); }
+  .ex.sent { opacity:.6; }
+  .ex .h { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:baseline; }
+  .ex textarea { width:100%; font:inherit; font-size:14px; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-1); color:var(--text-primary); margin-top:8px; }
+  .acts2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+  table.t { width:100%; border-collapse:collapse; }
+  table.t th, table.t td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top; }
+  table.t th { color:var(--text-secondary); font-weight:500; font-size:12px; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  details > summary { cursor:pointer; font-weight:600; }
+  .res { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+  .res > div { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--surface-1); }
+  .res > div.ph { border:1.5px dashed #f5c518; background:var(--tint-a); }
+  .res small { display:block; font-size:12px; color:var(--text-secondary); }
+  .res b { display:block; font-size:20px; margin-top:2px; font-variant-numeric:tabular-nums; }
+  [contenteditable] { outline:none; border-bottom:1px dotted var(--warn); cursor:text; } [contenteditable]:focus { background:var(--surface-1); }
+  .how { display:grid; gap:8px; margin:6px 0 0; padding:0; list-style:none; } .how li { padding-left:0; }
+  footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
+  .fly { position:fixed; inset:0; z-index:60; pointer-events:none; overflow:hidden; background:linear-gradient(#dbeafe00,#dbeafe99 40%,#dbeafe00); animation:flyfade 5.2s forwards; }
+  .fly .env { position:absolute; left:-90px; width:84px; height:64px;  }
+  .fly .env svg { width:100%; height:100%; overflow:visible; animation:bob .5s ease-in-out infinite alternate; }
+  .fly .wl, .fly .wr { transform-box:fill-box; animation:flap .22s ease-in-out infinite alternate; } .fly .wl { transform-origin:100% 100%; } .fly .wr { transform-origin:0% 100%; animation-name:flapr; }
+  .fly .msg { position:absolute; left:0; right:0; top:42%; text-align:center; font-size:20px; font-weight:700; color:#1e3a8a; animation:msgin 5.2s forwards; text-shadow:0 1px 0 #fff; }
+  @keyframes flyacross { 0% { transform:translate(0,0) scale(.7) rotate(8deg); opacity:0; } 10% { opacity:1; } 100% { transform:translate(calc(100vw + 220px), calc(var(--y) * -1)) scale(1.1) rotate(-10deg); opacity:.9; } }
+  @keyframes envfall { 0% { transform:translate(0,0); opacity:0; } 8% { opacity:1; } 90% { opacity:1; } 100% { transform:translate(var(--dx),var(--dy)); opacity:0; } }
+  @keyframes flap { from { transform:rotate(18deg) scaleY(1); } to { transform:rotate(-38deg) scaleY(.8); } } @keyframes flapr { from { transform:rotate(-18deg) scaleY(1); } to { transform:rotate(38deg) scaleY(.8); } }
+  @keyframes bob { from { transform:translateY(-5px); } to { transform:translateY(5px); } } @keyframes flyfade { 0%,85% { opacity:1; } 100% { opacity:0; } }
+  @keyframes msgin { 0% { opacity:0; transform:translateY(10px); } 12%,85% { opacity:1; transform:none; } 100% { opacity:0; } }
+  @media (max-width:700px) {
+    header { padding-left:14px; padding-right:14px; }
+    main { padding-left:14px; padding-right:14px; }
+    nav.tabs { width:calc(100% - 28px); }
+    nav.tabs button { padding:9px 8px; font-size:13px; }
+    .steps li { grid-template-columns:26px minmax(0,1fr); } .steps li > .tg { grid-column:2; }
+  }
+  @media (min-width:701px) { header { padding-left:max(28px,calc((100% - 1200px)/2 + 28px)); padding-right:max(28px,calc((100% - 1200px)/2 + 28px)); } }
+</style>
+</head>
+<body>
+<header><div><h1>Billing Desk</h1><div class="sub">Quarterly and yearly subscription billing &middot; Kestrel Bay Systems (fictional) &middot; synthetic data &middot; as of <span id="asof"></span></div></div>
+<span class="badge">Demo on sample data &mdash; no live Stripe connection, nothing is sent</span></header>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-t="process" aria-selected="true">&#128256; Process</button>
+  <button role="tab" data-t="migrate" aria-selected="false">&#129534; Migrate a client</button>
+  <button role="tab" data-t="exceptions" aria-selected="false">&#9888;&#65039; Exceptions</button>
+  <button role="tab" data-t="results" aria-selected="false">&#127937; Results</button>
+</nav>
+<main>
+
+<section id="p-process">
+  <div class="card"><h2>From chasing invoices to subscriptions</h2>
+    <p class="note2" style="margin:0">Clients pay by card on a schedule, quarterly or yearly. The system runs the routine, and a person handles only the exceptions.</p>
+    <div class="stat" id="proc-stat"></div>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0"><button class="chip" data-v="cycle" aria-pressed="true">Every billing cycle</button><button class="chip" data-v="setup" aria-pressed="false">Setting up a client (once)</button></p>
+  </div>
+  <div id="proc-body"></div>
+</section>
+
+<section id="p-migrate" class="hidden">
+  <div class="card"><h2>Migrate one client</h2>
+    <p class="note2" style="margin:0 0 10px">Pick a sample client and walk through the seven setup steps, once. After that, the billing cycle runs on its own.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <label class="f" style="flex:1 1 220px">Client<select id="m-client"></select></label>
+      <button class="btng" id="m-rand">Random</button><button class="btng" id="m-restart">Start again</button>
+    </div>
+    <div class="kv" id="m-kv"></div>
+  </div>
+  <div class="card"><ol class="steps" id="m-steps"></ol></div>
+</section>
+
+<section id="p-exceptions" class="hidden">
+  <div class="card"><h2>What the person sees</h2>
+    <p class="note2" style="margin:0">Stripe retries a failed payment and emails the client itself. Only payments it could not recover land here, with a drafted message to review. Nothing is sent until you approve it, and in this demo nothing is sent at all.</p>
+    <div class="stat" id="ex-stat"></div>
+  </div>
+  <div class="card"><h2>Needs a person</h2><div id="ex-list" style="display:grid;gap:10px"></div></div>
+  <div class="card"><details><summary id="retry-sum"></summary><div style="overflow-x:auto;margin-top:8px"><table class="t" id="retry-table"></table></div></details></div>
+  <div class="card"><details><summary id="soon-sum"></summary><div id="soon-body" style="margin-top:8px"></div></details></div>
+</section>
+
+<section id="p-results" class="hidden">
+  <div class="card"><h2>Results</h2><div class="res" id="res-grid"></div>
+    <p class="note2">Dashed yellow tiles are placeholders. Click a figure to type your own. Edits stay in this browser tab; to keep them, change the Results sheet in <code>data/demo_billing.xlsx</code>.</p></div>
+  <div class="card"><h2>How it works</h2>
+    <ul class="how">
+      <li><b>I defined</b> the problem, the billing rules and the acceptance criteria: who is billed when, what counts as an exception, and what must never be sent without approval.</li>
+      <li><b>AI-assisted tools built</b> this demo from those rules.</li>
+      <li><b>The person handles</b> exceptions and approves every message before it goes out.</li>
+    </ul>
+    <p class="note2">Runs on sample data for a fictional company. There is no live Stripe, AroFlo or Xero connection.</p></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmtD = s => new Date(s + "T00:00:00").toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+const aud = n => "$" + Number(n).toFixed(2);
+const esc = s => String(s).replace(/[&<>]/g, x => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[x]));
+const TABS = ["process", "migrate", "exceptions", "results"];
+let S, tab = "process", view = "cycle", mc = null, mstep = 0, sent = {}, edits = {}, skipped = {};
+const days = (a, b) => Math.round((new Date(a + "T00:00:00") - new Date(b + "T00:00:00")) / 864e5);
+const late = c => days(S.today, c.due_date);
+const per = c => c.frequency === "Quarterly" ? "3 months" : "year";
+const byStatus = k => S.clients.filter(c => c.status === k);
+const needs = () => S.clients.filter(c => c.status === "Needs attention" || c.status === "Overdue").sort((a, b) => late(b) - late(a));
+const own = k => (S.results.find(r => r.key === k) || {}).value;
+
+const OWN = { p: '<span class="tag p">Person</span>', s: '<span class="tag s">Stripe</span>', c: '<span class="tag c">Client</span>', x: '<span class="tag s">Stripe + Xero</span>' };
+function stepsList(items) {
+  return '<ol class="steps">' + items.map((it, i) => `<li class="${it.branch ? "branch" : ""}"><span class="n">${it.branch ? "!" : i + 1}</span><div><b>${it.t}</b><p>${it.d}</p></div><span class="tg">${OWN[it.o]}</span></li>`).join("") + "</ol>";
+}
+function renderProcess() {
+  const n = S.clients.length, np = needs().length, rt = byStatus("Payment failed").length;
+  $("proc-stat").innerHTML = `<div><b>${n}</b><span>clients on subscription billing</span></div><div><b>${n - np}</b><span>need no action this cycle</span></div><div><b>${rt}</b><span>Stripe is retrying</span></div><div><b>${np}</b><span>need a person</span></div>`;
+  document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
+  if (view === "cycle") {
+    const before = [
+      { t: "Create the invoice in AroFlo", d: "One per client, every cycle.", o: "p" },
+      { t: "Email the invoice PDF", d: "Sent by hand, then logged.", o: "p" },
+      { t: "Wait for payment", d: "Nothing tells you who has paid.", o: "p" },
+      { t: "Chase late payers", d: "Reminder emails and phone calls.", o: "p" },
+      { t: "Reconcile payments in Xero", d: "Matched to invoices by hand.", o: "p" }];
+    const after = [
+      { t: "Stripe charges the saved card", d: "On the billing date, quarterly or yearly.", o: "s" },
+      { t: "Receipt emailed to the client", d: "Sent by Stripe straight away.", o: "s" },
+      { t: "Payment synced to Xero", d: "Stripe is linked to Xero, so nothing is typed in.", o: "x" },
+      { t: "If the charge fails: Stripe retries and emails the client", d: "Several attempts, with reminder emails.", o: "s", branch: 1 },
+      { t: "Still unpaid: goes to the Exceptions queue", d: "A person reviews a drafted message and approves it.", o: "p", branch: 1 }];
+    $("proc-body").innerHTML = `<div class="grid2"><div class="lane"><h3>Before</h3><span class="muted">5 manual steps for every client, every cycle</span>${stepsList(before)}</div>` +
+      `<div class="lane"><h3>After</h3><span class="muted">No manual steps when the payment succeeds</span>${stepsList(after)}</div></div>`;
+  } else {
+    $("proc-body").innerHTML = `<div class="lane"><h3>Setting up a client</h3><span class="muted">Done once per client. Try it on a sample client in the next tab.</span>${stepsList(SETUP.map(x => ({ t: x.t, d: x.d, o: x.o })))}` +
+      `<p class="rule"><b>Rules that save rework:</b> the invoice date must be the day the email is sent, because invoices cannot be future dated. Never attach the invoice PDF to the payment email. Save the payment link in the client note so it can be resent.</p></div>`;
+  }
+}
+
+const SETUP = [
+  { t: "Set up the periodic invoice in AroFlo", d: "Client, location, site email, product, frequency, and auto email set to No.", o: "p" },
+  { t: "Create the matching product in Stripe", d: "Name, description, amount including GST, and the billing period.", o: "p" },
+  { t: "Generate the payment link", d: "Collect name, optional business name, billing address and phone number.", o: "p" },
+  { t: "Email the payment link", d: "Subscription template, no invoice PDF attached.", o: "p" },
+  { t: "Client adds their card", d: "Stripe creates the subscription and it shows as active.", o: "c" },
+  { t: "Record the payment in AroFlo", d: "Date paid and the Stripe account, so the invoice shows as paid.", o: "p" },
+  { t: "Send the confirmation invoice", d: "Subscription confirmation template, invoice PDF attached.", o: "p" }];
+
+function client(code) { return S.clients.find(c => c.code === code); }
+function stepBody(i, c) {
+  const f = c.frequency.toLowerCase(), amt = aud(c.amount_inc_gst), link = "https://pay.example.test/" + c.code.toLowerCase();
+  if (i === 0) return `<div class="kv"><span>Client</span><span>${esc(c.client)}</span><span>Product</span><span>${esc(c.plan)} Subscription</span><span>Frequency</span><span>${c.frequency}</span><span>Amount (incl. GST)</span><span>${amt}</span><span>Auto email on generation</span><span>No</span></div>`;
+  if (i === 1) return `<div class="kv"><span>Product name</span><span>${esc(c.plan)} Subscription</span><span>Description</span><span>${esc(c.plan)}, billed every ${per(c)} (sample)</span><span>Amount (incl. GST)</span><span>${amt}</span><span>Billing period</span><span>${c.frequency === "Quarterly" ? "Every 3 months" : "Yearly"}</span></div>` +
+    (c.frequency === "Quarterly" ? `<p class="rule">Converting from yearly? Quarterly price = yearly total including GST &divide; 4. Here: ${aud(c.amount_inc_gst * 4)} &divide; 4 = ${amt}.</p>` : "");
+  if (i === 2) return `<div class="kv"><span>Collect names</span><span>Yes</span><span>Business name</span><span>Optional</span><span>Billing address</span><span>Yes</span><span>Phone number</span><span>Required</span><span>Link</span><span>${link}</span></div><p class="note2">Sample link. It goes nowhere. In practice it is also saved in the client note for resending.</p>`;
+  if (i === 3) return `<div class="mail"><div class="subj">Subject: Your ${esc(c.plan)} subscription: set up automatic payments</div><pre>Hi ${esc(c.first_name)},\n\nWe're moving your ${esc(c.plan)} to automatic ${f} payments by card, so there is no invoice to pay by hand each time. Please use the secure link below to add your card once:\n\n[Pay now: ${link}]\n\nYou'll be charged ${amt} (incl. GST) every ${per(c)}, and Stripe will email you a receipt each time.\n\nKind regards,\nThe Kestrel Bay Systems accounts team</pre></div><p class="rule">No invoice PDF is attached. The invoice date is the day this email is sent.</p>`;
+  if (i === 4) return `<p class="note2">The client opens the link and enters their card. Stripe then creates the subscription.</p>`;
+  if (i === 5) return `<div class="kv"><span>Date paid</span><span>${fmtD(S.today)}</span><span>Account</span><span>Stripe card payments</span><span>Amount</span><span>${amt}</span><span>Result</span><span>Invoice shows Paid, balance $0.00</span></div>`;
+  return `<div class="mail"><div class="subj">Subject: Payment received: your ${esc(c.plan)} subscription</div><pre>Hi ${esc(c.first_name)},\n\nThank you. We've received your payment of ${amt} (incl. GST). Your invoice is attached for your records. From now on your card is charged automatically every ${per(c)}.\n\nKind regards,\nThe Kestrel Bay Systems accounts team</pre></div><p class="note2">Invoice PDF attached.</p>`;
+}
+function renderMigrate() {
+  const c = client(mc);
+  $("m-client").innerHTML = S.clients.map(x => `<option value="${x.code}" ${x.code === mc ? "selected" : ""}>${esc(x.client)}</option>`).join("");
+  $("m-kv").innerHTML = `<span>Plan</span><span>${esc(c.plan)}</span><span>Billing</span><span>${c.frequency}, ${aud(c.amount_inc_gst)} incl. GST</span><span>Email</span><span>${esc(c.email)}</span>`;
+  $("m-steps").innerHTML = SETUP.map((s, i) => {
+    const st = i < mstep ? "done" : i === mstep ? "cur" : "todo";
+    return `<li class="${st}"><span class="n">${i < mstep ? "&#10003;" : i + 1}</span><div><b>${s.t}</b><p>${s.d}</p>${st === "cur" ? stepBody(i, c) + `<div class="acts2"><button class="btnp" id="m-next">${i === 4 ? "Simulate: client adds their card" : i === 6 ? "Send confirmation (simulated)" : "Mark step done"}</button></div>` : ""}</div><span class="tg">${OWN[s.o]}</span></li>`;
+  }).join("") + (mstep >= SETUP.length ? `<li class="done"><span class="n">&#10003;</span><div><b>${esc(c.client)} is set up</b><p>From now on, Stripe charges the card every ${per(c)}, sends the receipt and syncs to Xero. A person is only involved if a payment fails and Stripe cannot recover it.</p></div><span class="tg">${OWN.s}</span></li>` : "");
+  const nx = $("m-next"); if (nx) nx.onclick = () => { mstep++; if (mstep === SETUP.length) flyAway(1, "Client migrated"); renderMigrate(); };
+}
+
+function reasonText(c) { return ({ "Card expired": "the card on file has expired", "Card details out of date": "the card details on file are out of date", "Insufficient funds": "there were not enough funds on the card", "Card declined by bank": "the bank declined the card" })[c.failure_reason] || "the card was declined"; }
+function action(c) {
+  const a = { "Card expired": "Ask for new card details: send the payment link so the client can update their card.", "Card details out of date": "Ask for new card details: send the payment link so the client can update their card.",
+    "Insufficient funds": "Stripe's last retry has run. Phone the client and ask them to top up or use another card.", "Card declined by bank": "Phone the client and ask them to check with their bank or use another card." }[c.failure_reason];
+  return c.status === "Overdue" ? "Phone first, then send the payment link. If it is still unpaid in a week, ask the owner whether to pause the service." : a;
+}
+function stripeDid(c) { const r = Math.max(0, c.stripe_attempts - 1); return `Stripe tried the card ${c.stripe_attempts} times and sent ${r} reminder email${r === 1 ? "" : "s"}. Reason: ${c.failure_reason.toLowerCase()}.`; }
+function draftMsg(c) {
+  const od = c.status === "Overdue" ? `\n\nThis payment is now ${late(c)} days overdue. If something has changed on your side, let us know and we can help.` : "";
+  return `Hi ${c.first_name},\n\nWe tried to take your ${c.frequency.toLowerCase()} ${c.plan} payment of ${aud(c.amount_inc_gst)} (incl. GST) on ${fmtD(c.due_date)}, but it didn't go through because ${reasonText(c)}. Stripe has also emailed you about this.${od}\n\nYou can update your card or pay using this secure link: [STRIPE PAYMENT LINK]\n\nIf you'd rather talk it through, reply to this email or call us on 1300 000 000.\n\nKind regards,\nThe Kestrel Bay Systems accounts team`;
+}
+function renderExceptions() {
+  const n = needs();
+  $("ex-stat").innerHTML = `<div><b>${byStatus("Payment failed").length}</b><span>Stripe is retrying</span></div><div><b>${n.length - skippedCount()}</b><span>need a person</span></div><div><b>${byStatus("Overdue").length}</b><span>overdue</span></div><div><b>${byStatus("Awaiting card").length}</b><span>awaiting first card</span></div>`;
+  $("ex-list").innerHTML = n.map(c => {
+    const done = sent[c.code], skip = skipped[c.code];
+    return `<div class="ex ${done || skip ? "sent" : ""}"><div class="h"><b>${esc(c.client)}</b><span><span class="pill ${c.status === "Overdue" ? "bad" : "warn"}">${c.status}</span> <span class="pill">${late(c)} days late</span></span></div>` +
+      `<div class="muted">${esc(c.plan)} &middot; ${c.frequency} &middot; ${aud(c.amount_inc_gst)} incl. GST &middot; due ${fmtD(c.due_date)}</div>` +
+      `<p style="margin:8px 0 0"><b>What Stripe already did:</b> ${stripeDid(c)}</p><p style="margin:4px 0 0"><b>Suggested next action:</b> ${action(c)}</p>` +
+      `<textarea rows="11" data-c="${c.code}" ${done || skip ? "disabled" : ""} aria-label="Draft message to ${esc(c.client)}">${esc(edits[c.code] ?? draftMsg(c))}</textarea>` +
+      `<div class="acts2">${done ? '<span class="pill ok">Approved (simulated). Nothing was sent.</span>' : skip ? '<span class="pill">Skipped</span>' : `<button class="btnp" data-ok="${c.code}">Approve and send (simulated)</button><button class="btng" data-skip="${c.code}">Skip</button>`}</div></div>`;
+  }).join("") || '<p class="note2">Nothing needs a person right now.</p>';
+  $("ex-list").querySelectorAll("textarea").forEach(x => x.onchange = () => { edits[x.dataset.c] = x.value; });
+  $("ex-list").querySelectorAll("[data-ok]").forEach(b => b.onclick = () => { sent[b.dataset.ok] = 1; flyAway(1, "Message approved"); renderExceptions(); });
+  $("ex-list").querySelectorAll("[data-skip]").forEach(b => b.onclick = () => { skipped[b.dataset.skip] = 1; renderExceptions(); });
+  const r = byStatus("Payment failed");
+  $("retry-sum").textContent = `Stripe is handling these (${r.length})`;
+  $("retry-table").innerHTML = "<tr><th>Client</th><th>Plan</th><th class='num'>Amount</th><th>Attempts so far</th><th>Reason</th></tr>" +
+    r.map(c => `<tr><td>${esc(c.client)}</td><td>${esc(c.plan)}</td><td class="num">${aud(c.amount_inc_gst)}</td><td>${c.stripe_attempts}</td><td>${c.failure_reason}</td></tr>`).join("");
+  const soon = S.clients.filter(c => c.status !== "Paused" && days(c.due_date, S.today) >= 0 && days(c.due_date, S.today) <= 30).sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const yr = soon.filter(c => c.frequency === "Yearly"), exp = S.clients.filter(c => c.status === "Active" && days(c.card_expiry, c.due_date) < 0 && days(c.due_date, S.today) >= 0), aw = byStatus("Awaiting card");
+  $("soon-sum").textContent = `Coming up in the next 30 days (${soon.length} charges)`;
+  const li = (c, t) => `<li><b>${esc(c.client)}</b> <span class="muted">${esc(c.plan)}, ${aud(c.amount_inc_gst)}, ${t}</span></li>`;
+  $("soon-body").innerHTML = `<ul style="margin:0;padding-left:18px;display:grid;gap:4px">` +
+    yr.map(c => li(c, `yearly renewal in ${days(c.due_date, S.today)} days: larger charge, worth a heads-up`)).join("") +
+    exp.map(c => li(c, `card expires before the ${fmtD(c.due_date)} charge`)).join("") +
+    aw.map(c => li(c, `no card yet, first charge ${fmtD(c.due_date)}`)).join("") + "</ul>" +
+    (yr.length + exp.length + aw.length ? "" : '<p class="note2">No alerts.</p>') + `<p class="note2">The other ${soon.length - yr.length} charges are due on their own and need nothing from a person.</p>`;
+}
+const skippedCount = () => needs().filter(c => skipped[c.code] || sent[c.code]).length;
+
+function renderResults() {
+  const n = S.clients.length, np = needs().length;
+  const ph = (k, l, prefix) => `<div class="ph"><small>${l} &middot; placeholder</small><b><span contenteditable="true" spellcheck="false" data-k="${k}">${esc(own(k))}</span></b></div>`;
+  $("res-grid").innerHTML = `<div><small>Clients migrated</small><b>${n}</b></div><div><small>Need a person this cycle</small><b>${np} of ${n}</b></div>` +
+    ph("hours", "Hours saved per month") + ph("errors", "Errors reduced") +
+    `<div class="ph"><small>Days to get paid, before &rarr; after &middot; placeholder</small><b><span contenteditable="true" spellcheck="false" data-k="days_before">${esc(own("days_before"))}</span> &rarr; <span contenteditable="true" spellcheck="false" data-k="days_after">${esc(own("days_after"))}</span></b></div>` +
+    ph("recovered", "Failed payments Stripe recovered");
+}
+
+function flyAway(count, text) {
+  const wrap = document.createElement("div"); wrap.className = "fly"; wrap.setAttribute("aria-hidden", "true");
+  const svg = `<svg viewBox="0 0 84 64"><path class="wl" d="M30 30C20 4 4 8 0 14c6 2 10 8 14 14-5-1-9 0-12 3 8 4 18 5 28 4z" fill="#fff" stroke="#93c5fd" stroke-width="2" stroke-linejoin="round"/><path class="wr" d="M54 30C64 4 80 8 84 14c-6 2-10 8-14 14 5-1 9 0 12 3-8 4-18 5-28 4z" fill="#fff" stroke="#93c5fd" stroke-width="2" stroke-linejoin="round"/><rect x="24" y="26" width="36" height="26" rx="3" fill="#fff" stroke="#2563eb" stroke-width="2.5"/><path d="M25 28l17 13 17-13" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+  const W = innerWidth, H = innerHeight, n = Math.max(10, Math.min(36, count)), R = (a, b) => a + Math.random() * (b - a), pi = Math.PI;
+  // Each pattern returns [x, y] at progress u (0..1), relative to its start, in px (y up is negative).
+  const PATTERNS = [
+    (u, s) => [s.dx * u, -s.dy * u],                                              // diagonal climb
+    (u, s) => [s.dx * u, -s.dy * u + Math.sin(u * pi * 4) * 40],                  // wavy climb
+    (u, s) => [Math.sin(u * pi * 3) * 70 * s.sgn, -(H + 160) * u],                // straight up with sway
+    (u, s) => [s.dx * u, Math.sin(u * pi) * 90 - s.dy * u * .4],                  // arc across
+    (u, s) => [s.dx * u, (u < .35 ? Math.sin(u / .35 * pi / 2) * 70 : 70 - (u - .35) / .65 * (s.dy + 70))], // dip then soar
+    (u, s) => [s.dx * u + Math.sin(u * pi * 2) * 40 * s.sgn, -s.dy * u + (1 - Math.cos(u * pi * 4)) * 22], // loops
+    (u, s) => { const r = u * Math.max(W, H) * .8, a = u * pi * 3 * s.sgn + s.a0; return [Math.cos(a) * r, Math.sin(a) * r - u * 120]; } // spiral out
+  ];
+  let html = ""; for (let i = 0; i < n; i++) html += `<div class="env">${svg}</div>`;
+  wrap.innerHTML = html + `<div class="msg">${text}</div>`; document.body.appendChild(wrap);
+  wrap.querySelectorAll(".env").forEach((el, i) => {
+    const sgn = Math.random() < .5 ? -1 : 1, size = R(.55, 1.5), dur = R(2800, 4300), delay = R(0, 150), pat = PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
+    const fromLeft = Math.random() < .5, spiral = pat === PATTERNS[6];
+    const x0 = spiral ? W / 2 - 42 : (Math.random() < .75 ? R(.05, .85) * W : fromLeft ? -90 : W + 10), y0 = spiral ? H * .55 : R(.35, 1) * H;
+    const s = {sgn, a0: R(0, 2 * pi), dx: (x0 < W / 2 ? 1 : -1) * R(W * .7, W + 200), dy: R(H * .5, H + 150)};
+    if (pat === PATTERNS[2]) { s.dx = 0; }
+    el.style.left = x0 + "px"; el.style.top = y0 + "px";
+    const wl = el.querySelector(".wl"), wr = el.querySelector(".wr"), flap = R(150, 320);
+    [wl, wr].forEach(w => w.style.animationDuration = flap + "ms");
+    const frames = [], steps = 36; let prev = [0, 0];
+    for (let k = 0; k <= steps; k++) { const u = k / steps, [x, y] = pat(u, s), ang = k ? Math.atan2(y - prev[1], x - prev[0]) * 180 / pi * .25 : 0; prev = [x, y];
+      frames.push({transform: `translate(${x}px,${y}px) scale(${size}) rotate(${Math.max(-25, Math.min(25, ang))}deg)`, opacity: u < .06 ? u / .06 : u > .9 ? (1 - u) / .1 : 1, offset: u}); }
+    try { if (!el.animate) throw 0; el.animate(frames, {duration: dur, delay, easing: "ease-in-out", fill: "both"}); }
+    catch (e) { el.style.setProperty("--dx", (s.dx || 0) + "px"); el.style.setProperty("--dy", (-s.dy || -H) + "px"); el.style.animation = `envfall ${dur}ms ease-in-out ${delay}ms both`; }
+  });
+  setTimeout(() => wrap.remove(), 5400);
+}
+
+
+function render() {
+  TABS.forEach(t => $("p-" + t).classList.toggle("hidden", t !== tab));
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
+  ({ process: renderProcess, migrate: renderMigrate, exceptions: renderExceptions, results: renderResults })[tab]();
+}
+function go(t) { tab = t; history.replaceState(null, "", "#" + t); render(); }
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.t));
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { view = b.dataset.v; renderProcess(); });
+$("m-client").onchange = () => { mc = $("m-client").value; mstep = 0; renderMigrate(); };
+$("m-rand").onclick = () => { const pool = S.clients.filter(c => c.code !== mc); mc = pool[Math.floor(Math.random() * pool.length)].code; mstep = 0; renderMigrate(); };
+$("m-restart").onclick = () => { mstep = 0; renderMigrate(); };
+fetch("/api/data").then(r => r.json()).then(d => {
+  S = d; { const h = location.hash.slice(1); if (TABS.includes(h)) tab = h; }
+  $("asof").textContent = fmtD(S.today);
+  mc = S.clients[Math.floor(Math.random() * S.clients.length)].code;
+  render();
+});
+</script>
+</body>
+</html>

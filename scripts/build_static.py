@@ -25,6 +25,7 @@ APPS = {
     "dispatch-desk": "build",
     "parcel-desk": "build",
     "campaign-desk": "build",
+    "billing-desk": "build",
 }
 
 BANNER = ('<style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 16px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:60}'
@@ -87,6 +88,10 @@ BRIEFS = {
     "parcel-desk": {"p-deliveries": ["Deliveries", "Tracks purchase orders as parcels arrive. Tick items off, then print a label so stock goes to the right job."],
         "p-returns": ["Returns", "Records faulty or unwanted stock and the action to take, such as an RMA. Fill in the form and print the return label, or press Random to fill every box with sample data."],
         "p-label": ["Postage label", "Makes a label for outgoing parcels. The preview shows exactly what the label printer receives. Press Random to fill every box with sample data."]},
+    "billing-desk": {"p-process": ["Process", "Shows how billing changed: the manual steps before, and what Stripe now does by itself every cycle. Switch to Setting up a client to see the steps done once per client."],
+        "p-migrate": ["Migrate a client", "Pick a sample client and walk through the seven setup steps, from the periodic invoice to the confirmation email. This demo only simulates each step."],
+        "p-exceptions": ["Exceptions", "The only place a person is needed: payments Stripe could not recover. Review the drafted message, edit it, then approve. Nothing is sent in this demo."],
+        "p-results": ["Results", "The outcome figures. The dashed yellow tiles are placeholders you can click and edit."]},
     "campaign-desk": {"p-find": ["Find clients", "Lists clients who have not had a service for a while. Choose who to contact."],
         "p-text": ["Personal paragraph", "Write one personal line per client. It goes into the email in bold so each message reads as individual."],
         "p-send": ["Review and send", "Check each email, then send in batches of 25 so mail providers do not treat it as bulk mail. This demo only simulates sending."],

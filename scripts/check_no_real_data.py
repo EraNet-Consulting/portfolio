@@ -23,6 +23,11 @@ FORBIDDEN = [
     (r"\b(?:\+?61|0)4\d{2}[ -]?\d{3}[ -]?\d{3}\b", "AU mobile number"),
     (r"[\w.+-]+@(?!example\.)(?![\d.]+[,\"; ])[\w-]+\.[\w.]+", "email address"),
 ]
+# Billing Desk is about a card-billing process, so it may name the job system and the billing tools.
+# Only these three words, and only in the files below. Everywhere else they stay forbidden.
+ALLOW_VENDORS = ("billing-desk/", "site/demos/billing-desk/", "demo_data/generate.py", "demo_data/demo_billing.xlsx",
+                 "scripts/build_static.py", "site/index.html", "README.md")
+ALLOWED_WHY = {"vendor name", "billing vendor"}
 TEXT_EXT = {".py", ".html", ".md", ".txt", ".json", ".yml", ".yaml", ".bat", ".css", ".js", ".csv"}
 
 
@@ -50,7 +55,10 @@ def texts():
 
 bad = []
 for path, text in texts():
+    rel = path.relative_to(ROOT).as_posix()
     for pat, why in FORBIDDEN:
+        if why in ALLOWED_WHY and rel.startswith(ALLOW_VENDORS):
+            continue
         for m in re.finditer(pat, text):
             line = text.count("\n", 0, m.start()) + 1
             bad.append(f"{path.relative_to(ROOT)}:{line}: {why}: {m.group(0)[:40]!r}")

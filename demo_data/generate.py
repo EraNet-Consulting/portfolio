@@ -455,6 +455,104 @@ def make_campaign_outreach(clients):
     return rows
 
 
+# ---- billing desk: quarterly / yearly subscription billing ---------------
+BILLING_PLANS = {  # name: (quarterly price inc GST or None, yearly price inc GST). All invented.
+    "Alarm monitoring": (84.70, 308.00),
+    "Mobile alerts Basic": (13.20, 48.40),
+    "Mobile alerts Plus": (22.00, 79.20),
+    "Mobile alerts Premium": (33.00, 118.80),
+    "Mobile alerts Enterprise": (57.20, 209.00),
+    "CCTV data plan": (44.00, 160.60),
+    "Cloud network access": (None, 66.00),
+    "Annual service agreement": (None, 297.00),
+    "Remote access (dynamic DNS)": (None, 38.50),
+    "Door access app": (None, 121.00),
+}
+BILLING_QUARTERLY = ["Alarm monitoring", "Mobile alerts Basic", "Mobile alerts Plus", "Mobile alerts Premium", "Mobile alerts Enterprise", "CCTV data plan"]
+BILLING_QWEIGHT = [30, 20, 15, 10, 5, 20]
+BILLING_REASONS = ["Card expired", "Insufficient funds", "Card declined by bank", "Card details out of date"]
+
+
+def make_billing_clients():
+    rnd = random.Random(SEED + 8)
+    ref = datetime(2026, 11, 26)
+    names = list(CLIENT_NAMES)
+    seen = set(names)
+    while len(names) < 70:
+        n = f"{rnd.choice(['Alder', 'Briar', 'Cedar', 'Dune', 'Elm', 'Fjord', 'Grove', 'Heath', 'Isle', 'Jetty'])} {rnd.choice(['Dental', 'Cafe', 'Storage', 'Clinic', 'Offices', 'Motors', 'Hardware', 'Studio', 'Pharmacy', 'Gym'])}"
+        if n not in seen:
+            seen.add(n)
+            names.append(n)
+    rnd.shuffle(names)
+    statuses = ["Active"] * 51 + ["Awaiting card"] * 4 + ["Payment failed"] * 6 + ["Needs attention"] * 4 + ["Overdue"] * 3 + ["Paused"] * 2
+    rnd.shuffle(statuses)
+    rows = []
+    for i, (name, status) in enumerate(zip(names, statuses), 1):
+        first = rnd.choice(FIRST_NAMES)
+        freq = "Quarterly" if rnd.random() < 0.66 else "Yearly"
+        if freq == "Quarterly":
+            plan = rnd.choices(BILLING_QUARTERLY, BILLING_QWEIGHT)[0]
+            amount = BILLING_PLANS[plan][0]
+        else:
+            plan = rnd.choice(list(BILLING_PLANS))
+            amount = BILLING_PLANS[plan][1]
+        cycle = 91 if freq == "Quarterly" else 365
+        attempts = 0
+        reason = None
+        link_sent = None
+        if status == "Active":
+            due = ref + timedelta(days=rnd.randint(1, cycle))
+        elif status == "Payment failed":
+            due = ref - timedelta(days=rnd.randint(1, 4)); attempts = rnd.randint(1, 2); reason = rnd.choice(BILLING_REASONS)
+        elif status == "Needs attention":
+            due = ref - timedelta(days=rnd.randint(5, 12)); attempts = 3; reason = rnd.choice(BILLING_REASONS)
+        elif status == "Overdue":
+            due = ref - timedelta(days=rnd.randint(15, 40)); attempts = 4; reason = rnd.choice(BILLING_REASONS)
+        elif status == "Paused":
+            due = ref + timedelta(days=rnd.randint(10, cycle))
+        else:  # Awaiting card: link sent, first charge not yet taken
+            due = ref + timedelta(days=rnd.randint(3, 30)); link_sent = ref - timedelta(days=rnd.randint(1, 12))
+        last = None if status == "Awaiting card" else (ref - timedelta(days=rnd.randint(100, 300)) if status == "Paused" else due - timedelta(days=cycle))
+        if status == "Active" and rnd.random() < 0.1:
+            expiry = due - timedelta(days=rnd.randint(5, 40))
+        elif reason == "Card expired":
+            expiry = due - timedelta(days=rnd.randint(10, 60))
+        else:
+            expiry = ref + timedelta(days=rnd.randint(150, 900))
+        if status == "Awaiting card":
+            stage = "Link sent"
+        elif status == "Active" and last and (ref - last).days <= 5:
+            stage = rnd.choice(["Subscription active", "Payment recorded"])
+        else:
+            stage = "Confirmation sent"
+        rows.append({
+            "code": f"BL{i:03d}", "client": name, "first_name": first, "email": f"{first.lower()}{i}@example.test",
+            "plan": plan, "frequency": freq, "amount_inc_gst": amount, "status": status, "setup_stage": stage,
+            "due_date": due.strftime("%Y-%m-%d"), "last_payment": last.strftime("%Y-%m-%d") if last else None,
+            "stripe_attempts": attempts, "failure_reason": reason, "card_expiry": expiry.strftime("%Y-%m-%d"),
+            "link_sent": link_sent.strftime("%Y-%m-%d") if link_sent else None})
+    return rows
+
+
+def write_billing_xlsx():
+    from openpyxl import Workbook
+    rows = make_billing_clients()
+    results = [
+        {"key": "migrated", "label": "Clients migrated", "value": "70", "note": "Counted from the sample data"},
+        {"key": "hours", "label": "Hours saved per month", "value": "[HOURS SAVED PER MONTH]", "note": "Fill in your own figure"},
+        {"key": "errors", "label": "Errors reduced", "value": "[ERRORS REDUCED]", "note": "Fill in your own figure"},
+        {"key": "days_before", "label": "Days to get paid, before", "value": "[DAYS BEFORE]", "note": "Fill in your own figure"},
+        {"key": "days_after", "label": "Days to get paid, after", "value": "[DAYS AFTER]", "note": "Fill in your own figure"},
+        {"key": "recovered", "label": "Failed payments Stripe recovered on its own", "value": "[% RECOVERED BY STRIPE]", "note": "Optional. Fill in or leave as is"},
+    ]
+    wb = Workbook()
+    _write_sheet(wb, "Clients", rows, ["code", "client", "first_name", "email", "plan", "frequency", "amount_inc_gst", "status", "setup_stage", "due_date", "last_payment", "stripe_attempts", "failure_reason", "card_expiry", "link_sent"], first=True)
+    _write_sheet(wb, "Results", results, ["key", "label", "value", "note"])
+    (OUT / "demo_billing.xlsx").unlink(missing_ok=True)
+    wb.save(OUT / "demo_billing.xlsx")
+    print("wrote demo_billing.xlsx")
+
+
 _SITES = None
 
 
@@ -471,6 +569,7 @@ def main():
     print(f"sites={len(sites)} tasks={len(tasks)} events={len(events)}")
     write_xlsx()
     write_more_xlsx()
+    write_billing_xlsx()
 
 
 if __name__ == "__main__":
