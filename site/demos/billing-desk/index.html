@@ -52,6 +52,8 @@
   .tag.p { background:var(--tint-a); color:var(--warn); } .tag.s { background:var(--tint-g); color:var(--ok); } .tag.c { background:var(--tint-b); color:var(--blue); }
   .lane { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--surface-1); }
   .lane h3 { margin:0 0 2px; font-size:14px; }
+  .flow { display:block; width:100%; max-width:760px; height:auto; margin:8px auto 0; } .flow.nar { display:none; }
+  @media (max-width:640px) { .flow.wid { display:none; } .flow.nar { display:block; max-width:360px; } }
   .steps { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; }
   .steps li { display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:8px; align-items:start; padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
   .steps li > .n { width:22px; height:22px; border-radius:50%; background:var(--surface-0); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; }
@@ -185,25 +187,58 @@ const OWN = { a: '<span class="tag s">AroFlo</span>', p: '<span class="tag p">Pe
 function stepsList(items) {
   return '<ol class="steps">' + items.map((it, i) => `<li class="${it.branch ? "branch" : ""}"><span class="n">${it.branch ? "!" : i + 1}</span><div><b>${it.t}</b><p>${it.d}</p></div><span class="tg">${OWN[it.o]}</span></li>`).join("") + "</ol>";
 }
+const FC = { s: ["var(--tint-g)", "var(--ok)"], p: ["var(--tint-a)", "var(--warn)"], d: ["var(--surface-0)", "var(--text-secondary)"] };
+function fTxt(x, y, t, w) {
+  const ls = t.split("|");
+  return ls.map((l, i) => `<text x="${x}" y="${y + (i - (ls.length - 1) / 2) * 15}" text-anchor="middle" dominant-baseline="central" font-size="13" fill="var(--text-primary)"${w ? ' font-weight="600"' : ""}>${l}</text>`).join("");
+}
+function fBox(x, y, w, h, t, k) { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${FC[k][0]}" stroke="${FC[k][1]}" stroke-width="1.2"/>` + fTxt(x + w / 2, y + h / 2, t, 1); }
+function fDia(cx, cy, hw, hh, t) { return `<polygon points="${cx},${cy - hh} ${cx + hw},${cy} ${cx},${cy + hh} ${cx - hw},${cy}" fill="${FC.d[0]}" stroke="${FC.d[1]}" stroke-width="1.2"/>` + fTxt(cx, cy, t, 1); }
+function fArr(id, pts, dash) { return `<path d="M${pts.map(q => q.join(" ")).join(" L")}" fill="none" stroke="var(--text-secondary)" stroke-width="1.3"${dash ? ' stroke-dasharray="4 3"' : ""} marker-end="url(#${id})"/>`; }
+function fLab(x, y, t, anc) { return `<text x="${x}" y="${y}" font-size="12" fill="var(--text-secondary)"${anc ? ` text-anchor="${anc}"` : ""}>${t}</text>`; }
+function flowSvg(which) {
+  const out = [];
+  [["wid", 680], ["nar", 340]].forEach(([m, W]) => {
+    const id = "ar" + which + m, wide = m === "wid";
+    let H, g;
+    if (which === "b" && wide) {
+      H = 175;
+      g = fBox(10, 20, 140, 44, "AroFlo sends|the invoice", "s") + fBox(170, 20, 130, 44, "Check who|has paid", "p") + fDia(410, 42, 44, 30, "Paid?") + fBox(490, 20, 170, 44, "Record and reconcile|in Xero", "p") +
+        fBox(335, 110, 150, 44, "Email the|late payers", "p") + fBox(170, 110, 130, 44, "Call the client", "p") +
+        fArr(id, [[150, 42], [168, 42]]) + fArr(id, [[300, 42], [364, 42]]) + fArr(id, [[454, 42], [488, 42]]) + fArr(id, [[410, 72], [410, 108]]) + fArr(id, [[335, 132], [302, 132]]) + fArr(id, [[235, 110], [235, 66]], 1) +
+        fLab(470, 36, "Yes", "middle") + fLab(418, 94, "No") + fLab(245, 92, "often several calls");
+    } else if (which === "b") {
+      H = 430;
+      g = fBox(90, 10, 200, 44, "AroFlo sends the invoice", "s") + fBox(90, 74, 200, 44, "Check who has paid", "p") + fDia(190, 168, 62, 32, "Paid?") + fBox(90, 232, 200, 44, "Email the late payers", "p") + fBox(90, 296, 200, 44, "Call the client", "p") + fBox(90, 374, 200, 44, "Record and reconcile in Xero", "p") +
+        fArr(id, [[190, 54], [190, 72]]) + fArr(id, [[190, 118], [190, 134]]) + fArr(id, [[190, 200], [190, 230]]) + fArr(id, [[190, 276], [190, 294]]) +
+        fArr(id, [[90, 318], [40, 318], [40, 96], [88, 96]], 1) + fArr(id, [[252, 168], [320, 168], [320, 396], [292, 396]]) +
+        fLab(200, 218, "No") + fLab(268, 162, "Yes") + fLab(100, 360, "often several calls");
+    } else if (wide) {
+      H = 190;
+      g = fBox(10, 20, 150, 44, "Stripe charges|the saved card", "s") + fDia(250, 42, 44, 30, "Paid?") + fBox(335, 20, 150, 44, "Receipt emailed", "s") + fBox(505, 20, 160, 44, "Synced to Xero", "s") +
+        fBox(175, 110, 150, 44, "Stripe retries and|emails the client", "s") + fDia(410, 132, 44, 30, "Paid?") + fBox(490, 106, 170, 52, "Exceptions queue|a person reviews", "p") +
+        fArr(id, [[160, 42], [204, 42]]) + fArr(id, [[294, 42], [333, 42]]) + fArr(id, [[485, 42], [503, 42]]) + fArr(id, [[250, 72], [250, 108]]) + fArr(id, [[325, 132], [364, 132]]) + fArr(id, [[410, 102], [410, 66]]) + fArr(id, [[454, 132], [488, 132]]) +
+        fLab(314, 36, "Yes", "middle") + fLab(258, 94, "No") + fLab(418, 88, "Yes") + fLab(471, 126, "No", "middle");
+    } else {
+      H = 520;
+      g = fBox(90, 10, 200, 44, "Stripe charges the saved card", "s") + fDia(190, 106, 62, 32, "Paid?") + fBox(90, 164, 200, 44, "Retries, emails the client", "s") + fDia(190, 262, 62, 32, "Paid?") + fBox(90, 322, 200, 56, "Exceptions queue|a person reviews", "p") +
+        fBox(90, 420, 200, 44, "Receipt emailed", "s") + fBox(90, 474, 200, 40, "Synced to Xero", "s") +
+        fArr(id, [[190, 54], [190, 74]]) + fArr(id, [[190, 138], [190, 162]]) + fArr(id, [[190, 208], [190, 230]]) + fArr(id, [[190, 294], [190, 320]]) +
+        fArr(id, [[252, 106], [320, 106], [320, 442], [292, 442]]) + fArr(id, [[252, 262], [320, 262]]) + fArr(id, [[190, 464], [190, 472]]) +
+        fLab(200, 150, "No") + fLab(268, 100, "Yes") + fLab(200, 308, "No") + fLab(268, 256, "Yes");
+    }
+    out.push(`<svg class="flow ${m}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${which === "b" ? "Before: invoice, check, chase, reconcile" : "After: automatic charge, retry, exceptions queue"}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>${g}</svg>`);
+  });
+  return out.join("");
+}
 function renderProcess() {
   const n = S.clients.length, np = needs().length, rt = byStatus("Payment failed").length;
   $("proc-stat").innerHTML = `<div><b>${n}</b><span>clients on subscription billing</span></div><div><b>${n - np}</b><span>need no action this cycle</span></div><div><b>${rt}</b><span>Stripe is retrying</span></div><div><b>${np}</b><span>need a person</span></div>`;
   document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
   if (view === "cycle") {
-    const before = [
-      { t: "AroFlo sends the invoice", d: "A periodic invoice is emailed to the client on schedule.", o: "a" },
-      { t: "Wait, then check who has paid", d: "Payments are matched to invoices by hand.", o: "p" },
-      { t: "Email the late payers", d: "Reminders, one client at a time.", o: "p" },
-      { t: "Call clients, often several times", d: "Some need two or three calls before they pay.", o: "p" },
-      { t: "Record payments and reconcile in Xero", d: "Entered and matched by hand.", o: "p" }];
-    const after = [
-      { t: "Stripe charges the saved card", d: "On the billing date, quarterly or yearly.", o: "s" },
-      { t: "Receipt emailed to the client", d: "Sent by Stripe straight away.", o: "s" },
-      { t: "Payment synced to Xero", d: "Stripe is linked to Xero, so nothing is typed in.", o: "x" },
-      { t: "If the charge fails: Stripe retries and emails the client", d: "Several attempts, with reminder emails.", o: "s", branch: 1 },
-      { t: "Still unpaid: goes to the Exceptions queue", d: "A person reviews a drafted message and approves it.", o: "p", branch: 1 }];
-    $("proc-body").innerHTML = `<div class="grid2"><div class="lane"><h3>Before</h3><span class="muted">AroFlo sent the invoices, but 4 manual steps remained for every client, every cycle</span>${stepsList(before)}</div>` +
-      `<div class="lane"><h3>After</h3><span class="muted">No manual steps when the payment succeeds</span>${stepsList(after)}</div></div>`;
+    $("proc-body").innerHTML = `<div class="lane"><h3>Before</h3><span class="muted">AroFlo sent the invoices, but a person still did the checking, chasing and reconciling every cycle</span>${flowSvg("b")}</div>` +
+      `<div class="lane" style="margin-top:12px"><h3>After</h3><span class="muted">No manual steps when the payment succeeds. Only a payment Stripe cannot recover reaches a person.</span>${flowSvg("a")}</div>` +
+      `<p class="muted" style="margin:10px 0 0"><span class="tag s">System does it</span> <span class="tag p">A person does it</span></p>`;
   } else {
     $("proc-body").innerHTML = `<div class="lane"><h3>Setting up a client</h3><span class="muted">Done once per client. Try it on a sample client in the next tab.</span>${stepsList(SETUP.map(x => ({ t: x.t, d: x.d, o: x.o })))}` +
       `<p class="rule"><b>Rules that save rework:</b> the invoice date must be the day the email is sent, because invoices cannot be future dated. Never attach the invoice PDF to the payment email. Save the payment link in the client note so it can be resent.</p></div>`;
