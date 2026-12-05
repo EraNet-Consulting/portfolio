@@ -13,7 +13,7 @@ Small internal-tool demos for service and operations teams. Everything here runs
 | [`dispatch-desk`](dispatch-desk) | Field job dispatch: Find Best Slot (task_scheduler.py), Skills matrix, Today runsheet, swimlane Calendar, Dashboard | `python app.py` -> http://127.0.0.1:5004 |
 | [`parcel-desk`](parcel-desk) | Deliveries with delivery comments, supplier Returns, 100x150mm Delivery/Return labels | `python app.py` -> http://127.0.0.1:5005 |
 | [`campaign-desk`](campaign-desk) | Lapsed-client health check campaign: find clients, personal text, review and send, results | `python app.py` -> http://127.0.0.1:5006 |
-| [`billing-desk`](billing-desk) | Quarterly and yearly card billing: before and after process, migrate-a-client walkthrough, exceptions queue with drafted messages, results | `python app.py` -> http://127.0.0.1:5007 |
+| [`billing-desk`](billing-desk) | Quarterly and yearly card billing: before and after process, migrate-a-client walkthrough, failed-payment follow-up with drafted messages, results | `python app.py` -> http://127.0.0.1:5007 |
 | [`report-converter`](report-converter) | Report PDFs into a master workbook (feeds `site-health`) | `python make_sample_pdfs.py && python convert.py` |
 
 **Live demos** run in the browser on any device (no install): <https://eranet-consulting.github.io/portfolio/>.

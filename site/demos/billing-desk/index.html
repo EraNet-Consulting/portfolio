@@ -115,20 +115,20 @@
   const f = window.fetch.bind(window);
   window.fetch = (u, o) => /data\.json$/.test(String(u)) && delta ? f(u, o).then(r => r.text()).then(t => new Response(shift(t), {headers: {"Content-Type": "application/json"}})) : f(u, o);
 })();
-</script><style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 16px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:60}.avtop.sm{padding:5px 16px}.avtop.sm .msg{display:none}.avtop.sm .all{padding:4px 10px}.avtop a{text-decoration:none}.avtop .nm{color:#fff;font-weight:800;font-size:15px;box-shadow:inset 0 -5px 0 #F5C518;display:inline-flex;align-items:center;gap:8px}.avtop .in{background:#0A66C2;color:#fff;border-radius:3px;width:19px;height:19px;line-height:19px;text-align:center;font-weight:800;font-size:11px;box-shadow:none}.avtop .msg{color:#b7c3cf;flex:1 1 220px}.avtop .all{background:#F5C518;color:#0F1E2B;font-weight:700;border-radius:6px;padding:6px 12px;margin-left:auto}.avtop .all:hover{background:#ffd84a}.avtop a:focus-visible{outline:3px solid #fff;outline-offset:2px}@media(max-width:560px){.avtop .msg{order:3;flex-basis:100%}}</style><div class="avtop"><a class="nm" href="https://www.linkedin.com/in/eranguershon" target="_blank" rel="noopener" aria-label="Jerry Guershon on LinkedIn (opens in a new tab)"><span>Jerry Guershon</span><span class="in" aria-hidden="true">in</span></a><span class="msg">Live demo on made-up data. Runs in your browser; nothing is saved or sent.</span><a class="all" href="../../">&larr; All demos</a></div><script>(function(){var b=document.querySelector(".avtop");function h(){document.documentElement.style.setProperty("--avh",b.offsetHeight+"px")}function f(){b.classList.toggle("sm",window.scrollY>40);h()}addEventListener("scroll",f,{passive:true});addEventListener("resize",h);if(window.ResizeObserver)new ResizeObserver(h).observe(b);f()})()</script><script>(function(){var B={"p-process": ["Process", "Shows how billing changed: the manual steps before, and what Stripe now does by itself every cycle. Switch to Setting up a client to see the steps done once per client."], "p-migrate": ["Migrate a client", "Pick a sample client and walk through the seven setup steps, from the periodic invoice to the confirmation email. This demo only simulates each step."], "p-exceptions": ["Exceptions", "The only place a person is needed: payments Stripe could not recover. Review the drafted message, edit it, then approve. Nothing is sent in this demo."], "p-results": ["Results", "The outcome figures, all from the made-up sample data, plus how the demo was made."]};var hide={};function add(el,k){var b=B[k];if(!el||!b||hide[k])return;if(el.firstElementChild&&el.firstElementChild.classList.contains('brief'))return;var d=document.createElement('div');d.className='brief';d.innerHTML='<span class="i">i</span><div><b></b><span></span></div><button type="button">Hide</button>';d.querySelector('b').textContent=b[0];d.querySelector('span:not(.i)').textContent=b[1];if(b[2]){var a=document.createElement('a');a.href=b[3];a.textContent=b[2]+' \u2192';a.style.cssText='display:block;margin-top:3px;color:#1b64be;font-weight:600';d.querySelector('div').appendChild(a);}var bt=d.querySelector('button');bt.onclick=function(){var m=d.classList.toggle('min');bt.textContent=m?'Show info':'Hide';};el.insertBefore(d,el.firstChild);}function run(){Object.keys(B).forEach(function(k){add(k==='main'?document.querySelector('main'):document.getElementById(k),k);});}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true});});})();</script>
+</script><style>.avtop{background:#0F1E2B;color:#fff;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:9px 16px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:60}.avtop.sm{padding:5px 16px}.avtop.sm .msg{display:none}.avtop.sm .all{padding:4px 10px}.avtop a{text-decoration:none}.avtop .nm{color:#fff;font-weight:800;font-size:15px;box-shadow:inset 0 -5px 0 #F5C518;display:inline-flex;align-items:center;gap:8px}.avtop .in{background:#0A66C2;color:#fff;border-radius:3px;width:19px;height:19px;line-height:19px;text-align:center;font-weight:800;font-size:11px;box-shadow:none}.avtop .msg{color:#b7c3cf;flex:1 1 220px}.avtop .all{background:#F5C518;color:#0F1E2B;font-weight:700;border-radius:6px;padding:6px 12px;margin-left:auto}.avtop .all:hover{background:#ffd84a}.avtop a:focus-visible{outline:3px solid #fff;outline-offset:2px}@media(max-width:560px){.avtop .msg{order:3;flex-basis:100%}}</style><div class="avtop"><a class="nm" href="https://www.linkedin.com/in/eranguershon" target="_blank" rel="noopener" aria-label="Jerry Guershon on LinkedIn (opens in a new tab)"><span>Jerry Guershon</span><span class="in" aria-hidden="true">in</span></a><span class="msg">Live demo on made-up data. Runs in your browser; nothing is saved or sent.</span><a class="all" href="../../">&larr; All demos</a></div><script>(function(){var b=document.querySelector(".avtop");function h(){document.documentElement.style.setProperty("--avh",b.offsetHeight+"px")}function f(){b.classList.toggle("sm",window.scrollY>40);h()}addEventListener("scroll",f,{passive:true});addEventListener("resize",h);if(window.ResizeObserver)new ResizeObserver(h).observe(b);f()})()</script><script>(function(){var B={"p-process": ["Process", "Shows how billing changed: the manual steps before, and what Stripe now does by itself every cycle. Switch to Setting up a client to see the steps done once per client."], "p-migrate": ["Migrate a client", "Pick a sample client and walk through the seven setup steps, from the periodic invoice to the confirmation email. This demo only simulates each step."], "p-exceptions": ["Failed payments", "A demo of the only step that needs a person: payments Stripe could not recover and flagged in Stripe. Review the drafted message, edit it, then approve. Nothing is sent in this demo."], "p-results": ["Results", "The outcome figures, all from the made-up sample data, plus how the demo was made."]};var hide={};function add(el,k){var b=B[k];if(!el||!b||hide[k])return;if(el.firstElementChild&&el.firstElementChild.classList.contains('brief'))return;var d=document.createElement('div');d.className='brief';d.innerHTML='<span class="i">i</span><div><b></b><span></span></div><button type="button">Hide</button>';d.querySelector('b').textContent=b[0];d.querySelector('span:not(.i)').textContent=b[1];if(b[2]){var a=document.createElement('a');a.href=b[3];a.textContent=b[2]+' \u2192';a.style.cssText='display:block;margin-top:3px;color:#1b64be;font-weight:600';d.querySelector('div').appendChild(a);}var bt=d.querySelector('button');bt.onclick=function(){var m=d.classList.toggle('min');bt.textContent=m?'Show info':'Hide';};el.insertBefore(d,el.firstChild);}function run(){Object.keys(B).forEach(function(k){add(k==='main'?document.querySelector('main'):document.getElementById(k),k);});}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true});});})();</script>
 <header><div><h1>Billing Desk</h1><div class="sub">Quarterly and yearly subscription billing &middot; Kestrel Bay Systems (fictional) &middot; synthetic data &middot; as of <span id="asof"></span></div></div>
 <span class="badge">Demo on sample data &mdash; no live Stripe connection, nothing is sent</span></header>
 <nav class="tabs" role="tablist" id="tabs">
   <button role="tab" data-t="process" aria-selected="true">&#128256; Process</button>
   <button role="tab" data-t="migrate" aria-selected="false">&#129534; Migrate a client</button>
-  <button role="tab" data-t="exceptions" aria-selected="false">&#9888;&#65039; Exceptions</button>
+  <button role="tab" data-t="exceptions" aria-selected="false">&#9888;&#65039; Failed payments</button>
   <button role="tab" data-t="results" aria-selected="false">&#127937; Results</button>
 </nav>
 <main>
 
 <section id="p-process">
   <div class="card"><h2>From chasing invoices to subscriptions</h2>
-    <p class="note2" style="margin:0">Clients pay by card on a schedule, quarterly or yearly. The system runs the routine, and a person handles only the exceptions.</p>
+    <p class="note2" style="margin:0">Clients pay by card on a schedule, quarterly or yearly. The system runs the routine, and a person follows up only on failed payments.</p>
     <div class="stat" id="proc-stat"></div>
     <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0"><button class="chip" data-v="cycle" aria-pressed="true">Every billing cycle</button><button class="chip" data-v="setup" aria-pressed="false">Setting up a client (once)</button></p>
   </div>
@@ -149,10 +149,10 @@
 
 <section id="p-exceptions" class="hidden">
   <div class="card"><h2>What the person sees</h2>
-    <p class="note2" style="margin:0">Stripe retries a failed payment and emails the client itself. Only payments it could not recover land here, with a drafted message to review. Nothing is sent until you approve it, and in this demo nothing is sent at all.</p>
+    <p class="note2" style="margin:0">Stripe retries a failed payment and emails the client itself. A demo of the follow-up step. When Stripe cannot recover a payment, it flags it in Stripe and a person follows up. This screen shows how that follow-up could look, with a drafted message to approve. Nothing is sent until you approve it, and in this demo nothing is sent at all.</p>
     <div class="stat" id="ex-stat"></div>
   </div>
-  <div class="card"><h2>Needs a person</h2><div id="ex-list" style="display:grid;gap:10px"></div></div>
+  <div class="card"><h2>Needs a follow-up</h2><div id="ex-list" style="display:grid;gap:10px"></div></div>
   <div class="card"><details><summary id="retry-sum"></summary><div style="overflow-x:auto;margin-top:8px"><table class="t" id="retry-table"></table></div></details></div>
   <div class="card"><details><summary id="soon-sum"></summary><div id="soon-body" style="margin-top:8px"></div></details></div>
 </section>
@@ -162,9 +162,9 @@
     <p class="note2">All figures come from the made-up sample data.</p></div>
   <div class="card"><h2>How it works</h2>
     <ul class="how">
-      <li><b>I defined</b> the problem, the billing rules and the acceptance criteria: who is billed when, what counts as an exception, and what must never be sent without approval.</li>
+      <li><b>I defined</b> the problem, the billing rules and the acceptance criteria: who is billed when, what counts as a failed payment, and what must never be sent without approval.</li>
       <li><b>AI-assisted tools built</b> this demo from those rules.</li>
-      <li><b>The person handles</b> exceptions and approves every message before it goes out.</li>
+      <li><b>The person follows up</b> on failed payments and approves every message before it goes out.</li>
     </ul>
     <p class="note2">Runs on sample data for a fictional company. There is no live Stripe, AroFlo or Xero connection.</p></div>
 </section>
@@ -216,18 +216,18 @@ function flowSvg(which) {
     } else if (wide) {
       H = 190;
       g = fBox(10, 20, 150, 44, "Stripe charges|the saved card", "s") + fDia(250, 42, 44, 30, "Paid?") + fBox(335, 14, 150, 56, "Payment email with|invoice, sent|periodically", "s") + fBox(505, 20, 160, 44, "Synced to Xero", "s") +
-        fBox(175, 110, 150, 44, "Stripe retries and|emails the client", "s") + fDia(410, 132, 44, 30, "Paid?") + fBox(490, 106, 170, 52, "Exceptions queue|a person reviews", "p") +
+        fBox(175, 110, 150, 44, "Stripe retries and|emails the client", "s") + fDia(410, 132, 44, 30, "Paid?") + fBox(490, 100, 170, 64, "Person follows up|on the failed payment|flagged in Stripe", "p") +
         fArr(id, [[160, 42], [204, 42]]) + fArr(id, [[294, 42], [333, 42]]) + fArr(id, [[485, 42], [503, 42]]) + fArr(id, [[250, 72], [250, 108]]) + fArr(id, [[325, 132], [364, 132]]) + fArr(id, [[410, 102], [410, 66]]) + fArr(id, [[454, 132], [488, 132]]) +
         fLab(314, 36, "Yes", "middle") + fLab(258, 94, "No") + fLab(418, 88, "Yes") + fLab(471, 126, "No", "middle");
     } else {
       H = 560;
-      g = fBox(90, 10, 200, 44, "Stripe charges the saved card", "s") + fDia(190, 106, 62, 32, "Paid?") + fBox(90, 164, 200, 44, "Retries, emails the client", "s") + fDia(190, 262, 62, 32, "Paid?") + fBox(90, 322, 200, 56, "Exceptions queue|a person reviews", "p") +
+      g = fBox(90, 10, 200, 44, "Stripe charges the saved card", "s") + fDia(190, 106, 62, 32, "Paid?") + fBox(90, 164, 200, 44, "Retries, emails the client", "s") + fDia(190, 262, 62, 32, "Paid?") + fBox(90, 320, 200, 64, "Person follows up|on the failed payment|flagged in Stripe", "p") +
         fBox(90, 416, 200, 52, "Payment email with invoice|sent periodically", "s") + fBox(90, 494, 200, 44, "Synced to Xero", "s") +
         fArr(id, [[190, 54], [190, 74]]) + fArr(id, [[190, 138], [190, 162]]) + fArr(id, [[190, 208], [190, 230]]) + fArr(id, [[190, 294], [190, 320]]) +
         fArr(id, [[252, 106], [320, 106], [320, 442], [292, 442]]) + fArr(id, [[252, 262], [320, 262]]) + fArr(id, [[190, 468], [190, 492]]) +
         fLab(200, 150, "No") + fLab(268, 100, "Yes") + fLab(200, 308, "No") + fLab(268, 256, "Yes");
     }
-    out.push(`<svg class="flow ${m}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${which === "b" ? "Before: invoice, check, chase, reconcile" : "After: automatic charge, retry, exceptions queue"}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>${g}</svg>`);
+    out.push(`<svg class="flow ${m}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${which === "b" ? "Before: invoice, check, chase, reconcile" : "After: automatic charge, retry, failed payments"}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>${g}</svg>`);
   });
   return out.join("");
 }
@@ -237,11 +237,11 @@ function sampleMail() {
 }
 function renderProcess() {
   const n = S.clients.length, np = needs().length, rt = byStatus("Payment failed").length;
-  $("proc-stat").innerHTML = `<div><b>${n}</b><span>clients on subscription billing</span></div><div><b>${n - np}</b><span>need no action this cycle</span></div><div><b>${rt}</b><span>Stripe is retrying</span></div><div><b>${np}</b><span>need a person</span></div>`;
+  $("proc-stat").innerHTML = `<div><b>${n}</b><span>clients on subscription billing</span></div><div><b>${n - np}</b><span>need no action this cycle</span></div><div><b>${rt}</b><span>Stripe is retrying</span></div><div><b>${np}</b><span>need a follow-up</span></div>`;
   document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
   if (view === "cycle") {
     $("proc-body").innerHTML = `<div class="lane"><h3>Before</h3><span class="muted">AroFlo sent the invoices, but a person still did the checking, chasing and reconciling every cycle</span>${flowSvg("b")}</div>` +
-      `<div class="lane" style="margin-top:12px"><h3>After</h3><span class="muted">No manual steps when the payment succeeds. Only a payment Stripe cannot recover reaches a person.</span>${flowSvg("a")}</div>` +
+      `<div class="lane" style="margin-top:12px"><h3>After</h3><span class="muted">No manual steps when the payment succeeds. Only a payment Stripe cannot recover needs a person to follow up.</span>${flowSvg("a")}</div>` +
       `<div class="lane" style="margin-top:12px"><h3>What the client receives</h3><span class="muted">Stripe sends the payment email and invoice periodically, each time the card is charged.</span>${sampleMail()}</div>` +
       `<p class="muted" style="margin:10px 0 0"><span class="tag s">System does it</span> <span class="tag p">A person does it</span></p>`;
   } else {
@@ -295,7 +295,7 @@ function draftMsg(c) {
 }
 function renderExceptions() {
   const n = needs();
-  $("ex-stat").innerHTML = `<div><b>${byStatus("Payment failed").length}</b><span>Stripe is retrying</span></div><div><b>${n.length - skippedCount()}</b><span>need a person</span></div><div><b>${byStatus("Overdue").length}</b><span>overdue</span></div><div><b>${byStatus("Awaiting card").length}</b><span>awaiting first card</span></div>`;
+  $("ex-stat").innerHTML = `<div><b>${byStatus("Payment failed").length}</b><span>Stripe is retrying</span></div><div><b>${n.length - skippedCount()}</b><span>need a follow-up</span></div><div><b>${byStatus("Overdue").length}</b><span>overdue</span></div><div><b>${byStatus("Awaiting card").length}</b><span>awaiting first card</span></div>`;
   $("ex-list").innerHTML = n.map(c => {
     const done = sent[c.code], skip = skipped[c.code];
     return `<div class="ex ${done || skip ? "sent" : ""}"><div class="h"><b>${esc(c.client)}</b><span><span class="pill ${c.status === "Overdue" ? "bad" : "warn"}">${c.status}</span> <span class="pill">${late(c)} days late</span></span></div>` +
@@ -325,7 +325,7 @@ const skippedCount = () => needs().filter(c => skipped[c.code] || sent[c.code]).
 
 function renderResults() {
   const n = S.clients.length, np = needs().length, t = k => esc(own(k));
-  $("res-grid").innerHTML = `<div><small>Clients migrated</small><b>${n}</b></div><div><small>Need a person this cycle</small><b>${np} of ${n}</b></div>` +
+  $("res-grid").innerHTML = `<div><small>Clients migrated</small><b>${n}</b></div><div><small>Need a follow-up this cycle</small><b>${np} of ${n}</b></div>` +
     `<div><small>Hours saved per month</small><b>${t("hours")}</b></div><div><small>Billing errors reduced</small><b>${t("errors")}</b></div>` +
     `<div><small>Days to get paid, before &rarr; after</small><b>${t("days_before")} &rarr; ${t("days_after")} days</b></div><div><small>Failed payments Stripe recovered on its own</small><b>${t("recovered")}</b></div>`;
 }
