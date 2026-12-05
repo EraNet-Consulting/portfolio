@@ -77,10 +77,8 @@
   details > summary { cursor:pointer; font-weight:600; }
   .res { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
   .res > div { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--surface-1); }
-  .res > div.ph { border:1.5px dashed #f5c518; background:var(--tint-a); }
   .res small { display:block; font-size:12px; color:var(--text-secondary); }
   .res b { display:block; font-size:20px; margin-top:2px; font-variant-numeric:tabular-nums; }
-  [contenteditable] { outline:none; border-bottom:1px dotted var(--warn); cursor:text; } [contenteditable]:focus { background:var(--surface-1); }
   .how { display:grid; gap:8px; margin:6px 0 0; padding:0; list-style:none; } .how li { padding-left:0; }
   footer { text-align:center; color:var(--text-secondary); font-size:12px; padding:0 0 28px; }
   .fly { position:fixed; inset:0; z-index:60; pointer-events:none; overflow:hidden; background:linear-gradient(#dbeafe00,#dbeafe99 40%,#dbeafe00); animation:flyfade 5.2s forwards; }
@@ -147,7 +145,7 @@
 
 <section id="p-results" class="hidden">
   <div class="card"><h2>Results</h2><div class="res" id="res-grid"></div>
-    <p class="note2">Dashed yellow tiles are placeholders. Click a figure to type your own. Edits stay in this browser tab; to keep them, change the Results sheet in <code>data/demo_billing.xlsx</code>.</p></div>
+    <p class="note2">All figures come from the made-up sample data.</p></div>
   <div class="card"><h2>How it works</h2>
     <ul class="how">
       <li><b>I defined</b> the problem, the billing rules and the acceptance criteria: who is billed when, what counts as an exception, and what must never be sent without approval.</li>
@@ -171,7 +169,7 @@ const byStatus = k => S.clients.filter(c => c.status === k);
 const needs = () => S.clients.filter(c => c.status === "Needs attention" || c.status === "Overdue").sort((a, b) => late(b) - late(a));
 const own = k => (S.results.find(r => r.key === k) || {}).value;
 
-const OWN = { p: '<span class="tag p">Person</span>', s: '<span class="tag s">Stripe</span>', c: '<span class="tag c">Client</span>', x: '<span class="tag s">Stripe + Xero</span>' };
+const OWN = { a: '<span class="tag s">AroFlo</span>', p: '<span class="tag p">Person</span>', s: '<span class="tag s">Stripe</span>', c: '<span class="tag c">Client</span>', x: '<span class="tag s">Stripe + Xero</span>' };
 function stepsList(items) {
   return '<ol class="steps">' + items.map((it, i) => `<li class="${it.branch ? "branch" : ""}"><span class="n">${it.branch ? "!" : i + 1}</span><div><b>${it.t}</b><p>${it.d}</p></div><span class="tg">${OWN[it.o]}</span></li>`).join("") + "</ol>";
 }
@@ -181,18 +179,18 @@ function renderProcess() {
   document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
   if (view === "cycle") {
     const before = [
-      { t: "Create the invoice in AroFlo", d: "One per client, every cycle.", o: "p" },
-      { t: "Email the invoice PDF", d: "Sent by hand, then logged.", o: "p" },
-      { t: "Wait for payment", d: "Nothing tells you who has paid.", o: "p" },
-      { t: "Chase late payers", d: "Reminder emails and phone calls.", o: "p" },
-      { t: "Reconcile payments in Xero", d: "Matched to invoices by hand.", o: "p" }];
+      { t: "AroFlo sends the invoice", d: "A periodic invoice is emailed to the client on schedule.", o: "a" },
+      { t: "Wait, then check who has paid", d: "Payments are matched to invoices by hand.", o: "p" },
+      { t: "Email the late payers", d: "Reminders, one client at a time.", o: "p" },
+      { t: "Call clients, often several times", d: "Some need two or three calls before they pay.", o: "p" },
+      { t: "Record payments and reconcile in Xero", d: "Entered and matched by hand.", o: "p" }];
     const after = [
       { t: "Stripe charges the saved card", d: "On the billing date, quarterly or yearly.", o: "s" },
       { t: "Receipt emailed to the client", d: "Sent by Stripe straight away.", o: "s" },
       { t: "Payment synced to Xero", d: "Stripe is linked to Xero, so nothing is typed in.", o: "x" },
       { t: "If the charge fails: Stripe retries and emails the client", d: "Several attempts, with reminder emails.", o: "s", branch: 1 },
       { t: "Still unpaid: goes to the Exceptions queue", d: "A person reviews a drafted message and approves it.", o: "p", branch: 1 }];
-    $("proc-body").innerHTML = `<div class="grid2"><div class="lane"><h3>Before</h3><span class="muted">5 manual steps for every client, every cycle</span>${stepsList(before)}</div>` +
+    $("proc-body").innerHTML = `<div class="grid2"><div class="lane"><h3>Before</h3><span class="muted">AroFlo sent the invoices, but 4 manual steps remained for every client, every cycle</span>${stepsList(before)}</div>` +
       `<div class="lane"><h3>After</h3><span class="muted">No manual steps when the payment succeeds</span>${stepsList(after)}</div></div>`;
   } else {
     $("proc-body").innerHTML = `<div class="lane"><h3>Setting up a client</h3><span class="muted">Done once per client. Try it on a sample client in the next tab.</span>${stepsList(SETUP.map(x => ({ t: x.t, d: x.d, o: x.o })))}` +
@@ -274,18 +272,16 @@ function renderExceptions() {
 const skippedCount = () => needs().filter(c => skipped[c.code] || sent[c.code]).length;
 
 function renderResults() {
-  const n = S.clients.length, np = needs().length;
-  const ph = (k, l, prefix) => `<div class="ph"><small>${l} &middot; placeholder</small><b><span contenteditable="true" spellcheck="false" data-k="${k}">${esc(own(k))}</span></b></div>`;
+  const n = S.clients.length, np = needs().length, t = k => esc(own(k));
   $("res-grid").innerHTML = `<div><small>Clients migrated</small><b>${n}</b></div><div><small>Need a person this cycle</small><b>${np} of ${n}</b></div>` +
-    ph("hours", "Hours saved per month") + ph("errors", "Errors reduced") +
-    `<div class="ph"><small>Days to get paid, before &rarr; after &middot; placeholder</small><b><span contenteditable="true" spellcheck="false" data-k="days_before">${esc(own("days_before"))}</span> &rarr; <span contenteditable="true" spellcheck="false" data-k="days_after">${esc(own("days_after"))}</span></b></div>` +
-    ph("recovered", "Failed payments Stripe recovered");
+    `<div><small>Hours saved per month</small><b>${t("hours")}</b></div><div><small>Billing errors reduced</small><b>${t("errors")}</b></div>` +
+    `<div><small>Days to get paid, before &rarr; after</small><b>${t("days_before")} &rarr; ${t("days_after")} days</b></div><div><small>Failed payments Stripe recovered on its own</small><b>${t("recovered")}</b></div>`;
 }
 
 function flyAway(count, text) {
   const wrap = document.createElement("div"); wrap.className = "fly"; wrap.setAttribute("aria-hidden", "true");
   const svg = `<svg viewBox="0 0 84 64"><path class="wl" d="M30 30C20 4 4 8 0 14c6 2 10 8 14 14-5-1-9 0-12 3 8 4 18 5 28 4z" fill="#fff" stroke="#93c5fd" stroke-width="2" stroke-linejoin="round"/><path class="wr" d="M54 30C64 4 80 8 84 14c-6 2-10 8-14 14 5-1 9 0 12 3-8 4-18 5-28 4z" fill="#fff" stroke="#93c5fd" stroke-width="2" stroke-linejoin="round"/><rect x="24" y="26" width="36" height="26" rx="3" fill="#fff" stroke="#2563eb" stroke-width="2.5"/><path d="M25 28l17 13 17-13" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
-  const W = innerWidth, H = innerHeight, n = Math.max(10, Math.min(36, count)), R = (a, b) => a + Math.random() * (b - a), pi = Math.PI;
+  const W = innerWidth, H = innerHeight, n = Math.max(1, Math.min(36, count)), R = (a, b) => a + Math.random() * (b - a), pi = Math.PI;
   // Each pattern returns [x, y] at progress u (0..1), relative to its start, in px (y up is negative).
   const PATTERNS = [
     (u, s) => [s.dx * u, -s.dy * u],                                              // diagonal climb

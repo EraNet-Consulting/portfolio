@@ -91,7 +91,7 @@ BRIEFS = {
     "billing-desk": {"p-process": ["Process", "Shows how billing changed: the manual steps before, and what Stripe now does by itself every cycle. Switch to Setting up a client to see the steps done once per client."],
         "p-migrate": ["Migrate a client", "Pick a sample client and walk through the seven setup steps, from the periodic invoice to the confirmation email. This demo only simulates each step."],
         "p-exceptions": ["Exceptions", "The only place a person is needed: payments Stripe could not recover. Review the drafted message, edit it, then approve. Nothing is sent in this demo."],
-        "p-results": ["Results", "The outcome figures. The dashed yellow tiles are placeholders you can click and edit."]},
+        "p-results": ["Results", "The outcome figures, all from the made-up sample data, plus how the demo was made."]},
     "campaign-desk": {"p-find": ["Find clients", "Lists clients who have not had a service for a while. Choose who to contact."],
         "p-text": ["Personal paragraph", "Write one personal line per client. It goes into the email in bold so each message reads as individual."],
         "p-send": ["Review and send", "Check each email, then send in batches of 25 so mail providers do not treat it as bulk mail. This demo only simulates sending."],

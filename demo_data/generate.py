@@ -539,11 +539,11 @@ def write_billing_xlsx():
     rows = make_billing_clients()
     results = [
         {"key": "migrated", "label": "Clients migrated", "value": "70", "note": "Counted from the sample data"},
-        {"key": "hours", "label": "Hours saved per month", "value": "[HOURS SAVED PER MONTH]", "note": "Fill in your own figure"},
-        {"key": "errors", "label": "Errors reduced", "value": "[ERRORS REDUCED]", "note": "Fill in your own figure"},
-        {"key": "days_before", "label": "Days to get paid, before", "value": "[DAYS BEFORE]", "note": "Fill in your own figure"},
-        {"key": "days_after", "label": "Days to get paid, after", "value": "[DAYS AFTER]", "note": "Fill in your own figure"},
-        {"key": "recovered", "label": "Failed payments Stripe recovered on its own", "value": "[% RECOVERED BY STRIPE]", "note": "Optional. Fill in or leave as is"},
+        {"key": "hours", "label": "Hours saved per month", "value": "14", "note": "Sample figure"},
+        {"key": "errors", "label": "Billing errors reduced", "value": "89%", "note": "Sample figure"},
+        {"key": "days_before", "label": "Days to get paid, before", "value": "19", "note": "Sample figure"},
+        {"key": "days_after", "label": "Days to get paid, after", "value": "4", "note": "Sample figure"},
+        {"key": "recovered", "label": "Failed payments Stripe recovered on its own", "value": "78%", "note": "Sample figure"},
     ]
     wb = Workbook()
     _write_sheet(wb, "Clients", rows, ["code", "client", "first_name", "email", "plan", "frequency", "amount_inc_gst", "status", "setup_stage", "due_date", "last_payment", "stripe_attempts", "failure_reason", "card_expiry", "link_sent"], first=True)
