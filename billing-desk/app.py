@@ -1,4 +1,4 @@
-"""Billing Desk (demo build): quarterly and yearly subscription billing run by Stripe, with a person handling only exceptions.
+"""Payment Automation (demo build): quarterly and yearly subscription billing run by Stripe, with a person handling only exceptions.
 
 Shows how clients moved from "AroFlo invoice, email it, chase it, reconcile in Xero"
 to Stripe subscription billing: the setup steps done once per client, the automatic

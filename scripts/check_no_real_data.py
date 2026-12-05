@@ -23,7 +23,7 @@ FORBIDDEN = [
     (r"\b(?:\+?61|0)4\d{2}[ -]?\d{3}[ -]?\d{3}\b", "AU mobile number"),
     (r"[\w.+-]+@(?!example\.)(?![\d.]+[,\"; ])[\w-]+\.[\w.]+", "email address"),
 ]
-# Billing Desk is about a card-billing process, so it may name the job system and the billing tools.
+# Payment Automation is about a card-billing process, so it may name the job system and the billing tools.
 # Only these three words, and only in the files below. Everywhere else they stay forbidden.
 ALLOW_VENDORS = ("billing-desk/", "site/demos/billing-desk/", "demo_data/generate.py", "demo_data/demo_billing.xlsx",
                  "scripts/build_static.py", "site/index.html", "README.md")
